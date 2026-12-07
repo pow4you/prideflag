@@ -1,6 +1,6 @@
 // Code snippets for every version. Used by click-to-copy on the flags and by the quickstart,
 // so both always show the flag, orientation and label currently selected.
-import { stripeStops, type CustomFlag, type FlagName, type Orientation } from '@prideflag/core'
+import { overlayLayers, stripeStops, type CustomFlag, type CustomFlagSpec, type FlagName, type Orientation } from '@prideflag/core'
 
 export type Version = 'vue' | 'react' | 'preact' | 'solid' | 'svelte' | 'angular' | 'element' | 'css'
 
@@ -8,6 +8,8 @@ export interface SnippetInput {
   flag: FlagName | CustomFlag
   orientation?: Orientation
   label?: string
+  /** For a custom flag with an overlay: the source of the overlay object, shown in copied code. */
+  overlaySource?: string
 }
 
 export interface Snippet {
@@ -31,10 +33,27 @@ export const versions: { id: Version; name: string; pkg: string }[] = [
 
 const attr = (name: string, value?: string) => (value ? ` ${name}="${value}"` : '')
 
-const list = (colours: CustomFlag) => `[${colours.map((c) => `'${c}'`).join(', ')}]`
+const list = (colours: readonly string[]) => `[${colours.map((c) => `'${c}'`).join(', ')}]`
+
+/**
+ * Source for a custom flag with an overlay, as copied: the overlay is written as the `shapes`
+ * calls that built it (overlaySource), so the copied code stays readable.
+ */
+function specSource(flag: CustomFlagSpec, overlaySource: string) {
+  return `{ stripes: ${list(flag.stripes)}, overlay: ${overlaySource} }`
+}
+
+const isSpec = (flag: SnippetInput['flag']): flag is CustomFlagSpec =>
+  typeof flag === 'object' && flag !== null && !Array.isArray(flag)
 
 /** The flag attribute in each framework's syntax. A custom flag is an array, or a comma list in HTML. */
 function flagAttr(version: Version, flag: FlagName | CustomFlag) {
+  if (isSpec(flag)) {
+    if (version === 'element') return ` flag='${JSON.stringify(flag)}'`
+    if (version === 'vue') return ' :flag="flag"'
+    if (version === 'angular') return ' [flag]="flag"'
+    return ' flag={flag}'
+  }
   if (!Array.isArray(flag)) return attr('flag', flag as string)
   switch (version) {
     case 'vue':
@@ -53,27 +72,39 @@ function props(version: Version, { flag, orientation, label }: SnippetInput) {
   return flagAttr(version, flag) + (orientation === 'vertical' ? attr('orientation', 'vertical') : '') + attr('label', label)
 }
 
-/** One element, as copied when a flag is clicked. */
+/** One element, as copied when a flag is clicked. A flag with an overlay also gets its definition. */
 export function tag(version: Version, input: SnippetInput, cls = 'h-5'): string {
   const p = props(version, input)
+  const pkg = versions.find((v) => v.id === version)!.pkg
+  const spec = isSpec(input.flag) ? specSource(input.flag, input.overlaySource ?? '{}') : ''
+  const define = spec ? `// import { shapes } from '${pkg}'
+const flag = ${spec}
+
+` : ''
   switch (version) {
     case 'vue':
     case 'preact':
     case 'solid':
     case 'svelte':
-      return `<Prideflag class="${cls}"${p} />`
+      return `${define}<Prideflag class="${cls}"${p} />`
     case 'react':
-      return `<Prideflag className="${cls}"${p} />`
+      return `${define}<Prideflag className="${cls}"${p} />`
     case 'angular':
-      return `<prideflag class="${cls}"${p}></prideflag>`
+      return `${spec ? `// in the component class, with shapes imported from '${pkg}'
+flag = ${spec}
+
+` : ''}<prideflag class="${cls}"${p}></prideflag>`
     case 'element':
       return `<pride-flag class="${cls}"${p}></pride-flag>`
     case 'css': {
       const orientation = input.orientation === 'vertical' ? attr('data-orientation', 'vertical') : ''
       const aria = input.label ? ` role="img"${attr('aria-label', input.label)}` : ' aria-hidden="true"'
-      const flag = Array.isArray(input.flag)
-        ? ` data-flag="custom" style="--prideflag-stops: ${stripeStops(input.flag) ?? ''}"`
-        : attr('data-flag', input.flag as string)
+      let flag = attr('data-flag', input.flag as string)
+      if (Array.isArray(input.flag)) flag = ` data-flag="custom" style="--prideflag-stops: ${stripeStops(input.flag) ?? ''}"`
+      if (isSpec(input.flag)) {
+        const layers = overlayLayers(input.flag.overlay, input.orientation).join(', ')
+        flag = ` data-flag="custom" style="--prideflag-stops: ${stripeStops(input.flag.stripes) ?? ''}${layers ? `; --prideflag-overlay: ${layers}` : ''}"`
+      }
       return `<div class="prideflag ${cls}"${flag}${orientation}${aria}></div>`
     }
   }

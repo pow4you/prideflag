@@ -1,12 +1,18 @@
+import { isSafeColour } from './colour'
+import { overlayLayers, shapes, type FlagOverlay } from './overlay'
+
 /**
  * A flag of your own: its stripe colours, first stripe first (top on the real flag).
  * Stripes are equally wide; repeat a colour to make its stripe wider.
  * Any CSS colour works, including `var(--brand)`.
+ * For triangles, chevrons or symbols, pass `{ stripes, overlay }` (see FlagOverlay).
  */
-export type CustomFlag = readonly string[]
+export type CustomFlag = readonly string[] | CustomFlagSpec
 
-// Characters a colour never needs. Rejecting them keeps a colour from adding other CSS to the style.
-const UNSAFE_COLOUR = /[;:{}<>"'\\]|^\s*$/
+export interface CustomFlagSpec {
+  stripes: readonly string[]
+  overlay?: FlagOverlay
+}
 
 /**
  * Gradient colour stops for equal stripes, e.g. `stripeStops(['#f00', '#fff', '#00f'])` gives
@@ -16,7 +22,7 @@ const UNSAFE_COLOUR = /[;:{}<>"'\\]|^\s*$/
 export function stripeStops(colours: CustomFlag): string | undefined {
   if (!Array.isArray(colours) || colours.length === 0) return undefined
   const cleaned = colours.map((c) => (typeof c === 'string' ? c.trim() : ''))
-  if (cleaned.some((c) => UNSAFE_COLOUR.test(c))) return undefined
+  if (!cleaned.every(isSafeColour)) return undefined
 
   const bands: { colour: string; size: number }[] = []
   for (const colour of cleaned) {
@@ -143,6 +149,20 @@ const stops = {
   transmasculine: stripeStops(['#ff8abe', '#cdf5ff', '#99ebff', '#74dfff', '#99ebff', '#cdf5ff', '#ff8abe'])!,
   'transmasculine-5bars': stripeStops(['#00a2e8', '#1c0697', '#c0f4fe', '#1c0697', '#00a2e8'])!,
   waria: stripeStops(['#cf0822', '#000000', '#fdb1c6', '#fbc129', '#61350b', '#ffffff'])!,
+
+  // With triangles, chevrons or circles (see `overlays` below). Geometry and colours from the
+  // SVGs in the LGBTQIA+ Wiki pride flag gallery.
+  progress: stripeStops(['#e40303', '#ff8c00', '#ffed00', '#008026', '#004dff', '#750787'])!,
+  'progress-intersex': stripeStops(['#e22016', '#f28917', '#efe524', '#78b82a', '#2c58a4', '#6d2380'])!,
+  intersex: stripeStops(['#ffd800'])!,
+  intergender: stripeStops(['#910dc1', '#910dc1', '#910dc1', '#ffe550', '#ffe550', '#910dc1', '#910dc1', '#910dc1'])!,
+  demisexual: stripeStops([...Array(5).fill('#ffffff'), '#6e0070', '#6e0070', ...Array(5).fill('#d2d2d2')])!,
+  demiromantic: stripeStops([...Array(5).fill('#ffffff'), '#338a37', '#338a37', ...Array(5).fill('#d2d2d2')])!,
+  aegosexual: stripeStops(['#800080'])!,
+  aegoromantic: stripeStops(['#087d16'])!,
+  polyamorous: stripeStops(['#009fe3', '#e50051', '#340c46'])!,
+  ally: stripeStops(['#000000', '#ffffff', '#000000', '#ffffff', '#000000', '#ffffff'])!,
+  'queer-chevron': stripeStops(['#fcf5ec'])!,
 } as const
 
 /** Other names that map to a flag name. */
@@ -151,7 +171,6 @@ const aliases = {
   pansexual: 'pan',
   asexual: 'ace',
   aromantic: 'aro',
-  demisexual: 'demi',
   transgender: 'trans',
   'non-binary': 'enby',
   nonbinary: 'enby',
@@ -161,12 +180,88 @@ const aliases = {
   greyromantic: 'grayromantic',
   greygender: 'graygender',
   'gender-creative': 'gender-nonconforming',
+  'progress-pride': 'progress',
+  'intersex-inclusive': 'progress-intersex',
+  polyamory: 'polyamorous',
 } as const
 
 export type BaseFlagName = keyof typeof stops
 
 /** Colour stops per flag, without the angle: `linear-gradient(<angle>, <stops>)`. */
 export const flagStops: Readonly<Record<BaseFlagName, string>> = stops
+
+const { chevron, polygon, circle, ring } = shapes
+// Points from a source SVG of the given size, scaled to the `full` layer's 0..1 square.
+const scaled = (w: number, h: number, points: [number, number][]) =>
+  points.map(([x, y]) => [x / w, y / h] as [number, number])
+// Aegosexual and aegoromantic share the shapes over their field colour.
+const aegoShapes = [
+  polygon('#000000', scaled(40, 24, [[0, 6], [0, 0], [20, 24], [40, 0], [40, 6]])),
+  polygon('#ffffff', scaled(40, 24, [[0, 6], [40, 6], [40, 18], [0, 18]])),
+  polygon('#959595', scaled(40, 24, [[0, 12], [0, 6], [5, 6], [15, 18], [25, 18], [35, 6], [40, 6], [40, 12]])),
+].join('')
+
+/** Shapes drawn over the stripes of some flags. Hoist coordinates are in flag heights. */
+export const flagOverlays: Readonly<Partial<Record<BaseFlagName, FlagOverlay>>> = {
+  progress: {
+    hoist: [
+      chevron('#000000', 960 / 3810, 2864 / 3810),
+      chevron('#613915', 480 / 3810, 2384 / 3810),
+      chevron('#74d7ee', 0, 1912 / 3810),
+      chevron('#ffafc8', -480 / 3810, 1420 / 3810),
+      chevron('#ffffff', -960 / 3810, 950 / 3810),
+    ].join(''),
+  },
+  'progress-intersex': {
+    hoist: [
+      chevron('#000000', 315 / 762, 668 / 762),
+      chevron('#945516', 241 / 762, 594 / 762),
+      chevron('#7bcce5', 168 / 762, 521 / 762),
+      chevron('#f4aec8', 95 / 762, 448 / 762),
+      chevron('#ffffff', 22 / 762, 374 / 762),
+      chevron('#fdd817', (-55 * 301) / 326 / 762, 301 / 762),
+      ring('#66338b', 111 / 762, 0.5, 80 / 762, 19 / 762),
+    ].join(''),
+  },
+  intersex: { center: ring('#7902aa', 0, 0, 0.237, 0.1007) },
+  intergender: { center: ring('#ffffff', 0, 0, 39 / 120, 12 / 120) },
+  demisexual: { hoist: chevron('#000000', 0, 153 / 240) },
+  demiromantic: { hoist: chevron('#000000', 0, 153 / 240) },
+  aegosexual: { full: aegoShapes },
+  aegoromantic: { full: aegoShapes },
+  polyamorous: {
+    hoist: [
+      polygon('#ffffff', [[0, 1], [0, 0], [12 / 36, 0], [24 / 36, 12 / 36]]),
+      circle('#fcbf00', 8.65685 / 36, 9 / 36, 4 / 36),
+      circle('#fcbf00', 8.65685 / 36, 15 / 36, 4 / 36),
+      polygon('#fcbf00', [[11.48528 / 36, 6.17157 / 36], [17.31371 / 36, 12 / 36], [11.48528 / 36, 17.82843 / 36], [10 / 36, 12 / 36]]),
+    ].join(''),
+  },
+  ally: {
+    full: (
+      [
+        ['#750787', 0, 24, 36],
+        ['#004dff', 3, 20, 33],
+        ['#008026', 6, 16, 30],
+        ['#ffed00', 9, 12, 27],
+        ['#ff8c00', 12, 8, 24],
+        ['#e40303', 15, 4, 21],
+      ] as const
+    )
+      .map(([c, x1, y, x2]) => polygon(c, scaled(36, 24, [[x1, y], [18, 0], [x2, y]])))
+      .concat(
+        polygon('#ffffff', scaled(36, 24, [[12, 24], [18, 16], [24, 24]])),
+        polygon('#000000', scaled(36, 24, [[15, 20], [18, 16], [21, 20]])),
+      )
+      .join(''),
+  },
+  'queer-chevron': {
+    full: [
+      polygon('#bb7fc7', scaled(36, 24, [[18, 15.25], [0, 8.5], [0, 4.75], [18, 11.5], [36, 4.75], [36, 8.5]])),
+      polygon('#68436a', scaled(36, 24, [[18, 21.25], [0, 14.5], [0, 10.75], [18, 17.5], [36, 10.75], [36, 14.5]])),
+    ].join(''),
+  },
+}
 
 /** Alias to flag name, e.g. `bisexual` to `bi`. */
 export const flagAliases: Readonly<Record<FlagAlias, BaseFlagName>> = aliases
@@ -187,11 +282,22 @@ export function resolveFlag(flag: FlagName): BaseFlagName | undefined {
 }
 
 /**
- * Reads a flag from text, e.g. an HTML attribute: a name, or colours separated by commas
- * (`"#d07, #d07, #959, #03a, #03a"`). Commas inside `rgb(...)` and similar don't split.
+ * Reads a flag from text, e.g. an HTML attribute: a name, colours separated by commas
+ * (`"#d07, #d07, #959, #03a, #03a"`), or a JSON `{ "stripes": [...], "overlay": {...} }`.
+ * Commas inside `rgb(...)` and similar don't split.
  */
 export function parseFlag(text: string): FlagName | CustomFlag {
-  if (!text.includes(',')) return text.trim() as FlagName
+  const trimmed = text.trim()
+  if (trimmed.startsWith('{')) {
+    try {
+      const spec = JSON.parse(trimmed)
+      if (spec && Array.isArray(spec.stripes)) return spec as CustomFlagSpec
+    } catch {
+      // not JSON: falls through and draws nothing
+    }
+    return trimmed as FlagName
+  }
+  if (!text.includes(',')) return trimmed as FlagName
   const colours: string[] = []
   let depth = 0
   let current = ''
@@ -216,14 +322,24 @@ export const orientationAngles: Readonly<Record<Orientation, string>> = {
   vertical: '0.5turn',
 }
 
-/** CSS `background` value for a flag name or custom flag, or undefined for an unknown name or invalid colours. */
+/**
+ * CSS `background` value for a flag name or custom flag: the stripes, with any overlay layers on
+ * top. Undefined for an unknown name or invalid colours.
+ */
 export function flagGradient(flag: FlagName | CustomFlag, orientation: Orientation = 'horizontal'): string | undefined {
   let colourStops: string | undefined
+  let overlay: FlagOverlay | undefined
   if (Array.isArray(flag)) colourStops = stripeStops(flag)
-  else {
+  else if (flag && typeof flag === 'object') {
+    colourStops = stripeStops((flag as CustomFlagSpec).stripes)
+    overlay = (flag as CustomFlagSpec).overlay
+  } else {
     const base = resolveFlag(flag as FlagName)
     colourStops = base && stops[base]
+    overlay = base && flagOverlays[base]
   }
   if (!colourStops) return undefined
-  return `linear-gradient(${orientationAngles[orientation] ?? orientationAngles.horizontal}, ${colourStops})`
+  const resolved: Orientation = orientation === 'vertical' ? 'vertical' : 'horizontal'
+  const gradient = `linear-gradient(${orientationAngles[resolved]}, ${colourStops})`
+  return [...overlayLayers(overlay, resolved), gradient].join(', ')
 }

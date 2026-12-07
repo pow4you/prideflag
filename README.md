@@ -1,8 +1,8 @@
 # prideflag
 
-Pride flags drawn as CSS `linear-gradient` stripes, for every major framework. 83 flags are built in, and any other striped flag can be drawn from a list of colours. No images or icon fonts, and no global class names. The parent sets the size.
+Pride flags drawn as CSS `linear-gradient` stripes, for every major framework, with triangles, chevrons and symbols drawn as vector (SVG) layers on top. 94 flags are built in, and any other flag can be drawn from a list of colours plus your own shapes. No images or icon fonts, and no global class names. The parent sets the size.
 
-The demo (`pnpm dev`) shows every version side by side, including a custom flag you can edit. It has the same quickstart with a copy button on each snippet, and clicking any flag copies its code.
+The demo (`pnpm dev`) shows every version side by side, including a custom flag you can edit and give shapes. It has the same quickstart with a copy button on each snippet, and clicking any flag copies its code.
 
 ## Quickstart
 
@@ -219,7 +219,7 @@ The same three in every version:
 
 | option        | type                         | default        | notes                                                              |
 | ------------- | ---------------------------- | -------------- | ------------------------------------------------------------------ |
-| `flag`        | `FlagName \| string[]`       | required       | a name from the list below, or stripe colours ([custom flags](#custom-flags)) |
+| `flag`        | `FlagName \| CustomFlag`     | required       | a name from the list below, or a flag of your own ([custom flags](#custom-flags)) |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | `horizontal`: stripes left to right. `vertical`: top to bottom, first stripe on top, as on the real flag |
 | `label`       | `string`                     | none           | sets `role="img"` and `aria-label`; without it the flag is `aria-hidden` |
 
@@ -271,31 +271,73 @@ Angular template · `html`
 
 A flag used across a CSS-only site can get its own rule instead: `.prideflag[data-flag="team"] { --prideflag-stops: …; }`.
 
-If the list is empty, or a colour contains `; : { } < > " ' \`, nothing is drawn, the same as for an unknown name. That keeps colours from user input from adding other CSS to the style attribute. Flags with symbols or chevrons (intersex, Progress Pride, polyamory, two-spirit) can't be drawn as stripes and aren't included.
+If the list is empty, or a colour contains `; : { } < > " ' \`, nothing is drawn, the same as for an unknown name. That keeps colours from user input from adding other CSS to the style attribute.
+
+### Triangles, chevrons and symbols
+
+Pass `{ stripes, overlay }` to draw vector shapes over the stripes. An overlay has up to three layers of SVG markup, each with its own coordinates. All of them are measured in flag heights, so shapes keep their proportions however wide the flag is:
+
+| layer    | anchored to                     | coordinates                                                         | for                                        |
+| -------- | ------------------------------- | ------------------------------------------------------------------- | ------------------------------------------ |
+| `hoist`  | the hoist (left on the real flag) | x: distance from the hoist (up to 2 is shown), y: 0 (top) to 1 (bottom) | triangles and chevrons                     |
+| `center` | the middle of the flag          | x and y: -0.5 to 0.5 across the height                              | symbols                                    |
+| `full`   | the whole flag, stretched       | x and y: 0 to 1                                                     | designs that span the width, like `ally`   |
+
+`center` is drawn over `hoist`, which is drawn over `full`. With `orientation="horizontal"` the whole flag turns a quarter anticlockwise, so the hoist is at the bottom.
+
+`shapes` builds the markup: `shapes.chevron(colour, top, apex)`, `shapes.polygon(colour, points)`, `shapes.circle(colour, cx, cy, r)`, `shapes.ring(colour, cx, cy, r, width)` and `shapes.path(colour, d)`. Any other SVG markup works too, for example a symbol exported from a vector editor and scaled to flag heights. Colours inside the markup must be literal colours: an SVG image can't read the page's CSS variables.
+
+`flags.ts` · `ts`
+
+```ts
+import { shapes, type CustomFlag } from '@prideflag/vue'
+
+export const teamFlag: CustomFlag = {
+  stripes: ['#0b3954', '#087e8b', '#bfd7ea', '#bfd7ea', '#ff5a5f'],
+  overlay: {
+    // A white triangle with its base on the hoist and its tip 0.6 flag heights in
+    hoist: shapes.chevron('#ffffff', 0, 0.6),
+    // A ring in the middle, 0.4 flag heights across
+    center: shapes.ring('#ff5a5f', 0, 0, 0.2, 0.06),
+  },
+}
+```
+
+Pass it like any custom flag: `:flag="teamFlag"` in Vue, `flag={teamFlag}` in React, Preact, Solid and Svelte, `[flag]="teamFlag"` in Angular. The web component takes it as the `flag` property, or as JSON in the attribute.
+
+`index.html` · `html` (CSS only: `--prideflag-overlay` takes the background layers that `overlayLayers()` returns)
+
+```html
+<div class="prideflag h-5" data-flag="custom" style="--prideflag-stops: …; --prideflag-overlay: …"></div>
+```
+
+Overlays are percent-encoded into `url('data:image/svg+xml,…')` background layers, so markup can't add other CSS to the style. Browsers don't run scripts in SVG background images. A shape builder throws for a colour it can't use.
 
 ## Flags
 
-83 flags, aliases in brackets. All of them are plain horizontal stripes.
+94 flags, aliases in brackets.
 
 - **Rainbow:** `lgbt`, `lgbt-1978` (Gilbert Baker's original eight stripes), `philadelphia` (with black and brown stripes, 2017)
 - **Lesbian and gay:** `gay`, `gay-7bars`, `lesbian`, `lesbian-7bars`, `lesbian-sappho`, `butch`, `femme`
-- **Orientations:** `bi` (`bisexual`), `pan` (`pansexual`), `ace` (`asexual`), `ace-spectrum` (`asexual-spectrum`), `demi` (`demisexual`), `graysexual` (`greysexual`), `aroace`, `alloace`, `oriented-aroace`, `abrosexual`, `androsexual`, `gynesexual`, `bicurious`, `ceterosexual`, `cupiosexual`, `fraysexual`, `monosexual`, `multisexual`, `omnisexual`, `polysexual`, `pomosexual`, `queer`, `queerhet`, `straight-queer`, `unlabeled`
+- **Orientations:** `bi` (`bisexual`), `pan` (`pansexual`), `ace` (`asexual`), `ace-spectrum` (`asexual-spectrum`), `demi`, `graysexual` (`greysexual`), `aroace`, `alloace`, `oriented-aroace`, `abrosexual`, `androsexual`, `gynesexual`, `bicurious`, `ceterosexual`, `cupiosexual`, `fraysexual`, `monosexual`, `multisexual`, `omnisexual`, `polysexual`, `pomosexual`, `queer`, `queerhet`, `straight-queer`, `unlabeled`
 - **Romantic orientations:** `aro` (`aromantic`), `aro-spectrum` (`aromantic-spectrum`), `aroflux`, `aroaceflux`, `angled-aroace`, `alloaro`, `autoromantic`, `cupioromantic`, `desinoromantic`, `frayromantic`, `grayromantic` (`greyromantic`), `lithromantic`, `quoiromantic`
 - **Gender identities:** `trans` (`transgender`), `transfeminine`, `transfeminine-5bars`, `transmasculine`, `transmasculine-5bars`, `enby` (`non-binary`, `nonbinary`), `nonbinary-boy`, `nonbinary-girl`, `agender`, `androgyne`, `aporagender`, `bigender`, `bigender-5bars`, `boyflux`, `girlflux`, `demiboy`, `demigirl`, `demigender`, `demiflux`, `gender-neutral`, `gender-nonconforming` (`gender-creative`), `genderfae`, `genderfaun`, `genderflor`, `genderfluid`, `genderflux`, `genderqueer`, `graygender` (`greygender`), `maverique`, `multigender`, `neutrois`, `pangender`, `polygender`, `trigender`, `waria`
+- **With triangles, chevrons or circles:** `progress` (`progress-pride`), `progress-intersex` (`intersex-inclusive`), `intersex`, `intergender`, `demisexual`, `demiromantic`, `aegosexual`, `aegoromantic`, `polyamorous` (`polyamory`, the 2022 flag), `ally`, `queer-chevron`
 
-Colours: the twelve flags from the original card component (`lgbt`, `gay`, `gay-7bars`, `lesbian`, `lesbian-7bars`, `bi`, `pan`, `ace`, `aro`, `demi`, `trans`, `enby`) keep its colours. Most of the others were read from the SVGs in the [LGBTQIA+ Wiki pride flag gallery](https://lgbtqia.fandom.com/wiki/Pride_flag_gallery), including their stripe proportions (`autoromantic` is 3:2:3, `graygender` 4:1:4:1:4). `demi` is the card's five-stripe version, not the usual flag with a black triangle. Flags with a symbol, triangle, chevron or circle aren't included; anything missing can be drawn as a [custom flag](#custom-flags).
+Colours: the twelve flags from the original card component (`lgbt`, `gay`, `gay-7bars`, `lesbian`, `lesbian-7bars`, `bi`, `pan`, `ace`, `aro`, `demi`, `trans`, `enby`) keep its colours. Most of the others were read from the SVGs in the [LGBTQIA+ Wiki pride flag gallery](https://lgbtqia.fandom.com/wiki/Pride_flag_gallery), including their stripe proportions (`autoromantic` is 3:2:3, `graygender` 4:1:4:1:4). The triangles, chevrons and circles keep the proportions of the wiki's SVGs. `demi` is the card's five-stripe version; `demisexual` is the usual flag with the black triangle. Flags with drawn symbols (the labrys, Two-Spirit feathers, flowers, letters) aren't included; any of them can be drawn as a [custom flag](#triangles-chevrons-and-symbols) with your own artwork.
 
 ## Helpers
 
 Exported by every package:
 
 - `flagNames`: every flag name, aliases included. `baseFlags`: every flag without aliases.
-- `flagGradient(flag, orientation?)`: the CSS `background` value, for a name or a list of colours.
+- `flagGradient(flag, orientation?)`: the CSS `background` value, for a name or a custom flag, overlay layers included.
 - `stripeStops(colours)`: gradient stops for equal stripes, e.g. for `--prideflag-stops`.
-- `parseFlag(text)`: a name, or a colour list from comma-separated text (what the web component does with its attribute).
+- `parseFlag(text)`: a name, a colour list from comma-separated text, or a `{ stripes, overlay }` from JSON (what the web component does with its attribute).
+- `shapes`: builders for overlay markup. `overlayLayers(overlay, orientation?)`: the background layers for an overlay, e.g. for `--prideflag-overlay`.
 - `prideflagState({ flag, orientation, label })`: background, resolved orientation and ARIA attributes, which is what each wrapper applies.
-- `flagStops`, `flagAliases`, `orientationAngles`: the raw colour table. `buildCss()`: the contents of `prideflag.css`.
-- Types: `FlagName`, `BaseFlagName`, `FlagAlias`, `CustomFlag`, `Orientation`.
+- `flagStops`, `flagOverlays`, `flagAliases`, `orientationAngles`: the raw tables. `buildCss()`: the contents of `prideflag.css`.
+- Types: `FlagName`, `BaseFlagName`, `FlagAlias`, `CustomFlag`, `CustomFlagSpec`, `FlagOverlay`, `Orientation`.
 
 ## Packages
 

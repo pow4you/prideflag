@@ -1,8 +1,70 @@
 const UNSAFE_COLOUR = /[;:{}<>"'\\]|^\s*$/;
+function isSafeColour(colour) {
+  return typeof colour === "string" && !UNSAFE_COLOUR.test(colour);
+}
+const num = (v) => String(+v.toFixed(4));
+function fill(colour) {
+  if (!isSafeColour(colour)) throw new TypeError(`prideflag: not a usable colour: ${String(colour)}`);
+  return colour;
+}
+const shapes = {
+  polygon(colour, points) {
+    return `<polygon fill="${fill(colour)}" points="${points.map(([x, y]) => `${num(x)},${num(y)}`).join(" ")}"/>`;
+  },
+  /**
+   * A chevron or triangle at the hoist, pointing away from it: filled from the hoist up to two
+   * edges that meet at (apex, 0.5) and cross the top and bottom edges at x = top. top 0 gives a
+   * triangle with its base on the hoist; a negative top starts the edges on the hoist itself.
+   * Stack several, outermost first, for bands like the Progress Pride flag.
+   */
+  chevron(colour, top, apex) {
+    return shapes.polygon(colour, [[-1, 0], [top, 0], [apex, 0.5], [top, 1], [-1, 1]]);
+  },
+  circle(colour, cx, cy, r) {
+    return `<circle fill="${fill(colour)}" cx="${num(cx)}" cy="${num(cy)}" r="${num(r)}"/>`;
+  },
+  /** A circle outline; r is measured to the middle of the line. */
+  ring(colour, cx, cy, r, width) {
+    return `<circle fill="none" stroke="${fill(colour)}" stroke-width="${num(width)}" cx="${num(cx)}" cy="${num(cy)}" r="${num(r)}"/>`;
+  },
+  /** Any SVG path, e.g. a symbol drawn in a vector editor and scaled to flag heights. */
+  path(colour, d) {
+    if (/["<>]/.test(d)) throw new TypeError('prideflag: a path may not contain " < or >');
+    return `<path fill="${fill(colour)}" d="${d}"/>`;
+  }
+};
+function svgUrl(attrs, body) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" ${attrs}>${body}</svg>`;
+  const encoded = encodeURIComponent(svg).replace(/['()]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
+  return `url('data:image/svg+xml,${encoded}')`;
+}
+const turn = (body, height) => `<g transform="matrix(0 -1 1 0 0 ${height})">${body}</g>`;
+function overlayLayers(overlay, orientation = "horizontal") {
+  if (!overlay || typeof overlay !== "object") return [];
+  const layers = [];
+  const vertical = orientation === "vertical";
+  const { center, hoist, full } = overlay;
+  if (typeof center === "string" && center) {
+    layers.push(
+      vertical ? `${svgUrl('viewBox="-0.5 -0.5 1 1" width="100" height="100"', center)} center / auto 100% no-repeat` : `${svgUrl('viewBox="-0.5 -0.5 1 1" width="100" height="100"', turn(center, 0))} center / 100% auto no-repeat`
+    );
+  }
+  if (typeof hoist === "string" && hoist) {
+    layers.push(
+      vertical ? `${svgUrl('viewBox="0 0 2 1" width="200" height="100"', hoist)} left center / auto 100% no-repeat` : `${svgUrl('viewBox="0 0 1 2" width="100" height="200"', turn(hoist, 2))} center bottom / 100% auto no-repeat`
+    );
+  }
+  if (typeof full === "string" && full) {
+    layers.push(
+      `${svgUrl('viewBox="0 0 1 1" preserveAspectRatio="none"', vertical ? full : turn(full, 1))} 0 0 / 100% 100% no-repeat`
+    );
+  }
+  return layers;
+}
 function stripeStops(colours) {
   if (!Array.isArray(colours) || colours.length === 0) return void 0;
   const cleaned = colours.map((c) => typeof c === "string" ? c.trim() : "");
-  if (cleaned.some((c) => UNSAFE_COLOUR.test(c))) return void 0;
+  if (!cleaned.every(isSafeColour)) return void 0;
   const bands = [];
   for (const colour of cleaned) {
     const last = bands[bands.length - 1];
@@ -109,14 +171,26 @@ const stops = {
   "transfeminine-5bars": stripeStops(["#fc81c8", "#bd0d61", "#fbc6ff", "#bd0d61", "#fc81c8"]),
   transmasculine: stripeStops(["#ff8abe", "#cdf5ff", "#99ebff", "#74dfff", "#99ebff", "#cdf5ff", "#ff8abe"]),
   "transmasculine-5bars": stripeStops(["#00a2e8", "#1c0697", "#c0f4fe", "#1c0697", "#00a2e8"]),
-  waria: stripeStops(["#cf0822", "#000000", "#fdb1c6", "#fbc129", "#61350b", "#ffffff"])
+  waria: stripeStops(["#cf0822", "#000000", "#fdb1c6", "#fbc129", "#61350b", "#ffffff"]),
+  // With triangles, chevrons or circles (see `overlays` below). Geometry and colours from the
+  // SVGs in the LGBTQIA+ Wiki pride flag gallery.
+  progress: stripeStops(["#e40303", "#ff8c00", "#ffed00", "#008026", "#004dff", "#750787"]),
+  "progress-intersex": stripeStops(["#e22016", "#f28917", "#efe524", "#78b82a", "#2c58a4", "#6d2380"]),
+  intersex: stripeStops(["#ffd800"]),
+  intergender: stripeStops(["#910dc1", "#910dc1", "#910dc1", "#ffe550", "#ffe550", "#910dc1", "#910dc1", "#910dc1"]),
+  demisexual: stripeStops([...Array(5).fill("#ffffff"), "#6e0070", "#6e0070", ...Array(5).fill("#d2d2d2")]),
+  demiromantic: stripeStops([...Array(5).fill("#ffffff"), "#338a37", "#338a37", ...Array(5).fill("#d2d2d2")]),
+  aegosexual: stripeStops(["#800080"]),
+  aegoromantic: stripeStops(["#087d16"]),
+  polyamorous: stripeStops(["#009fe3", "#e50051", "#340c46"]),
+  ally: stripeStops(["#000000", "#ffffff", "#000000", "#ffffff", "#000000", "#ffffff"]),
+  "queer-chevron": stripeStops(["#fcf5ec"])
 };
 const aliases = {
   bisexual: "bi",
   pansexual: "pan",
   asexual: "ace",
   aromantic: "aro",
-  demisexual: "demi",
   transgender: "trans",
   "non-binary": "enby",
   nonbinary: "enby",
@@ -125,9 +199,74 @@ const aliases = {
   "aromantic-spectrum": "aro-spectrum",
   greyromantic: "grayromantic",
   greygender: "graygender",
-  "gender-creative": "gender-nonconforming"
+  "gender-creative": "gender-nonconforming",
+  "progress-pride": "progress",
+  "intersex-inclusive": "progress-intersex",
+  polyamory: "polyamorous"
 };
 const flagStops = stops;
+const { chevron, polygon, circle, ring } = shapes;
+const scaled = (w, h, points) => points.map(([x, y]) => [x / w, y / h]);
+const aegoShapes = [
+  polygon("#000000", scaled(40, 24, [[0, 6], [0, 0], [20, 24], [40, 0], [40, 6]])),
+  polygon("#ffffff", scaled(40, 24, [[0, 6], [40, 6], [40, 18], [0, 18]])),
+  polygon("#959595", scaled(40, 24, [[0, 12], [0, 6], [5, 6], [15, 18], [25, 18], [35, 6], [40, 6], [40, 12]]))
+].join("");
+const flagOverlays = {
+  progress: {
+    hoist: [
+      chevron("#000000", 960 / 3810, 2864 / 3810),
+      chevron("#613915", 480 / 3810, 2384 / 3810),
+      chevron("#74d7ee", 0, 1912 / 3810),
+      chevron("#ffafc8", -480 / 3810, 1420 / 3810),
+      chevron("#ffffff", -960 / 3810, 950 / 3810)
+    ].join("")
+  },
+  "progress-intersex": {
+    hoist: [
+      chevron("#000000", 315 / 762, 668 / 762),
+      chevron("#945516", 241 / 762, 594 / 762),
+      chevron("#7bcce5", 168 / 762, 521 / 762),
+      chevron("#f4aec8", 95 / 762, 448 / 762),
+      chevron("#ffffff", 22 / 762, 374 / 762),
+      chevron("#fdd817", -55 * 301 / 326 / 762, 301 / 762),
+      ring("#66338b", 111 / 762, 0.5, 80 / 762, 19 / 762)
+    ].join("")
+  },
+  intersex: { center: ring("#7902aa", 0, 0, 0.237, 0.1007) },
+  intergender: { center: ring("#ffffff", 0, 0, 39 / 120, 12 / 120) },
+  demisexual: { hoist: chevron("#000000", 0, 153 / 240) },
+  demiromantic: { hoist: chevron("#000000", 0, 153 / 240) },
+  aegosexual: { full: aegoShapes },
+  aegoromantic: { full: aegoShapes },
+  polyamorous: {
+    hoist: [
+      polygon("#ffffff", [[0, 1], [0, 0], [12 / 36, 0], [24 / 36, 12 / 36]]),
+      circle("#fcbf00", 8.65685 / 36, 9 / 36, 4 / 36),
+      circle("#fcbf00", 8.65685 / 36, 15 / 36, 4 / 36),
+      polygon("#fcbf00", [[11.48528 / 36, 6.17157 / 36], [17.31371 / 36, 12 / 36], [11.48528 / 36, 17.82843 / 36], [10 / 36, 12 / 36]])
+    ].join("")
+  },
+  ally: {
+    full: [
+      ["#750787", 0, 24, 36],
+      ["#004dff", 3, 20, 33],
+      ["#008026", 6, 16, 30],
+      ["#ffed00", 9, 12, 27],
+      ["#ff8c00", 12, 8, 24],
+      ["#e40303", 15, 4, 21]
+    ].map(([c, x1, y, x2]) => polygon(c, scaled(36, 24, [[x1, y], [18, 0], [x2, y]]))).concat(
+      polygon("#ffffff", scaled(36, 24, [[12, 24], [18, 16], [24, 24]])),
+      polygon("#000000", scaled(36, 24, [[15, 20], [18, 16], [21, 20]]))
+    ).join("")
+  },
+  "queer-chevron": {
+    full: [
+      polygon("#bb7fc7", scaled(36, 24, [[18, 15.25], [0, 8.5], [0, 4.75], [18, 11.5], [36, 4.75], [36, 8.5]])),
+      polygon("#68436a", scaled(36, 24, [[18, 21.25], [0, 14.5], [0, 10.75], [18, 17.5], [36, 10.75], [36, 14.5]]))
+    ].join("")
+  }
+};
 const flagAliases = aliases;
 const baseFlags = Object.keys(stops);
 const flagNames = [...baseFlags, ...Object.keys(aliases)];
@@ -137,7 +276,16 @@ function resolveFlag(flag) {
   return Object.prototype.hasOwnProperty.call(aliases, flag) ? aliases[flag] : void 0;
 }
 function parseFlag(text) {
-  if (!text.includes(",")) return text.trim();
+  const trimmed = text.trim();
+  if (trimmed.startsWith("{")) {
+    try {
+      const spec = JSON.parse(trimmed);
+      if (spec && Array.isArray(spec.stripes)) return spec;
+    } catch {
+    }
+    return trimmed;
+  }
+  if (!text.includes(",")) return trimmed;
   const colours = [];
   let depth = 0;
   let current = "";
@@ -158,18 +306,25 @@ const orientationAngles = {
 };
 function flagGradient(flag, orientation = "horizontal") {
   let colourStops;
+  let overlay;
   if (Array.isArray(flag)) colourStops = stripeStops(flag);
-  else {
+  else if (flag && typeof flag === "object") {
+    colourStops = stripeStops(flag.stripes);
+    overlay = flag.overlay;
+  } else {
     const base = resolveFlag(flag);
     colourStops = base && stops[base];
+    overlay = base && flagOverlays[base];
   }
   if (!colourStops) return void 0;
-  return `linear-gradient(${orientationAngles[orientation] ?? orientationAngles.horizontal}, ${colourStops})`;
+  const resolved = orientation === "vertical" ? "vertical" : "horizontal";
+  const gradient = `linear-gradient(${orientationAngles[resolved]}, ${colourStops})`;
+  return [...overlayLayers(overlay, resolved), gradient].join(", ");
 }
 function prideflagState({ flag, orientation, label }) {
   const resolved = orientation === "vertical" ? "vertical" : "horizontal";
   return {
-    name: Array.isArray(flag) ? "custom" : String(flag ?? ""),
+    name: typeof flag === "string" ? flag : flag ? "custom" : "",
     background: flagGradient(flag, resolved),
     orientation: resolved,
     aria: label ? { role: "img", "aria-label": label } : { "aria-hidden": "true" }
@@ -184,12 +339,16 @@ const _PrideflagElement = class _PrideflagElement extends Base {
     const root = this.attachShadow({ mode: "open" });
     root.innerHTML = "<style>:host{display:block}:host([hidden]){display:none}</style>";
   }
-  /** A flag name, or stripe colours. The attribute takes colours separated by commas. */
+  /**
+   * A flag name or a custom flag. The attribute takes colours separated by commas, or
+   * `{ stripes, overlay }` as JSON.
+   */
   get flag() {
     return parseFlag(this.getAttribute("flag") ?? "");
   }
   set flag(value) {
-    this.setAttribute("flag", Array.isArray(value) ? value.join(", ") : String(value));
+    const text = Array.isArray(value) ? value.join(", ") : value && typeof value === "object" ? JSON.stringify(value) : String(value);
+    this.setAttribute("flag", text);
   }
   get orientation() {
     return this.getAttribute("orientation") === "vertical" ? "vertical" : "horizontal";
@@ -229,15 +388,18 @@ function definePrideflag(tagName = "pride-flag") {
 }
 export {
   PrideflagElement as P,
-  flagAliases as a,
+  flagStops as a,
   baseFlags as b,
-  flagGradient as c,
+  orientationAngles as c,
   definePrideflag as d,
-  flagNames as e,
-  flagStops as f,
-  prideflagState as g,
-  orientationAngles as o,
+  flagAliases as e,
+  flagOverlays as f,
+  flagGradient as g,
+  flagNames as h,
+  prideflagState as i,
+  stripeStops as j,
+  overlayLayers as o,
   parseFlag as p,
   resolveFlag as r,
-  stripeStops as s
+  shapes as s
 };

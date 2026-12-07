@@ -12,8 +12,8 @@ const render = (props: Record<string, unknown>) =>
 
 describe('@prideflag/core dist', () => {
   it('has the flag set with aliases', () => {
-    expect(core.baseFlags).toHaveLength(83)
-    expect(core.flagNames).toHaveLength(97)
+    expect(core.baseFlags).toHaveLength(94)
+    expect(core.flagNames).toHaveLength(110)
     expect(core.flagNames).toEqual(expect.arrayContaining(['bisexual', 'pansexual', 'genderfluid', 'nonbinary']))
     expect(core.flagGradient('bisexual')).toBe(core.flagGradient('bi'))
     expect(core.flagGradient('bi')).toContain('#d07 37.5%,')
@@ -63,11 +63,61 @@ describe('custom flags', () => {
   })
 })
 
+describe('overlays', () => {
+  const decode = (layer: string) => decodeURIComponent(layer.match(/url\('data:image\/svg\+xml,([^']*)'\)/)![1])
+
+  it('draws shapes over the stripes of the flags that have them', () => {
+    for (const flag of ['progress', 'progress-intersex', 'intersex', 'demisexual', 'ally', 'polyamorous'] as const) {
+      for (const orientation of ['horizontal', 'vertical'] as const) {
+        const background = core.flagGradient(flag, orientation)!
+        expect(background).toMatch(/^url\('data:image\/svg\+xml,[^'()]*'\) /)
+        expect(background).toMatch(/, linear-gradient\([^)]*\)$/)
+      }
+    }
+    expect(core.flagGradient('demi')).not.toContain('url(')
+  })
+
+  it('anchors hoist shapes to the left, or the bottom when the flag is turned', () => {
+    expect(core.overlayLayers({ hoist: 'x' }, 'vertical')[0]).toMatch(/ left center \/ auto 100% no-repeat$/)
+    expect(core.overlayLayers({ hoist: 'x' }, 'horizontal')[0]).toMatch(/ center bottom \/ 100% auto no-repeat$/)
+    expect(decode(core.overlayLayers({ hoist: 'x' }, 'horizontal')[0])).toContain('<g transform="matrix(0 -1 1 0 0 2)">x</g>')
+    expect(core.overlayLayers({ center: 'c', hoist: 'h', full: 'f' }, 'vertical').map(decode).map((svg) => svg.slice(-7, -6))).toEqual(['c', 'h', 'f'])
+  })
+
+  it('builds shapes in flag heights and rejects unusable colours', () => {
+    expect(core.shapes.chevron('#000', 0, 0.5)).toBe('<polygon fill="#000" points="-1,0 0,0 0.5,0.5 0,1 -1,1"/>')
+    expect(core.shapes.ring('#7902aa', 0, 0, 0.25, 0.1)).toBe('<circle fill="none" stroke="#7902aa" stroke-width="0.1" cx="0" cy="0" r="0.25"/>')
+    expect(() => core.shapes.circle('red"/><script', 0, 0, 1)).toThrow()
+    expect(() => core.shapes.path('#000', 'M0 0" onload="x')).toThrow()
+  })
+
+  it('keeps any markup inside the url()', () => {
+    const [layer] = core.overlayLayers({ center: `<text>') ; background: red; ("</text>` })
+    expect(layer).toMatch(/^url\('data:image\/svg\+xml,[^'()]*'\) center/)
+  })
+
+  it('takes custom flags with an overlay, also as JSON text', () => {
+    const spec = { stripes: ['#f00', '#00f'], overlay: { hoist: core.shapes.chevron('#fff', 0, 0.4) } }
+    expect(core.flagGradient(spec, 'vertical')).toBe(
+      `${core.overlayLayers(spec.overlay, 'vertical')[0]}, linear-gradient(0.5turn, #f00 50%, #00f 50%)`,
+    )
+    expect(core.parseFlag(JSON.stringify(spec))).toEqual(spec)
+    expect(core.prideflagState({ flag: spec, orientation: undefined, label: undefined }).name).toBe('custom')
+  })
+
+  it('puts orientation-specific overlays in the stylesheet', () => {
+    const css = core.buildCss()
+    expect(css).toContain('.prideflag[data-flag="progress"],\n.prideflag[data-flag="progress-pride"] {')
+    expect(css).toContain('.prideflag[data-flag="progress"][data-orientation="vertical"]')
+    expect(css).toContain(`--prideflag-overlay: ${core.overlayLayers(core.flagOverlays.progress, 'vertical').join(', ')};`)
+  })
+})
+
 describe('@prideflag/vue dist', () => {
   it('server-renders every flag', async () => {
     for (const flag of vue.flagNames) {
       for (const orientation of ['horizontal', 'vertical']) {
-        const html = await render({ flag, orientation, class: 'h-5' })
+        const html = (await render({ flag, orientation, class: 'h-5' })).replace(/&#39;/g, "'")
         expect(html).toContain(`style="background:${core.flagGradient(flag, orientation as 'vertical')};"`)
         expect(html).toContain('class="prideflag h-5"')
         expect(html).not.toMatch(/\sid=/)
@@ -105,6 +155,8 @@ describe('@prideflag/react dist', () => {
     expect(html).toContain('class="prideflag h-5"')
     expect(html).toContain('aria-hidden="true"')
     expect(squash(html)).toContain(expected('bi', 'vertical'))
+    const progress = renderToString(createElement(react.Prideflag, { flag: 'progress', orientation: 'vertical' }))
+    expect(progress.replace(/&#x27;/g, "'")).toContain(`background:${core.flagGradient('progress', 'vertical')}`)
   })
 })
 

@@ -19,12 +19,16 @@ export class PrideflagElement extends Base {
     root.innerHTML = '<style>:host{display:block}:host([hidden]){display:none}</style>'
   }
 
-  /** A flag name, or stripe colours. The attribute takes colours separated by commas. */
+  /**
+   * A flag name or a custom flag. The attribute takes colours separated by commas, or
+   * `{ stripes, overlay }` as JSON.
+   */
   get flag(): FlagName | CustomFlag {
     return parseFlag(this.getAttribute('flag') ?? '')
   }
   set flag(value: FlagName | CustomFlag) {
-    this.setAttribute('flag', Array.isArray(value) ? value.join(', ') : String(value))
+    const text = Array.isArray(value) ? value.join(', ') : value && typeof value === 'object' ? JSON.stringify(value) : String(value)
+    this.setAttribute('flag', text)
   }
 
   get orientation(): Orientation {

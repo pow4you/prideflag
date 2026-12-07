@@ -28,7 +28,7 @@ export interface PrideflagState {
 export function prideflagState({ flag, orientation, label }: PrideflagInput): PrideflagState {
   const resolved: Orientation = orientation === 'vertical' ? 'vertical' : 'horizontal'
   return {
-    name: Array.isArray(flag) ? 'custom' : String(flag ?? ''),
+    name: typeof flag === 'string' ? flag : flag ? 'custom' : '',
     background: flagGradient(flag, resolved),
     orientation: resolved,
     aria: label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': 'true' },

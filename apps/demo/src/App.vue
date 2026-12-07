@@ -45,7 +45,7 @@
       <h2>Custom flag</h2>
       <p>
         Pass stripe colours instead of a name, first stripe first. Stripes are equally wide; repeat a colour to make
-        its stripe wider. Any CSS colour works.
+        its stripe wider. Any CSS colour works. Shapes are drawn over the stripes as SVG, sized in flag heights.
       </p>
       <div class="controls">
         <label>
@@ -59,7 +59,14 @@
             <option value="vertical">vertical</option>
           </select>
         </label>
+        <label>
+          overlay
+          <select v-model="customOverlay" data-testid="custom-overlay">
+            <option v-for="o in overlayPresets" :key="o.id" :value="o.id">{{ o.label }}</option>
+          </select>
+        </label>
       </div>
+      <pre v-if="overlayPreset.source" class="hint"><code>overlay: {{ overlayPreset.source }}</code></pre>
       <p v-if="!customValid" class="hint failed">
         Nothing is drawn: the list is empty, or a colour contains <code>; : { } &lt; &gt; " ' \</code>.
       </p>
@@ -119,7 +126,18 @@
 
 <script lang="ts" setup>
 import { computed, ref } from 'vue'
-import { baseFlags, flagNames, parseFlag, resolveFlag, stripeStops, type CustomFlag, type FlagName, type Orientation } from '@prideflag/vue'
+import {
+  baseFlags,
+  flagNames,
+  parseFlag,
+  resolveFlag,
+  shapes,
+  stripeStops,
+  type CustomFlag,
+  type FlagName,
+  type FlagOverlay,
+  type Orientation,
+} from '@prideflag/vue'
 import Copyable from './Copyable.vue'
 import Flag from './Flag.vue'
 import Quickstart from './Quickstart.vue'
@@ -133,12 +151,51 @@ const tableOrientation = ref<Orientation>('horizontal')
 const current = computed(() => ({ flag: flag.value, orientation: orientation.value, label: label.value || undefined }))
 const customText = ref('#0b3954, #087e8b, #bfd7ea, #bfd7ea, #ff5a5f')
 const customOrientation = ref<Orientation>('horizontal')
-const customFlag = computed<CustomFlag>(() => {
+// Each preset's source is what the copied code shows; keep it in step with its overlay.
+const heart =
+  'M0 0.28C-0.2 0.12-0.32 0-0.32-0.12C-0.32-0.24-0.22-0.3-0.14-0.3C-0.07-0.3-0.02-0.26 0-0.2C0.02-0.26 0.07-0.3 0.14-0.3C0.22-0.3 0.32-0.24 0.32-0.12C0.32 0 0.2 0.12 0 0.28Z'
+const overlayPresets: { id: string; label: string; source: string; overlay?: FlagOverlay }[] = [
+  { id: 'none', label: 'none', source: '' },
+  {
+    id: 'triangle',
+    label: 'triangle at the hoist',
+    source: "{ hoist: shapes.chevron('#ffffff', 0, 0.6) }",
+    overlay: { hoist: shapes.chevron('#ffffff', 0, 0.6) },
+  },
+  {
+    id: 'chevrons',
+    label: 'chevrons at the hoist',
+    source: "{ hoist: shapes.chevron('#000000', 0.25, 0.75) + shapes.chevron('#ffffff', 0, 0.5) }",
+    overlay: { hoist: shapes.chevron('#000000', 0.25, 0.75) + shapes.chevron('#ffffff', 0, 0.5) },
+  },
+  {
+    id: 'ring',
+    label: 'ring in the middle',
+    source: "{ center: shapes.ring('#ffffff', 0, 0, 0.25, 0.08) }",
+    overlay: { center: shapes.ring('#ffffff', 0, 0, 0.25, 0.08) },
+  },
+  {
+    id: 'heart',
+    label: 'heart (SVG path) in the middle',
+    source: `{ center: shapes.path('#ffffff', '${heart}') }`,
+    overlay: { center: shapes.path('#ffffff', heart) },
+  },
+]
+const customOverlay = ref('triangle')
+const overlayPreset = computed(() => overlayPresets.find((o) => o.id === customOverlay.value) ?? overlayPresets[0])
+const customStripes = computed<string[]>(() => {
   const parsed = parseFlag(customText.value)
-  return Array.isArray(parsed) ? parsed : [parsed].filter(Boolean)
+  return Array.isArray(parsed) ? [...parsed] : [parsed as string].filter(Boolean)
 })
-const customValid = computed(() => stripeStops(customFlag.value) !== undefined)
-const custom = computed(() => ({ flag: customFlag.value, orientation: customOrientation.value }))
+const customFlag = computed<CustomFlag>(() =>
+  overlayPreset.value.overlay ? { stripes: customStripes.value, overlay: overlayPreset.value.overlay } : customStripes.value,
+)
+const customValid = computed(() => stripeStops(customStripes.value) !== undefined)
+const custom = computed(() => ({
+  flag: customFlag.value,
+  orientation: customOrientation.value,
+  overlaySource: overlayPreset.value.source,
+}))
 const isBase = (name: FlagName) => (baseFlags as string[]).includes(name)
 </script>
 
@@ -216,6 +273,10 @@ td small {
 .hint {
   margin: 0 0 0.5rem;
   font-size: 0.9rem;
+}
+pre.hint {
+  white-space: pre-wrap;
+  word-break: break-all;
 }
 .hint.failed,
 .status.failed {

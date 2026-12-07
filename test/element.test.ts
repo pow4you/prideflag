@@ -49,6 +49,14 @@ describe('element only', () => {
     document.body.innerHTML = ''
   })
 
+  it('round-trips a custom flag with an overlay through the attribute', () => {
+    const el = document.createElement('pride-flag')
+    const spec = { stripes: ['#000', '#fff'], overlay: { hoist: '<polygon fill="#f00" points="0,0 0.5,0.5 0,1"/>' } }
+    el.flag = spec
+    expect(JSON.parse(el.getAttribute('flag')!)).toEqual(spec)
+    expect(el.flag).toEqual(spec)
+  })
+
   it('can be defined more than once without throwing', () => {
     expect(() => definePrideflag()).not.toThrow()
   })

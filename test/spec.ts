@@ -1,7 +1,7 @@
 // One behaviour spec for every wrapper. Each wrapper's test file passes an adapter that mounts
 // its version and returns the root element; the spec only looks at that element.
 import { afterEach, describe, expect, it } from 'vitest'
-import { flagGradient, flagNames, type CustomFlag, type FlagName, type Orientation } from '../packages/core/src'
+import { flagGradient, flagNames, flagOverlays, resolveFlag, type CustomFlag, type FlagName, type Orientation } from '../packages/core/src'
 
 export interface FlagProps {
   flag: FlagName | CustomFlag
@@ -27,6 +27,15 @@ function normalise(background: string | undefined): string {
   return probe.style.background
 }
 
+// happy-dom drops backgrounds with several layers, so flags with overlays can only be checked in a
+// real browser (the demo page) and in the server-rendering tests (test/dist.test.ts).
+const domDrawsOverlays = (() => {
+  const probe = document.createElement('div')
+  probe.style.background = flagGradient('progress') ?? ''
+  return probe.style.background !== ''
+})()
+const hasOverlay = (flag: FlagName) => Boolean(flagOverlays[resolveFlag(flag)!])
+
 export function runPrideflagSpec(name: string, adapter: Adapter) {
   describe(`${name}: shared prideflag behaviour`, () => {
     const mounted: Mounted[] = []
@@ -45,7 +54,7 @@ export function runPrideflagSpec(name: string, adapter: Adapter) {
 
     for (const flag of flagNames) {
       for (const orientation of ['horizontal', 'vertical'] as const) {
-        it(`draws ${flag} ${orientation}`, async () => {
+        it.skipIf(hasOverlay(flag) && !domDrawsOverlays)(`draws ${flag} ${orientation}`, async () => {
           const { el } = await mount({ flag, orientation })
           expect(el.style.background).toBe(normalise(flagGradient(flag, orientation)))
         })

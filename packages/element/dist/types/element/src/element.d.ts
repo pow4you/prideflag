@@ -7,7 +7,10 @@ declare const Base: typeof HTMLElement;
 export declare class PrideflagElement extends Base {
     static observedAttributes: string[];
     constructor();
-    /** A flag name, or stripe colours. The attribute takes colours separated by commas. */
+    /**
+     * A flag name or a custom flag. The attribute takes colours separated by commas, or
+     * `{ stripes, overlay }` as JSON.
+     */
     get flag(): FlagName | CustomFlag;
     set flag(value: FlagName | CustomFlag);
     get orientation(): Orientation;

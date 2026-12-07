@@ -2,11 +2,54 @@ import * as _prideflag_angular from '@prideflag/angular';
 import * as _angular_core from '@angular/core';
 
 /**
+ * Vector shapes drawn over the stripes, as SVG markup. Each layer has its own coordinates,
+ * all measured in flag heights so shapes keep their proportions however wide the flag is:
+ *
+ * - `hoist`: anchored to the hoist (the edge on the left of the real flag). x is the distance
+ *   from the hoist, y runs from 0 (top) to 1 (bottom). Up to x = 2 is shown. Triangles and chevrons.
+ * - `center`: centred on the flag. x and y run from -0.5 to 0.5 across the height. Symbols.
+ * - `full`: stretched over the whole flag, x and y from 0 to 1. For designs that span the
+ *   flag's full width, such as the ally flag's chevron.
+ *
+ * Layers are drawn center over hoist over full over the stripes. `shapes` builds the markup;
+ * any SVG markup works. Colours inside the markup must be literal colours: an SVG image can't
+ * read the page's CSS variables.
+ */
+interface FlagOverlay {
+    hoist?: string;
+    center?: string;
+    full?: string;
+}
+/** Builders for overlay markup. Coordinates are in flag heights (see FlagOverlay). */
+declare const shapes: {
+    polygon(colour: string, points: readonly (readonly [number, number])[]): string;
+    /**
+     * A chevron or triangle at the hoist, pointing away from it: filled from the hoist up to two
+     * edges that meet at (apex, 0.5) and cross the top and bottom edges at x = top. top 0 gives a
+     * triangle with its base on the hoist; a negative top starts the edges on the hoist itself.
+     * Stack several, outermost first, for bands like the Progress Pride flag.
+     */
+    chevron(colour: string, top: number, apex: number): string;
+    circle(colour: string, cx: number, cy: number, r: number): string;
+    /** A circle outline; r is measured to the middle of the line. */
+    ring(colour: string, cx: number, cy: number, r: number, width: number): string;
+    /** Any SVG path, e.g. a symbol drawn in a vector editor and scaled to flag heights. */
+    path(colour: string, d: string): string;
+};
+/** CSS background layers for an overlay, topmost first, without the stripes. */
+declare function overlayLayers(overlay: FlagOverlay | undefined, orientation?: Orientation): string[];
+
+/**
  * A flag of your own: its stripe colours, first stripe first (top on the real flag).
  * Stripes are equally wide; repeat a colour to make its stripe wider.
  * Any CSS colour works, including `var(--brand)`.
+ * For triangles, chevrons or symbols, pass `{ stripes, overlay }` (see FlagOverlay).
  */
-type CustomFlag = readonly string[];
+type CustomFlag = readonly string[] | CustomFlagSpec;
+interface CustomFlagSpec {
+    stripes: readonly string[];
+    overlay?: FlagOverlay;
+}
 /**
  * Gradient colour stops for equal stripes, e.g. `stripeStops(['#f00', '#fff', '#00f'])` gives
  * `#f00 33.33%, #fff 33.33% 66.67%, #00f 66.67%`. Neighbouring stripes of the same colour are merged.
@@ -103,6 +146,17 @@ declare const stops: {
     readonly transmasculine: string;
     readonly 'transmasculine-5bars': string;
     readonly waria: string;
+    readonly progress: string;
+    readonly 'progress-intersex': string;
+    readonly intersex: string;
+    readonly intergender: string;
+    readonly demisexual: string;
+    readonly demiromantic: string;
+    readonly aegosexual: string;
+    readonly aegoromantic: string;
+    readonly polyamorous: string;
+    readonly ally: string;
+    readonly 'queer-chevron': string;
 };
 /** Other names that map to a flag name. */
 declare const aliases: {
@@ -110,7 +164,6 @@ declare const aliases: {
     readonly pansexual: "pan";
     readonly asexual: "ace";
     readonly aromantic: "aro";
-    readonly demisexual: "demi";
     readonly transgender: "trans";
     readonly 'non-binary': "enby";
     readonly nonbinary: "enby";
@@ -120,10 +173,15 @@ declare const aliases: {
     readonly greyromantic: "grayromantic";
     readonly greygender: "graygender";
     readonly 'gender-creative': "gender-nonconforming";
+    readonly 'progress-pride': "progress";
+    readonly 'intersex-inclusive': "progress-intersex";
+    readonly polyamory: "polyamorous";
 };
 type BaseFlagName = keyof typeof stops;
 /** Colour stops per flag, without the angle: `linear-gradient(<angle>, <stops>)`. */
 declare const flagStops: Readonly<Record<BaseFlagName, string>>;
+/** Shapes drawn over the stripes of some flags. Hoist coordinates are in flag heights. */
+declare const flagOverlays: Readonly<Partial<Record<BaseFlagName, FlagOverlay>>>;
 /** Alias to flag name, e.g. `bisexual` to `bi`. */
 declare const flagAliases: Readonly<Record<FlagAlias, BaseFlagName>>;
 type FlagAlias = keyof typeof aliases;
@@ -135,8 +193,9 @@ declare const baseFlags: BaseFlagName[];
 declare const flagNames: FlagName[];
 declare function resolveFlag(flag: FlagName): BaseFlagName | undefined;
 /**
- * Reads a flag from text, e.g. an HTML attribute: a name, or colours separated by commas
- * (`"#d07, #d07, #959, #03a, #03a"`). Commas inside `rgb(...)` and similar don't split.
+ * Reads a flag from text, e.g. an HTML attribute: a name, colours separated by commas
+ * (`"#d07, #d07, #959, #03a, #03a"`), or a JSON `{ "stripes": [...], "overlay": {...} }`.
+ * Commas inside `rgb(...)` and similar don't split.
  */
 declare function parseFlag(text: string): FlagName | CustomFlag;
 /**
@@ -144,7 +203,10 @@ declare function parseFlag(text: string): FlagName | CustomFlag;
  * vertical: stripes run top to bottom, first stripe on top (as on the real flag).
  */
 declare const orientationAngles: Readonly<Record<Orientation, string>>;
-/** CSS `background` value for a flag name or custom flag, or undefined for an unknown name or invalid colours. */
+/**
+ * CSS `background` value for a flag name or custom flag: the stripes, with any overlay layers on
+ * top. Undefined for an unknown name or invalid colours.
+ */
 declare function flagGradient(flag: FlagName | CustomFlag, orientation?: Orientation): string | undefined;
 
 interface PrideflagInput {
@@ -175,7 +237,8 @@ declare function prideflagState({ flag, orientation, label }: PrideflagInput): P
  * Stylesheet for using the flags without JavaScript:
  * <div class="prideflag" data-flag="trans" data-orientation="vertical"></div>
  * The markup is the same as the root element the components render. A flag of your own sets
- * `--prideflag-stops` (inline or in a rule for its own `data-flag`).
+ * `--prideflag-stops`, and `--prideflag-overlay` for shapes (inline or in a rule for its own
+ * `data-flag`); `stripeStops()` and `overlayLayers()` give the values.
  * Written to dist/prideflag.css at build time.
  */
 declare function buildCss(): string;
@@ -195,5 +258,5 @@ declare class Prideflag {
     static ɵcmp: _angular_core.ɵɵComponentDeclaration<Prideflag, "prideflag, [prideflag]", never, { "flag": { "alias": "flag"; "required": true; "isSignal": true; }; "orientation": { "alias": "orientation"; "required": false; "isSignal": true; }; "label": { "alias": "label"; "required": false; "isSignal": true; }; }, {}, never, never, true, never>;
 }
 
-export { Prideflag, baseFlags, buildCss, flagAliases, flagGradient, flagNames, flagStops, orientationAngles, parseFlag, prideflagState, resolveFlag, stripeStops };
-export type { BaseFlagName, CustomFlag, FlagAlias, FlagName, Orientation, PrideflagAria, PrideflagInput, PrideflagState };
+export { Prideflag, baseFlags, buildCss, flagAliases, flagGradient, flagNames, flagOverlays, flagStops, orientationAngles, overlayLayers, parseFlag, prideflagState, resolveFlag, shapes, stripeStops };
+export type { BaseFlagName, CustomFlag, CustomFlagSpec, FlagAlias, FlagName, FlagOverlay, Orientation, PrideflagAria, PrideflagInput, PrideflagState };

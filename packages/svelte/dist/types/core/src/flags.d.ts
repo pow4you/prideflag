@@ -1,9 +1,15 @@
+import { type FlagOverlay } from './overlay';
 /**
  * A flag of your own: its stripe colours, first stripe first (top on the real flag).
  * Stripes are equally wide; repeat a colour to make its stripe wider.
  * Any CSS colour works, including `var(--brand)`.
+ * For triangles, chevrons or symbols, pass `{ stripes, overlay }` (see FlagOverlay).
  */
-export type CustomFlag = readonly string[];
+export type CustomFlag = readonly string[] | CustomFlagSpec;
+export interface CustomFlagSpec {
+    stripes: readonly string[];
+    overlay?: FlagOverlay;
+}
 /**
  * Gradient colour stops for equal stripes, e.g. `stripeStops(['#f00', '#fff', '#00f'])` gives
  * `#f00 33.33%, #fff 33.33% 66.67%, #00f 66.67%`. Neighbouring stripes of the same colour are merged.
@@ -100,6 +106,17 @@ declare const stops: {
     readonly transmasculine: string;
     readonly 'transmasculine-5bars': string;
     readonly waria: string;
+    readonly progress: string;
+    readonly 'progress-intersex': string;
+    readonly intersex: string;
+    readonly intergender: string;
+    readonly demisexual: string;
+    readonly demiromantic: string;
+    readonly aegosexual: string;
+    readonly aegoromantic: string;
+    readonly polyamorous: string;
+    readonly ally: string;
+    readonly 'queer-chevron': string;
 };
 /** Other names that map to a flag name. */
 declare const aliases: {
@@ -107,7 +124,6 @@ declare const aliases: {
     readonly pansexual: "pan";
     readonly asexual: "ace";
     readonly aromantic: "aro";
-    readonly demisexual: "demi";
     readonly transgender: "trans";
     readonly 'non-binary': "enby";
     readonly nonbinary: "enby";
@@ -117,10 +133,15 @@ declare const aliases: {
     readonly greyromantic: "grayromantic";
     readonly greygender: "graygender";
     readonly 'gender-creative': "gender-nonconforming";
+    readonly 'progress-pride': "progress";
+    readonly 'intersex-inclusive': "progress-intersex";
+    readonly polyamory: "polyamorous";
 };
 export type BaseFlagName = keyof typeof stops;
 /** Colour stops per flag, without the angle: `linear-gradient(<angle>, <stops>)`. */
 export declare const flagStops: Readonly<Record<BaseFlagName, string>>;
+/** Shapes drawn over the stripes of some flags. Hoist coordinates are in flag heights. */
+export declare const flagOverlays: Readonly<Partial<Record<BaseFlagName, FlagOverlay>>>;
 /** Alias to flag name, e.g. `bisexual` to `bi`. */
 export declare const flagAliases: Readonly<Record<FlagAlias, BaseFlagName>>;
 export type FlagAlias = keyof typeof aliases;
@@ -132,8 +153,9 @@ export declare const baseFlags: BaseFlagName[];
 export declare const flagNames: FlagName[];
 export declare function resolveFlag(flag: FlagName): BaseFlagName | undefined;
 /**
- * Reads a flag from text, e.g. an HTML attribute: a name, or colours separated by commas
- * (`"#d07, #d07, #959, #03a, #03a"`). Commas inside `rgb(...)` and similar don't split.
+ * Reads a flag from text, e.g. an HTML attribute: a name, colours separated by commas
+ * (`"#d07, #d07, #959, #03a, #03a"`), or a JSON `{ "stripes": [...], "overlay": {...} }`.
+ * Commas inside `rgb(...)` and similar don't split.
  */
 export declare function parseFlag(text: string): FlagName | CustomFlag;
 /**
@@ -141,6 +163,9 @@ export declare function parseFlag(text: string): FlagName | CustomFlag;
  * vertical: stripes run top to bottom, first stripe on top (as on the real flag).
  */
 export declare const orientationAngles: Readonly<Record<Orientation, string>>;
-/** CSS `background` value for a flag name or custom flag, or undefined for an unknown name or invalid colours. */
+/**
+ * CSS `background` value for a flag name or custom flag: the stripes, with any overlay layers on
+ * top. Undefined for an unknown name or invalid colours.
+ */
 export declare function flagGradient(flag: FlagName | CustomFlag, orientation?: Orientation): string | undefined;
 export {};

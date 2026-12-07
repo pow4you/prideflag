@@ -2,7 +2,8 @@
 
 .prideflag {
   --prideflag-angle: 0.25turn;
-  background: linear-gradient(var(--prideflag-angle), var(--prideflag-stops));
+  --prideflag-overlay: none;
+  background: var(--prideflag-overlay), linear-gradient(var(--prideflag-angle), var(--prideflag-stops));
 }
 
 .prideflag[data-orientation="vertical"] {
@@ -49,8 +50,7 @@
   --prideflag-stops: #3a4 20%, #ad7 20% 40%, #fff 40% 60%, #bbb 60% 80%, #000 80%;
 }
 
-.prideflag[data-flag="demi"],
-.prideflag[data-flag="demisexual"] {
+.prideflag[data-flag="demi"] {
   --prideflag-stops: #000 20%, #fff 20% 40%, #808 40% 60%, #fff 60% 80%, #000 80%;
 }
 
@@ -353,4 +353,109 @@
 
 .prideflag[data-flag="waria"] {
   --prideflag-stops: #cf0822 16.67%, #000000 16.67% 33.33%, #fdb1c6 33.33% 50%, #fbc129 50% 66.67%, #61350b 66.67% 83.33%, #ffffff 83.33%;
+}
+
+.prideflag[data-flag="progress"],
+.prideflag[data-flag="progress-pride"] {
+  --prideflag-stops: #e40303 16.67%, #ff8c00 16.67% 33.33%, #ffed00 33.33% 50%, #008026 50% 66.67%, #004dff 66.67% 83.33%, #750787 83.33%;
+  --prideflag-overlay: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201%202%22%20width%3D%22100%22%20height%3D%22200%22%3E%3Cg%20transform%3D%22matrix%280%20-1%201%200%200%202%29%22%3E%3Cpolygon%20fill%3D%22%23000000%22%20points%3D%22-1%2C0%200.252%2C0%200.7517%2C0.5%200.252%2C1%20-1%2C1%22%2F%3E%3Cpolygon%20fill%3D%22%23613915%22%20points%3D%22-1%2C0%200.126%2C0%200.6257%2C0.5%200.126%2C1%20-1%2C1%22%2F%3E%3Cpolygon%20fill%3D%22%2374d7ee%22%20points%3D%22-1%2C0%200%2C0%200.5018%2C0.5%200%2C1%20-1%2C1%22%2F%3E%3Cpolygon%20fill%3D%22%23ffafc8%22%20points%3D%22-1%2C0%20-0.126%2C0%200.3727%2C0.5%20-0.126%2C1%20-1%2C1%22%2F%3E%3Cpolygon%20fill%3D%22%23ffffff%22%20points%3D%22-1%2C0%20-0.252%2C0%200.2493%2C0.5%20-0.252%2C1%20-1%2C1%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E') center bottom / 100% auto no-repeat;
+}
+
+.prideflag[data-flag="progress"][data-orientation="vertical"],
+.prideflag[data-flag="progress-pride"][data-orientation="vertical"] {
+  --prideflag-overlay: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%202%201%22%20width%3D%22200%22%20height%3D%22100%22%3E%3Cpolygon%20fill%3D%22%23000000%22%20points%3D%22-1%2C0%200.252%2C0%200.7517%2C0.5%200.252%2C1%20-1%2C1%22%2F%3E%3Cpolygon%20fill%3D%22%23613915%22%20points%3D%22-1%2C0%200.126%2C0%200.6257%2C0.5%200.126%2C1%20-1%2C1%22%2F%3E%3Cpolygon%20fill%3D%22%2374d7ee%22%20points%3D%22-1%2C0%200%2C0%200.5018%2C0.5%200%2C1%20-1%2C1%22%2F%3E%3Cpolygon%20fill%3D%22%23ffafc8%22%20points%3D%22-1%2C0%20-0.126%2C0%200.3727%2C0.5%20-0.126%2C1%20-1%2C1%22%2F%3E%3Cpolygon%20fill%3D%22%23ffffff%22%20points%3D%22-1%2C0%20-0.252%2C0%200.2493%2C0.5%20-0.252%2C1%20-1%2C1%22%2F%3E%3C%2Fsvg%3E') left center / auto 100% no-repeat;
+}
+
+.prideflag[data-flag="progress-intersex"],
+.prideflag[data-flag="intersex-inclusive"] {
+  --prideflag-stops: #e22016 16.67%, #f28917 16.67% 33.33%, #efe524 33.33% 50%, #78b82a 50% 66.67%, #2c58a4 66.67% 83.33%, #6d2380 83.33%;
+  --prideflag-overlay: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201%202%22%20width%3D%22100%22%20height%3D%22200%22%3E%3Cg%20transform%3D%22matrix%280%20-1%201%200%200%202%29%22%3E%3Cpolygon%20fill%3D%22%23000000%22%20points%3D%22-1%2C0%200.4134%2C0%200.8766%2C0.5%200.4134%2C1%20-1%2C1%22%2F%3E%3Cpolygon%20fill%3D%22%23945516%22%20points%3D%22-1%2C0%200.3163%2C0%200.7795%2C0.5%200.3163%2C1%20-1%2C1%22%2F%3E%3Cpolygon%20fill%3D%22%237bcce5%22%20points%3D%22-1%2C0%200.2205%2C0%200.6837%2C0.5%200.2205%2C1%20-1%2C1%22%2F%3E%3Cpolygon%20fill%3D%22%23f4aec8%22%20points%3D%22-1%2C0%200.1247%2C0%200.5879%2C0.5%200.1247%2C1%20-1%2C1%22%2F%3E%3Cpolygon%20fill%3D%22%23ffffff%22%20points%3D%22-1%2C0%200.0289%2C0%200.4908%2C0.5%200.0289%2C1%20-1%2C1%22%2F%3E%3Cpolygon%20fill%3D%22%23fdd817%22%20points%3D%22-1%2C0%20-0.0666%2C0%200.395%2C0.5%20-0.0666%2C1%20-1%2C1%22%2F%3E%3Ccircle%20fill%3D%22none%22%20stroke%3D%22%2366338b%22%20stroke-width%3D%220.0249%22%20cx%3D%220.1457%22%20cy%3D%220.5%22%20r%3D%220.105%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E') center bottom / 100% auto no-repeat;
+}
+
+.prideflag[data-flag="progress-intersex"][data-orientation="vertical"],
+.prideflag[data-flag="intersex-inclusive"][data-orientation="vertical"] {
+  --prideflag-overlay: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%202%201%22%20width%3D%22200%22%20height%3D%22100%22%3E%3Cpolygon%20fill%3D%22%23000000%22%20points%3D%22-1%2C0%200.4134%2C0%200.8766%2C0.5%200.4134%2C1%20-1%2C1%22%2F%3E%3Cpolygon%20fill%3D%22%23945516%22%20points%3D%22-1%2C0%200.3163%2C0%200.7795%2C0.5%200.3163%2C1%20-1%2C1%22%2F%3E%3Cpolygon%20fill%3D%22%237bcce5%22%20points%3D%22-1%2C0%200.2205%2C0%200.6837%2C0.5%200.2205%2C1%20-1%2C1%22%2F%3E%3Cpolygon%20fill%3D%22%23f4aec8%22%20points%3D%22-1%2C0%200.1247%2C0%200.5879%2C0.5%200.1247%2C1%20-1%2C1%22%2F%3E%3Cpolygon%20fill%3D%22%23ffffff%22%20points%3D%22-1%2C0%200.0289%2C0%200.4908%2C0.5%200.0289%2C1%20-1%2C1%22%2F%3E%3Cpolygon%20fill%3D%22%23fdd817%22%20points%3D%22-1%2C0%20-0.0666%2C0%200.395%2C0.5%20-0.0666%2C1%20-1%2C1%22%2F%3E%3Ccircle%20fill%3D%22none%22%20stroke%3D%22%2366338b%22%20stroke-width%3D%220.0249%22%20cx%3D%220.1457%22%20cy%3D%220.5%22%20r%3D%220.105%22%2F%3E%3C%2Fsvg%3E') left center / auto 100% no-repeat;
+}
+
+.prideflag[data-flag="intersex"] {
+  --prideflag-stops: #ffd800, #ffd800;
+  --prideflag-overlay: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-0.5%20-0.5%201%201%22%20width%3D%22100%22%20height%3D%22100%22%3E%3Cg%20transform%3D%22matrix%280%20-1%201%200%200%200%29%22%3E%3Ccircle%20fill%3D%22none%22%20stroke%3D%22%237902aa%22%20stroke-width%3D%220.1007%22%20cx%3D%220%22%20cy%3D%220%22%20r%3D%220.237%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E') center / 100% auto no-repeat;
+}
+
+.prideflag[data-flag="intersex"][data-orientation="vertical"] {
+  --prideflag-overlay: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-0.5%20-0.5%201%201%22%20width%3D%22100%22%20height%3D%22100%22%3E%3Ccircle%20fill%3D%22none%22%20stroke%3D%22%237902aa%22%20stroke-width%3D%220.1007%22%20cx%3D%220%22%20cy%3D%220%22%20r%3D%220.237%22%2F%3E%3C%2Fsvg%3E') center / auto 100% no-repeat;
+}
+
+.prideflag[data-flag="intergender"] {
+  --prideflag-stops: #910dc1 37.5%, #ffe550 37.5% 62.5%, #910dc1 62.5%;
+  --prideflag-overlay: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-0.5%20-0.5%201%201%22%20width%3D%22100%22%20height%3D%22100%22%3E%3Cg%20transform%3D%22matrix%280%20-1%201%200%200%200%29%22%3E%3Ccircle%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%220.1%22%20cx%3D%220%22%20cy%3D%220%22%20r%3D%220.325%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E') center / 100% auto no-repeat;
+}
+
+.prideflag[data-flag="intergender"][data-orientation="vertical"] {
+  --prideflag-overlay: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-0.5%20-0.5%201%201%22%20width%3D%22100%22%20height%3D%22100%22%3E%3Ccircle%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%220.1%22%20cx%3D%220%22%20cy%3D%220%22%20r%3D%220.325%22%2F%3E%3C%2Fsvg%3E') center / auto 100% no-repeat;
+}
+
+.prideflag[data-flag="demisexual"] {
+  --prideflag-stops: #ffffff 41.67%, #6e0070 41.67% 58.33%, #d2d2d2 58.33%;
+  --prideflag-overlay: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201%202%22%20width%3D%22100%22%20height%3D%22200%22%3E%3Cg%20transform%3D%22matrix%280%20-1%201%200%200%202%29%22%3E%3Cpolygon%20fill%3D%22%23000000%22%20points%3D%22-1%2C0%200%2C0%200.6375%2C0.5%200%2C1%20-1%2C1%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E') center bottom / 100% auto no-repeat;
+}
+
+.prideflag[data-flag="demisexual"][data-orientation="vertical"] {
+  --prideflag-overlay: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%202%201%22%20width%3D%22200%22%20height%3D%22100%22%3E%3Cpolygon%20fill%3D%22%23000000%22%20points%3D%22-1%2C0%200%2C0%200.6375%2C0.5%200%2C1%20-1%2C1%22%2F%3E%3C%2Fsvg%3E') left center / auto 100% no-repeat;
+}
+
+.prideflag[data-flag="demiromantic"] {
+  --prideflag-stops: #ffffff 41.67%, #338a37 41.67% 58.33%, #d2d2d2 58.33%;
+  --prideflag-overlay: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201%202%22%20width%3D%22100%22%20height%3D%22200%22%3E%3Cg%20transform%3D%22matrix%280%20-1%201%200%200%202%29%22%3E%3Cpolygon%20fill%3D%22%23000000%22%20points%3D%22-1%2C0%200%2C0%200.6375%2C0.5%200%2C1%20-1%2C1%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E') center bottom / 100% auto no-repeat;
+}
+
+.prideflag[data-flag="demiromantic"][data-orientation="vertical"] {
+  --prideflag-overlay: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%202%201%22%20width%3D%22200%22%20height%3D%22100%22%3E%3Cpolygon%20fill%3D%22%23000000%22%20points%3D%22-1%2C0%200%2C0%200.6375%2C0.5%200%2C1%20-1%2C1%22%2F%3E%3C%2Fsvg%3E') left center / auto 100% no-repeat;
+}
+
+.prideflag[data-flag="aegosexual"] {
+  --prideflag-stops: #800080, #800080;
+  --prideflag-overlay: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201%201%22%20preserveAspectRatio%3D%22none%22%3E%3Cg%20transform%3D%22matrix%280%20-1%201%200%200%201%29%22%3E%3Cpolygon%20fill%3D%22%23000000%22%20points%3D%220%2C0.25%200%2C0%200.5%2C1%201%2C0%201%2C0.25%22%2F%3E%3Cpolygon%20fill%3D%22%23ffffff%22%20points%3D%220%2C0.25%201%2C0.25%201%2C0.75%200%2C0.75%22%2F%3E%3Cpolygon%20fill%3D%22%23959595%22%20points%3D%220%2C0.5%200%2C0.25%200.125%2C0.25%200.375%2C0.75%200.625%2C0.75%200.875%2C0.25%201%2C0.25%201%2C0.5%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E') 0 0 / 100% 100% no-repeat;
+}
+
+.prideflag[data-flag="aegosexual"][data-orientation="vertical"] {
+  --prideflag-overlay: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201%201%22%20preserveAspectRatio%3D%22none%22%3E%3Cpolygon%20fill%3D%22%23000000%22%20points%3D%220%2C0.25%200%2C0%200.5%2C1%201%2C0%201%2C0.25%22%2F%3E%3Cpolygon%20fill%3D%22%23ffffff%22%20points%3D%220%2C0.25%201%2C0.25%201%2C0.75%200%2C0.75%22%2F%3E%3Cpolygon%20fill%3D%22%23959595%22%20points%3D%220%2C0.5%200%2C0.25%200.125%2C0.25%200.375%2C0.75%200.625%2C0.75%200.875%2C0.25%201%2C0.25%201%2C0.5%22%2F%3E%3C%2Fsvg%3E') 0 0 / 100% 100% no-repeat;
+}
+
+.prideflag[data-flag="aegoromantic"] {
+  --prideflag-stops: #087d16, #087d16;
+  --prideflag-overlay: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201%201%22%20preserveAspectRatio%3D%22none%22%3E%3Cg%20transform%3D%22matrix%280%20-1%201%200%200%201%29%22%3E%3Cpolygon%20fill%3D%22%23000000%22%20points%3D%220%2C0.25%200%2C0%200.5%2C1%201%2C0%201%2C0.25%22%2F%3E%3Cpolygon%20fill%3D%22%23ffffff%22%20points%3D%220%2C0.25%201%2C0.25%201%2C0.75%200%2C0.75%22%2F%3E%3Cpolygon%20fill%3D%22%23959595%22%20points%3D%220%2C0.5%200%2C0.25%200.125%2C0.25%200.375%2C0.75%200.625%2C0.75%200.875%2C0.25%201%2C0.25%201%2C0.5%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E') 0 0 / 100% 100% no-repeat;
+}
+
+.prideflag[data-flag="aegoromantic"][data-orientation="vertical"] {
+  --prideflag-overlay: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201%201%22%20preserveAspectRatio%3D%22none%22%3E%3Cpolygon%20fill%3D%22%23000000%22%20points%3D%220%2C0.25%200%2C0%200.5%2C1%201%2C0%201%2C0.25%22%2F%3E%3Cpolygon%20fill%3D%22%23ffffff%22%20points%3D%220%2C0.25%201%2C0.25%201%2C0.75%200%2C0.75%22%2F%3E%3Cpolygon%20fill%3D%22%23959595%22%20points%3D%220%2C0.5%200%2C0.25%200.125%2C0.25%200.375%2C0.75%200.625%2C0.75%200.875%2C0.25%201%2C0.25%201%2C0.5%22%2F%3E%3C%2Fsvg%3E') 0 0 / 100% 100% no-repeat;
+}
+
+.prideflag[data-flag="polyamorous"],
+.prideflag[data-flag="polyamory"] {
+  --prideflag-stops: #009fe3 33.33%, #e50051 33.33% 66.67%, #340c46 66.67%;
+  --prideflag-overlay: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201%202%22%20width%3D%22100%22%20height%3D%22200%22%3E%3Cg%20transform%3D%22matrix%280%20-1%201%200%200%202%29%22%3E%3Cpolygon%20fill%3D%22%23ffffff%22%20points%3D%220%2C1%200%2C0%200.3333%2C0%200.6667%2C0.3333%22%2F%3E%3Ccircle%20fill%3D%22%23fcbf00%22%20cx%3D%220.2405%22%20cy%3D%220.25%22%20r%3D%220.1111%22%2F%3E%3Ccircle%20fill%3D%22%23fcbf00%22%20cx%3D%220.2405%22%20cy%3D%220.4167%22%20r%3D%220.1111%22%2F%3E%3Cpolygon%20fill%3D%22%23fcbf00%22%20points%3D%220.319%2C0.1714%200.4809%2C0.3333%200.319%2C0.4952%200.2778%2C0.3333%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E') center bottom / 100% auto no-repeat;
+}
+
+.prideflag[data-flag="polyamorous"][data-orientation="vertical"],
+.prideflag[data-flag="polyamory"][data-orientation="vertical"] {
+  --prideflag-overlay: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%202%201%22%20width%3D%22200%22%20height%3D%22100%22%3E%3Cpolygon%20fill%3D%22%23ffffff%22%20points%3D%220%2C1%200%2C0%200.3333%2C0%200.6667%2C0.3333%22%2F%3E%3Ccircle%20fill%3D%22%23fcbf00%22%20cx%3D%220.2405%22%20cy%3D%220.25%22%20r%3D%220.1111%22%2F%3E%3Ccircle%20fill%3D%22%23fcbf00%22%20cx%3D%220.2405%22%20cy%3D%220.4167%22%20r%3D%220.1111%22%2F%3E%3Cpolygon%20fill%3D%22%23fcbf00%22%20points%3D%220.319%2C0.1714%200.4809%2C0.3333%200.319%2C0.4952%200.2778%2C0.3333%22%2F%3E%3C%2Fsvg%3E') left center / auto 100% no-repeat;
+}
+
+.prideflag[data-flag="ally"] {
+  --prideflag-stops: #000000 16.67%, #ffffff 16.67% 33.33%, #000000 33.33% 50%, #ffffff 50% 66.67%, #000000 66.67% 83.33%, #ffffff 83.33%;
+  --prideflag-overlay: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201%201%22%20preserveAspectRatio%3D%22none%22%3E%3Cg%20transform%3D%22matrix%280%20-1%201%200%200%201%29%22%3E%3Cpolygon%20fill%3D%22%23750787%22%20points%3D%220%2C1%200.5%2C0%201%2C1%22%2F%3E%3Cpolygon%20fill%3D%22%23004dff%22%20points%3D%220.0833%2C0.8333%200.5%2C0%200.9167%2C0.8333%22%2F%3E%3Cpolygon%20fill%3D%22%23008026%22%20points%3D%220.1667%2C0.6667%200.5%2C0%200.8333%2C0.6667%22%2F%3E%3Cpolygon%20fill%3D%22%23ffed00%22%20points%3D%220.25%2C0.5%200.5%2C0%200.75%2C0.5%22%2F%3E%3Cpolygon%20fill%3D%22%23ff8c00%22%20points%3D%220.3333%2C0.3333%200.5%2C0%200.6667%2C0.3333%22%2F%3E%3Cpolygon%20fill%3D%22%23e40303%22%20points%3D%220.4167%2C0.1667%200.5%2C0%200.5833%2C0.1667%22%2F%3E%3Cpolygon%20fill%3D%22%23ffffff%22%20points%3D%220.3333%2C1%200.5%2C0.6667%200.6667%2C1%22%2F%3E%3Cpolygon%20fill%3D%22%23000000%22%20points%3D%220.4167%2C0.8333%200.5%2C0.6667%200.5833%2C0.8333%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E') 0 0 / 100% 100% no-repeat;
+}
+
+.prideflag[data-flag="ally"][data-orientation="vertical"] {
+  --prideflag-overlay: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201%201%22%20preserveAspectRatio%3D%22none%22%3E%3Cpolygon%20fill%3D%22%23750787%22%20points%3D%220%2C1%200.5%2C0%201%2C1%22%2F%3E%3Cpolygon%20fill%3D%22%23004dff%22%20points%3D%220.0833%2C0.8333%200.5%2C0%200.9167%2C0.8333%22%2F%3E%3Cpolygon%20fill%3D%22%23008026%22%20points%3D%220.1667%2C0.6667%200.5%2C0%200.8333%2C0.6667%22%2F%3E%3Cpolygon%20fill%3D%22%23ffed00%22%20points%3D%220.25%2C0.5%200.5%2C0%200.75%2C0.5%22%2F%3E%3Cpolygon%20fill%3D%22%23ff8c00%22%20points%3D%220.3333%2C0.3333%200.5%2C0%200.6667%2C0.3333%22%2F%3E%3Cpolygon%20fill%3D%22%23e40303%22%20points%3D%220.4167%2C0.1667%200.5%2C0%200.5833%2C0.1667%22%2F%3E%3Cpolygon%20fill%3D%22%23ffffff%22%20points%3D%220.3333%2C1%200.5%2C0.6667%200.6667%2C1%22%2F%3E%3Cpolygon%20fill%3D%22%23000000%22%20points%3D%220.4167%2C0.8333%200.5%2C0.6667%200.5833%2C0.8333%22%2F%3E%3C%2Fsvg%3E') 0 0 / 100% 100% no-repeat;
+}
+
+.prideflag[data-flag="queer-chevron"] {
+  --prideflag-stops: #fcf5ec, #fcf5ec;
+  --prideflag-overlay: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201%201%22%20preserveAspectRatio%3D%22none%22%3E%3Cg%20transform%3D%22matrix%280%20-1%201%200%200%201%29%22%3E%3Cpolygon%20fill%3D%22%23bb7fc7%22%20points%3D%220.5%2C0.6354%200%2C0.3542%200%2C0.1979%200.5%2C0.4792%201%2C0.1979%201%2C0.3542%22%2F%3E%3Cpolygon%20fill%3D%22%2368436a%22%20points%3D%220.5%2C0.8854%200%2C0.6042%200%2C0.4479%200.5%2C0.7292%201%2C0.4479%201%2C0.6042%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E') 0 0 / 100% 100% no-repeat;
+}
+
+.prideflag[data-flag="queer-chevron"][data-orientation="vertical"] {
+  --prideflag-overlay: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201%201%22%20preserveAspectRatio%3D%22none%22%3E%3Cpolygon%20fill%3D%22%23bb7fc7%22%20points%3D%220.5%2C0.6354%200%2C0.3542%200%2C0.1979%200.5%2C0.4792%201%2C0.1979%201%2C0.3542%22%2F%3E%3Cpolygon%20fill%3D%22%2368436a%22%20points%3D%220.5%2C0.8854%200%2C0.6042%200%2C0.4479%200.5%2C0.7292%201%2C0.4479%201%2C0.6042%22%2F%3E%3C%2Fsvg%3E') 0 0 / 100% 100% no-repeat;
 }

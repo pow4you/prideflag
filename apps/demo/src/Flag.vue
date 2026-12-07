@@ -19,9 +19,9 @@
     v-else-if="props.version === 'css'"
     :class="['prideflag', props.cls]"
     data-version="css"
-    :data-flag="Array.isArray(props.flag) ? 'custom' : props.flag"
+    :data-flag="typeof props.flag === 'string' ? props.flag : 'custom'"
     :data-orientation="props.orientation"
-    :style="Array.isArray(props.flag) ? { '--prideflag-stops': stripeStops(props.flag) } : undefined"
+    :style="cssVars"
   ></div>
   <Island
     v-else
@@ -35,7 +35,8 @@
 </template>
 
 <script lang="ts" setup>
-import { Prideflag, stripeStops, type CustomFlag, type FlagName, type Orientation } from '@prideflag/vue'
+import { computed } from 'vue'
+import { Prideflag, overlayLayers, stripeStops, type CustomFlag, type CustomFlagSpec, type FlagName, type Orientation } from '@prideflag/vue'
 import Island from './Island.vue'
 import type { Version } from './snippets'
 import type { IslandFramework } from './islands'
@@ -47,4 +48,14 @@ const props = defineProps<{
   label?: string
   cls: string
 }>()
+
+// The CSS-only version of a custom flag: the stylesheet's custom properties, set inline.
+const cssVars = computed(() => {
+  const flag = props.flag
+  if (typeof flag === 'string') return undefined
+  if (Array.isArray(flag)) return { '--prideflag-stops': stripeStops(flag) }
+  const spec = flag as CustomFlagSpec // Array.isArray doesn't narrow readonly arrays
+  const layers = overlayLayers(spec.overlay, props.orientation)
+  return { '--prideflag-stops': stripeStops(spec.stripes), ...(layers.length ? { '--prideflag-overlay': layers.join(', ') } : {}) }
+})
 </script>
