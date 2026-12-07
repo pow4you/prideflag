@@ -1,0 +1,14 @@
+{
+  "name": "demo",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@prideflag/core": "workspace:*",
+    "@prideflag/element": "workspace:*",
+    "@prideflag/vue": "workspace:*",
+    "vue": "3.4.19"
+  }
+}

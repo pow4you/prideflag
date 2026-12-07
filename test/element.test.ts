@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest'
+import { definePrideflag, flagGradient, PrideflagElement } from '../packages/element/src'
+import { runPrideflagSpec } from './spec'
+
+definePrideflag()
+
+runPrideflagSpec('element', {
+  async mount(props, className) {
+    const el = document.createElement('pride-flag')
+    if (className) el.className = className
+    Object.assign(el, props)
+    document.body.append(el)
+    return {
+      el,
+      async update(next) {
+        Object.assign(el, next)
+      },
+      unmount() {
+        el.remove()
+      },
+    }
+  },
+})
+
+describe('element only', () => {
+  // Upgrading markup that exists before define() is checked in the demo page: happy-dom doesn't do it.
+  it('renders markup parsed from HTML', () => {
+    document.body.innerHTML = '<pride-flag flag="pan" orientation="vertical" label="Pan flag"></pride-flag>'
+    const el = document.body.firstElementChild as HTMLElement
+    expect(el).toBeInstanceOf(PrideflagElement)
+    const probe = document.createElement('div')
+    probe.style.background = flagGradient('pan', 'vertical')!
+    expect(el.style.background).toBe(probe.style.background)
+    expect(el.getAttribute('aria-label')).toBe('Pan flag')
+    document.body.innerHTML = ''
+  })
+
+  it('can be defined more than once without throwing', () => {
+    expect(() => definePrideflag()).not.toThrow()
+  })
+
+  it('reflects properties to attributes', () => {
+    const el = document.createElement('pride-flag')
+    el.flag = 'gay'
+    el.orientation = 'vertical'
+    el.label = 'Gay flag'
+    expect(el.getAttribute('flag')).toBe('gay')
+    expect(el.getAttribute('orientation')).toBe('vertical')
+    el.label = undefined
+    expect(el.hasAttribute('label')).toBe(false)
+  })
+})

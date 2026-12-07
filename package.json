@@ -1,37 +1,20 @@
 {
-  "name": "prideflag",
-  "version": "0.1.0",
-  "description": "Vue 3 component that renders pride flags as CSS gradient stripes",
+  "name": "prideflag-workspace",
   "private": true,
-  "sideEffects": [
-    "*.css"
-  ],
-  "files": [
-    "dist"
-  ],
-  "module": "./dist/prideflag.mjs",
-  "types": "./dist/index.d.ts",
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/prideflag.mjs"
-    },
-    "./prideflag.css": "./dist/prideflag.css"
-  },
+  "description": "Pride flags as CSS gradient stripes: framework-free core, Vue component, web component",
   "scripts": {
-    "dev": "vite --config vite.demo.config.mts",
-    "build": "vite build && vue-tsc -p tsconfig.build.json",
-    "build:demo": "vite build --config vite.demo.config.mts",
-    "typecheck": "vue-tsc --noEmit",
-    "test": "node test/smoke.mjs"
-  },
-  "peerDependencies": {
-    "vue": "^3.3.0"
+    "build": "pnpm -r --filter \"./packages/*\" build",
+    "dev": "pnpm build && pnpm --filter demo dev",
+    "test": "vitest run",
+    "typecheck": "vue-tsc --noEmit -p tsconfig.json"
   },
   "devDependencies": {
+    "@types/node": "^22",
     "@vitejs/plugin-vue": "^5.2.1",
+    "happy-dom": "^15.11.7",
     "typescript": "~5.6.3",
     "vite": "^5.4.11",
+    "vitest": "^2.1.8",
     "vue": "3.4.19",
     "vue-tsc": "^2.1.10"
   }

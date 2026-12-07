@@ -1,0 +1,109 @@
+// One behaviour spec for every wrapper. Each wrapper's test file passes an adapter that mounts
+// its version and returns the root element; the spec only looks at that element.
+import { afterEach, describe, expect, it } from 'vitest'
+import { flagGradient, flagNames, type FlagName, type Orientation } from '../packages/core/src'
+
+export interface FlagProps {
+  flag: FlagName
+  orientation?: Orientation
+  label?: string
+}
+
+export interface Mounted {
+  el: HTMLElement
+  update(props: Partial<FlagProps>): Promise<void>
+  unmount(): void
+}
+
+export interface Adapter {
+  /** Mounts one flag with an extra class, as a parent would set for sizing. */
+  mount(props: FlagProps, className?: string): Promise<Mounted>
+}
+
+/** The browser-normalised form of a CSS background value, so different spellings compare equal. */
+function normalise(background: string | undefined): string {
+  const probe = document.createElement('div')
+  probe.style.background = background ?? ''
+  return probe.style.background
+}
+
+export function runPrideflagSpec(name: string, adapter: Adapter) {
+  describe(`${name}: shared prideflag behaviour`, () => {
+    const mounted: Mounted[] = []
+    const mount = async (props: FlagProps, className?: string) => {
+      const m = await adapter.mount(props, className)
+      mounted.push(m)
+      return m
+    }
+    afterEach(() => {
+      mounted.splice(0).forEach((m) => m.unmount())
+    })
+
+    it('can compare backgrounds in this DOM', () => {
+      expect(normalise(flagGradient('trans'))).not.toBe('')
+    })
+
+    for (const flag of flagNames) {
+      for (const orientation of ['horizontal', 'vertical'] as const) {
+        it(`draws ${flag} ${orientation}`, async () => {
+          const { el } = await mount({ flag, orientation })
+          expect(el.style.background).toBe(normalise(flagGradient(flag, orientation)))
+        })
+      }
+    }
+
+    it('defaults to horizontal', async () => {
+      const { el } = await mount({ flag: 'lesbian' })
+      expect(el.style.background).toBe(normalise(flagGradient('lesbian', 'horizontal')))
+    })
+
+    it('treats the flag as decorative without a label', async () => {
+      const { el } = await mount({ flag: 'trans' })
+      expect(el.getAttribute('aria-hidden')).toBe('true')
+      expect(el.hasAttribute('role')).toBe(false)
+      expect(el.hasAttribute('aria-label')).toBe(false)
+    })
+
+    it('exposes a label as an image name', async () => {
+      const { el } = await mount({ flag: 'trans', label: 'Trans flag' })
+      expect(el.getAttribute('role')).toBe('img')
+      expect(el.getAttribute('aria-label')).toBe('Trans flag')
+      expect(el.hasAttribute('aria-hidden')).toBe(false)
+    })
+
+    it('updates the same element when props change', async () => {
+      const m = await mount({ flag: 'lesbian', orientation: 'vertical' })
+      const before = m.el
+      await m.update({ flag: 'bisexual', orientation: 'horizontal', label: 'Bi flag' })
+      expect(m.el).toBe(before)
+      expect(m.el.style.background).toBe(normalise(flagGradient('bi', 'horizontal')))
+      expect(m.el.getAttribute('aria-label')).toBe('Bi flag')
+      await m.update({ label: undefined })
+      expect(m.el.getAttribute('aria-hidden')).toBe('true')
+      expect(m.el.hasAttribute('role')).toBe(false)
+    })
+
+    it('keeps the class set by the parent', async () => {
+      const { el } = await mount({ flag: 'pan' }, 'h-5')
+      expect(el.classList.contains('h-5')).toBe(true)
+    })
+
+    it('sets no id and leaves the host page classes alone', async () => {
+      const { el } = await mount({ flag: 'trans', orientation: 'vertical' })
+      expect(el.id).toBe('')
+      for (const cls of ['trans', 'vertical', 'horizontal']) expect(el.classList.contains(cls)).toBe(false)
+    })
+
+    it('renders several flags independently', async () => {
+      const a = await mount({ flag: 'ace' })
+      const b = await mount({ flag: 'aro', orientation: 'vertical' })
+      expect(a.el.style.background).toBe(normalise(flagGradient('ace')))
+      expect(b.el.style.background).toBe(normalise(flagGradient('aro', 'vertical')))
+    })
+
+    it('draws nothing for an unknown flag', async () => {
+      const { el } = await mount({ flag: 'not-a-flag' as FlagName })
+      expect(el.style.background).toBe('')
+    })
+  })
+}

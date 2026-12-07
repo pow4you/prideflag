@@ -1,0 +1,24 @@
+{
+  "name": "@prideflag/core",
+  "version": "0.2.0",
+  "description": "Pride flag colour table, gradients, ARIA helper and a CSS-only stylesheet. No dependencies.",
+  "private": true,
+  "sideEffects": [
+    "*.css"
+  ],
+  "files": [
+    "dist"
+  ],
+  "module": "./dist/index.mjs",
+  "types": "./dist/types/core/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/core/src/index.d.ts",
+      "import": "./dist/index.mjs"
+    },
+    "./prideflag.css": "./dist/prideflag.css"
+  },
+  "scripts": {
+    "build": "vite build && tsc -p tsconfig.build.json"
+  }
+}
