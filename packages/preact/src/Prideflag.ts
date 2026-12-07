@@ -1,29 +1,52 @@
 import { h, type JSX, type VNode } from 'preact'
-import { prideflagState, type CustomFlag, type FlagName, type Orientation } from '../../core/src'
+import {
+  prideflagState,
+  type CustomFlag,
+  type FlagName,
+  type FlagRatio,
+  type Orientation,
+  type Pattern,
+} from '../../core/src'
 
-export interface PrideflagProps extends Omit<JSX.HTMLAttributes<HTMLDivElement>, 'children' | 'label'> {
-  /** A flag name, or the stripe colours of a flag of your own. */
+export interface PrideflagProps extends Omit<JSX.HTMLAttributes<HTMLDivElement>, 'children' | 'label' | 'pattern'> {
+  /** A flag name, or a flag of your own. */
   flag: FlagName | CustomFlag
   orientation?: Orientation
   /** Accessible name. Without it the flag is treated as decorative. */
   label?: string
+  /** stripes (default), conic or radial. */
+  pattern?: Pattern
+  /** Colours go out and back: first to last, then last to first. */
+  mirror?: boolean
+  /** Height to width, e.g. `2:3`. */
+  ratio?: FlagRatio
 }
 
 /** <Prideflag flag="trans" class="h-5" /> */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function Prideflag({ flag, orientation, label, class: cls, className, style, ...rest }: PrideflagProps): VNode<any> {
-  const state = prideflagState({ flag, orientation, label })
+export function Prideflag({
+  flag,
+  orientation,
+  label,
+  pattern,
+  mirror,
+  ratio,
+  class: cls,
+  className,
+  style,
+  ...rest
+}: PrideflagProps): VNode<any> { // eslint-disable-line @typescript-eslint/no-explicit-any
+  const state = prideflagState({ flag, orientation, label, pattern, mirror, ratio })
   const extra = [cls, className].filter((c) => typeof c === 'string' && c).join(' ')
   const background = state.background ?? ''
+  const aspect = state.aspectRatio
   return h('div', {
     ...state.aria,
     ...rest,
+    ...state.data,
     class: extra ? `prideflag ${extra}` : 'prideflag',
-    'data-flag': state.name,
-    'data-orientation': state.orientation,
     style:
       typeof style === 'string'
-        ? `${style};background:${background}`
-        : { ...(style as JSX.CSSProperties | undefined), background },
+        ? `${style};background:${background}${aspect ? `;aspect-ratio:${aspect}` : ''}`
+        : { ...(style as JSX.CSSProperties | undefined), background, ...(aspect ? { aspectRatio: aspect } : {}) },
   })
 }

@@ -1,12 +1,25 @@
 // One behaviour spec for every wrapper. Each wrapper's test file passes an adapter that mounts
 // its version and returns the root element; the spec only looks at that element.
 import { afterEach, describe, expect, it } from 'vitest'
-import { flagGradient, flagNames, flagOverlays, resolveFlag, type CustomFlag, type FlagName, type Orientation } from '../packages/core/src'
+import {
+  flagGradient,
+  flagNames,
+  flagOverlays,
+  resolveFlag,
+  type CustomFlag,
+  type FlagName,
+  type FlagRatio,
+  type Orientation,
+  type Pattern,
+} from '../packages/core/src'
 
 export interface FlagProps {
   flag: FlagName | CustomFlag
   orientation?: Orientation
   label?: string
+  pattern?: Pattern
+  mirror?: boolean
+  ratio?: FlagRatio
 }
 
 export interface Mounted {
@@ -18,6 +31,8 @@ export interface Mounted {
 export interface Adapter {
   /** Mounts one flag with an extra class, as a parent would set for sizing. */
   mount(props: FlagProps, className?: string): Promise<Mounted>
+  /** False for versions that don't set data-* attributes for the stylesheet (the custom element). */
+  dataAttributes?: boolean
 }
 
 /** The browser-normalised form of a CSS background value, so different spellings compare equal. */
@@ -131,6 +146,67 @@ export function runPrideflagSpec(name: string, adapter: Adapter) {
       const { el } = await mount({ flag: ['#f00', 'red; position: fixed'] })
       expect(el.style.background).toBe('')
       expect(el.style.position).toBe('')
+    })
+
+    for (const pattern of ['conic', 'radial'] as const) {
+      for (const orientation of ['horizontal', 'vertical'] as const) {
+        for (const mirror of [false, true]) {
+          it(`draws trans as ${pattern}${mirror ? ' mirrored' : ''} ${orientation}`, async () => {
+            const { el } = await mount({ flag: 'trans', orientation, pattern, mirror })
+            const expected = flagGradient('trans', orientation, { pattern, mirror })!
+            expect(expected.startsWith(`${pattern}-gradient(`)).toBe(true)
+            expect(el.style.background).toBe(normalise(expected))
+          })
+        }
+      }
+    }
+
+    it('mirrors stripes', async () => {
+      const { el } = await mount({ flag: 'bi', orientation: 'vertical', mirror: true })
+      expect(el.style.background).toBe(normalise(flagGradient('bi', 'vertical', { mirror: true })))
+      expect(el.style.background).not.toBe(normalise(flagGradient('bi', 'vertical')))
+    })
+
+    it('draws custom colours as a pattern', async () => {
+      const colours = ['#000', '#fff', '#f00']
+      const { el } = await mount({ flag: colours, pattern: 'radial', mirror: true })
+      expect(el.style.background).toBe(normalise(flagGradient(colours, 'horizontal', { pattern: 'radial', mirror: true })))
+    })
+
+    it('sets the aspect ratio as width / height', async () => {
+      const m = await mount({ flag: 'trans', ratio: '2:3' })
+      expect(m.el.style.aspectRatio).toBe('3 / 2')
+      await m.update({ ratio: '1:12' })
+      expect(m.el.style.aspectRatio).toBe('12 / 1')
+      await m.update({ ratio: undefined })
+      expect(m.el.style.aspectRatio).toBe('')
+    })
+
+    it('ignores a ratio that is not height:width', async () => {
+      const { el } = await mount({ flag: 'trans', ratio: '3/2' as FlagRatio })
+      expect(el.style.aspectRatio).toBe('')
+    })
+
+    it('switches pattern and mirror in place', async () => {
+      const m = await mount({ flag: 'pan' })
+      const before = m.el
+      await m.update({ pattern: 'conic', mirror: true })
+      expect(m.el).toBe(before)
+      expect(m.el.style.background).toBe(normalise(flagGradient('pan', 'horizontal', { pattern: 'conic', mirror: true })))
+      await m.update({ pattern: 'stripes', mirror: false })
+      expect(m.el.style.background).toBe(normalise(flagGradient('pan')))
+    })
+
+    it.skipIf(adapter.dataAttributes === false)('marks the pattern for the stylesheet', async () => {
+      const m = await mount({ flag: 'trans', pattern: 'radial', mirror: true })
+      expect(m.el.getAttribute('data-pattern')).toBe('radial')
+      expect(m.el.getAttribute('data-mirror')).toBe('')
+      // Flags with a shape along the hoist stay striped.
+      await m.update({ flag: 'progress', mirror: false })
+      expect(m.el.hasAttribute('data-pattern')).toBe(false)
+      expect(m.el.hasAttribute('data-mirror')).toBe(false)
+      await m.update({ flag: 'trans', pattern: 'stripes' })
+      expect(m.el.hasAttribute('data-pattern')).toBe(false)
     })
 
     it('draws nothing for an unknown flag', async () => {

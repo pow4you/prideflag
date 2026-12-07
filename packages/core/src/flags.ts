@@ -1,3 +1,4 @@
+import { formatBands, mirrorBands, parseBands } from './bands'
 import { isSafeColour } from './colour'
 import { overlayLayers, shapes, type FlagOverlay } from './overlay'
 
@@ -15,34 +16,42 @@ export interface CustomFlagSpec {
 }
 
 /**
+ * How the colours are laid out:
+ * - `stripes`: parallel stripes, as on the real flag.
+ * - `conic`: around the centre, like the hands of a clock, starting at the top (vertical) or the
+ *   left (horizontal) and going clockwise.
+ * - `radial`: rings, first colour in the middle. The rings fit the shorter side; the last colour
+ *   fills the rest.
+ */
+export type Pattern = 'stripes' | 'conic' | 'radial'
+
+export interface PatternOptions {
+  pattern?: Pattern
+  /**
+   * Colours go out and back: first to last, then last to first. With `conic` they go down one
+   * half and up the other.
+   */
+  mirror?: boolean
+}
+
+/**
  * Gradient colour stops for equal stripes, e.g. `stripeStops(['#f00', '#fff', '#00f'])` gives
  * `#f00 33.33%, #fff 33.33% 66.67%, #00f 66.67%`. Neighbouring stripes of the same colour are merged.
+ * With `{ mirror: true }` the colours run there and back.
  * Returns undefined when the list is empty or a colour contains `; : { } < > " ' \`.
  */
-export function stripeStops(colours: CustomFlag): string | undefined {
+export function stripeStops(colours: readonly string[], options: { mirror?: boolean } = {}): string | undefined {
   if (!Array.isArray(colours) || colours.length === 0) return undefined
   const cleaned = colours.map((c) => (typeof c === 'string' ? c.trim() : ''))
   if (!cleaned.every(isSafeColour)) return undefined
+  const size = 100 / cleaned.length
+  const bands = cleaned.map((colour, i) => ({ colour, start: i * size, end: (i + 1) * size }))
+  return formatBands(options.mirror ? mirrorBands(bands) : bands)
+}
 
-  const bands: { colour: string; size: number }[] = []
-  for (const colour of cleaned) {
-    const last = bands[bands.length - 1]
-    if (last && last.colour.toLowerCase() === colour.toLowerCase()) last.size++
-    else bands.push({ colour, size: 1 })
-  }
-  if (bands.length === 1) return `${bands[0].colour}, ${bands[0].colour}`
-
-  const pct = (n: number) => `${+((n / cleaned.length) * 100).toFixed(2)}%`
-  let start = 0
-  return bands
-    .map(({ colour, size }, i) => {
-      const end = start + size
-      const stop =
-        i === 0 ? `${colour} ${pct(end)}` : i === bands.length - 1 ? `${colour} ${pct(start)}` : `${colour} ${pct(start)} ${pct(end)}`
-      start = end
-      return stop
-    })
-    .join(', ')
+/** Stops that run there and back, from stops written as by stripeStops. */
+export function mirrorStops(colourStops: string): string {
+  return formatBands(mirrorBands(parseBands(colourStops)))
 }
 
 /**
@@ -340,24 +349,57 @@ export const orientationAngles: Readonly<Record<Orientation, string>> = {
   vertical: '0.5turn',
 }
 
-/**
- * CSS `background` value for a flag name or custom flag: the stripes, with any overlay layers on
- * top. Undefined for an unknown name or invalid colours.
- */
-export function flagGradient(flag: FlagName | CustomFlag, orientation: Orientation = 'horizontal'): string | undefined {
-  let colourStops: string | undefined
-  let overlay: FlagOverlay | undefined
-  if (Array.isArray(flag)) colourStops = stripeStops(flag)
-  else if (flag && typeof flag === 'object') {
-    colourStops = stripeStops((flag as CustomFlagSpec).stripes)
-    overlay = (flag as CustomFlagSpec).overlay
-  } else {
-    const base = resolveFlag(flag as FlagName)
-    colourStops = base && stops[base]
-    overlay = base && flagOverlays[base]
+/** Where `conic` starts: at the top for vertical flags, at the left for horizontal ones. */
+export const conicStarts: Readonly<Record<Orientation, string>> = {
+  horizontal: '0.75turn',
+  vertical: '0turn',
+}
+
+function parts(flag: FlagName | CustomFlag): { colourStops?: string; overlay?: FlagOverlay } {
+  if (Array.isArray(flag)) return { colourStops: stripeStops(flag) }
+  if (flag && typeof flag === 'object') {
+    const spec = flag as CustomFlagSpec
+    return { colourStops: stripeStops(spec.stripes), overlay: spec.overlay }
   }
+  const base = resolveFlag(flag as FlagName)
+  return { colourStops: base && stops[base], overlay: base && flagOverlays[base] }
+}
+
+/**
+ * Whether `conic` and `radial` apply to a flag. They don't for flags whose design depends on a
+ * triangle or chevron at the hoist or across the flag (a `hoist` or `full` overlay); those are
+ * always drawn as stripes. Symbols in the middle (a `center` overlay) are kept.
+ */
+export function supportsPattern(flag: FlagName | CustomFlag): boolean {
+  const { colourStops, overlay } = parts(flag)
+  return Boolean(colourStops) && !overlay?.hoist && !overlay?.full
+}
+
+/** The pattern a flag is drawn with: `stripes` when the one asked for doesn't apply to it. */
+export function resolvePattern(flag: FlagName | CustomFlag, pattern: Pattern | undefined): Pattern {
+  if (pattern !== 'conic' && pattern !== 'radial') return 'stripes'
+  return supportsPattern(flag) ? pattern : 'stripes'
+}
+
+/**
+ * CSS `background` value for a flag name or custom flag: the colours as stripes, a conic or a
+ * radial gradient, with any overlay layers on top. Undefined for an unknown name or invalid colours.
+ */
+export function flagGradient(
+  flag: FlagName | CustomFlag,
+  orientation: Orientation = 'horizontal',
+  options: PatternOptions = {},
+): string | undefined {
+  const { colourStops, overlay } = parts(flag)
   if (!colourStops) return undefined
   const resolved: Orientation = orientation === 'vertical' ? 'vertical' : 'horizontal'
-  const gradient = `linear-gradient(${orientationAngles[resolved]}, ${colourStops})`
+  const colours = options.mirror ? formatBands(mirrorBands(parseBands(colourStops))) : colourStops
+  const pattern = resolvePattern(flag, options.pattern)
+  const gradient =
+    pattern === 'conic'
+      ? `conic-gradient(from ${conicStarts[resolved]}, ${colours})`
+      : pattern === 'radial'
+        ? `radial-gradient(circle closest-side, ${colours})`
+        : `linear-gradient(${orientationAngles[resolved]}, ${colours})`
   return [...overlayLayers(overlay, resolved), gradient].join(', ')
 }

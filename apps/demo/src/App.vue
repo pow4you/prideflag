@@ -7,7 +7,7 @@
     </p>
     <p class="status" :class="{ failed: copyStatus && !copyStatus.ok }" role="status" aria-live="polite">{{ copyStatus?.text }}</p>
 
-    <Quickstart :input="{ flag, orientation, label: label || undefined }" />
+    <Quickstart :input="current" />
 
     <section>
       <h2>Prop changes</h2>
@@ -30,13 +30,85 @@
           label
           <input v-model="label" data-testid="label-input" placeholder="none: decorative" />
         </label>
+        <label>
+          pattern
+          <select v-model="pattern" data-testid="pattern-select">
+            <option v-for="p in patterns" :key="p" :value="p">{{ p }}</option>
+          </select>
+        </label>
+        <label>
+          <input v-model="mirror" type="checkbox" data-testid="mirror-input" />
+          mirror
+        </label>
+        <label>
+          ratio
+          <select v-model="ratio" data-testid="ratio-select">
+            <option :value="undefined">none: sized by class</option>
+            <option v-for="r in flagRatios" :key="r.ratio" :value="r.ratio">{{ r.ratio }} ({{ r.use }})</option>
+          </select>
+        </label>
       </div>
-      <div class="live-row">
+      <p v-if="pattern !== 'stripes' && !supportsPattern(flag)" class="hint">
+        {{ flag }} has a shape along the hoist or across the flag, so it stays striped.
+      </p>
+      <div class="live-row" :class="{ 'by-ratio': ratio }">
         <figure v-for="v in versions" :key="v.id">
           <Copyable :text="tag(v.id, current)" :what="`${v.name} code for ${flag}`">
-            <Flag :version="v.id" :flag="flag" :orientation="orientation" :label="label || undefined" cls="live" />
+            <Flag
+              :version="v.id"
+              :flag="flag"
+              :orientation="orientation"
+              :label="label || undefined"
+              :pattern="pattern"
+              :mirror="mirror"
+              :ratio="ratio"
+              cls="live"
+            />
           </Copyable>
           <figcaption>{{ v.name }}</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section>
+      <h2>Patterns</h2>
+      <p>
+        <code>conic</code> turns the stripes around the centre, starting at the hoist side; <code>radial</code> puts the
+        first stripe in the middle. <code>mirror</code> runs the colours out and back, so a conic flag goes down one half
+        and up the other. Flags with a triangle or chevron at the hoist stay striped. Shown for {{ flag }}.
+      </p>
+      <div class="live-row">
+        <figure v-for="look in looks" :key="look.name">
+          <Copyable :text="tag('vue', { ...current, ...look.props, ratio: undefined })" :what="`Vue code for ${flag}, ${look.name}`">
+            <Flag version="vue" :flag="flag" :orientation="orientation" v-bind="look.props" cls="live" />
+          </Copyable>
+          <figcaption>{{ look.name }}</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section>
+      <h2>Ratios</h2>
+      <p>
+        <code>ratio</code> is height to width and sets the CSS <code>aspect-ratio</code>, so only a width or a height is
+        needed. Common national flag ratios, then strips for bars and separators. Shown for {{ flag }}, 3rem high.
+      </p>
+      <div class="ratio-row">
+        <figure v-for="r in flagRatios" :key="r.ratio">
+          <Copyable :text="tag('vue', { ...current, ratio: r.ratio })" :what="`Vue code for ${flag} at ${r.ratio}`">
+            <Flag
+              version="vue"
+              :flag="flag"
+              :orientation="orientation"
+              :pattern="pattern"
+              :mirror="mirror"
+              :ratio="r.ratio"
+              cls="ratio"
+            />
+          </Copyable>
+          <figcaption>
+            <code>{{ r.ratio }}</code> {{ r.use }}
+          </figcaption>
         </figure>
       </div>
     </section>
@@ -65,6 +137,16 @@
             <option v-for="o in overlayPresets" :key="o.id" :value="o.id">{{ o.label }}</option>
           </select>
         </label>
+        <label>
+          pattern
+          <select v-model="customPattern" data-testid="custom-pattern">
+            <option v-for="p in patterns" :key="p" :value="p">{{ p }}</option>
+          </select>
+        </label>
+        <label>
+          <input v-model="customMirror" type="checkbox" data-testid="custom-mirror" />
+          mirror
+        </label>
       </div>
       <pre v-if="overlayPreset.source" class="hint"><code>overlay: {{ overlayPreset.source }}</code></pre>
       <p v-if="!customValid" class="hint failed">
@@ -73,7 +155,14 @@
       <div class="live-row">
         <figure v-for="v in versions" :key="v.id">
           <Copyable :text="tag(v.id, custom)" :what="`${v.name} code for the custom flag`">
-            <Flag :version="v.id" :flag="customFlag" :orientation="customOrientation" cls="live" />
+            <Flag
+              :version="v.id"
+              :flag="customFlag"
+              :orientation="customOrientation"
+              :pattern="customPattern"
+              :mirror="customMirror"
+              cls="live"
+            />
           </Copyable>
           <figcaption>{{ v.name }}</figcaption>
         </figure>
@@ -90,6 +179,16 @@
             <option value="vertical">vertical</option>
           </select>
         </label>
+        <label>
+          pattern
+          <select v-model="tablePattern" data-testid="table-pattern">
+            <option v-for="p in patterns" :key="p" :value="p">{{ p }}</option>
+          </select>
+        </label>
+        <label>
+          <input v-model="tableMirror" type="checkbox" data-testid="table-mirror" />
+          mirror
+        </label>
       </p>
       <table>
         <thead>
@@ -105,8 +204,8 @@
               <small v-if="!isBase(name)">alias of {{ resolveFlag(name) }}</small>
             </td>
             <td v-for="v in versions" :key="v.id">
-              <Copyable :text="tag(v.id, { flag: name, orientation: tableOrientation })" :what="`${v.name} code for ${name}`">
-                <Flag :version="v.id" :flag="name" :orientation="tableOrientation" cls="cell" />
+              <Copyable :text="tag(v.id, { flag: name, ...table })" :what="`${v.name} code for ${name}`">
+                <Flag :version="v.id" :flag="name" v-bind="table" cls="cell" />
               </Copyable>
             </td>
           </tr>
@@ -129,14 +228,18 @@ import { computed, ref } from 'vue'
 import {
   baseFlags,
   flagNames,
+  flagRatios,
   parseFlag,
   resolveFlag,
   shapes,
   stripeStops,
+  supportsPattern,
   type CustomFlag,
   type FlagName,
   type FlagOverlay,
+  type FlagRatio,
   type Orientation,
+  type Pattern,
 } from '@prideflag/vue'
 import Copyable from './Copyable.vue'
 import Flag from './Flag.vue'
@@ -147,10 +250,34 @@ import { tag, versions } from './snippets'
 const flag = ref<FlagName>('lesbian')
 const orientation = ref<Orientation>('vertical')
 const label = ref('')
+const pattern = ref<Pattern>('stripes')
+const mirror = ref(false)
+const ratio = ref<FlagRatio | undefined>(undefined)
+const patterns: Pattern[] = ['stripes', 'conic', 'radial']
 const tableOrientation = ref<Orientation>('horizontal')
-const current = computed(() => ({ flag: flag.value, orientation: orientation.value, label: label.value || undefined }))
+const tablePattern = ref<Pattern>('stripes')
+const tableMirror = ref(false)
+const table = computed(() => ({ orientation: tableOrientation.value, pattern: tablePattern.value, mirror: tableMirror.value }))
+const current = computed(() => ({
+  flag: flag.value,
+  orientation: orientation.value,
+  label: label.value || undefined,
+  pattern: pattern.value,
+  mirror: mirror.value,
+  ratio: ratio.value,
+}))
+const looks: { name: string; props: { pattern: Pattern; mirror: boolean } }[] = [
+  { name: 'stripes', props: { pattern: 'stripes', mirror: false } },
+  { name: 'stripes, mirror', props: { pattern: 'stripes', mirror: true } },
+  { name: 'conic', props: { pattern: 'conic', mirror: false } },
+  { name: 'conic, mirror', props: { pattern: 'conic', mirror: true } },
+  { name: 'radial', props: { pattern: 'radial', mirror: false } },
+  { name: 'radial, mirror', props: { pattern: 'radial', mirror: true } },
+]
 const customText = ref('#0b3954, #087e8b, #bfd7ea, #bfd7ea, #ff5a5f')
 const customOrientation = ref<Orientation>('horizontal')
+const customPattern = ref<Pattern>('stripes')
+const customMirror = ref(false)
 // Each preset's source is what the copied code shows; keep it in step with its overlay.
 const heart =
   'M0 0.28C-0.2 0.12-0.32 0-0.32-0.12C-0.32-0.24-0.22-0.3-0.14-0.3C-0.07-0.3-0.02-0.26 0-0.2C0.02-0.26 0.07-0.3 0.14-0.3C0.22-0.3 0.32-0.24 0.32-0.12C0.32 0 0.2 0.12 0 0.28Z'
@@ -194,6 +321,8 @@ const customValid = computed(() => stripeStops(customStripes.value) !== undefine
 const custom = computed(() => ({
   flag: customFlag.value,
   orientation: customOrientation.value,
+  pattern: customPattern.value,
+  mirror: customMirror.value,
   overlaySource: overlayPreset.value.source,
 }))
 const isBase = (name: FlagName) => (baseFlags as string[]).includes(name)
@@ -245,6 +374,20 @@ td small {
 .live {
   width: 8rem;
   height: 4.8rem;
+  border: 1px solid #ddd;
+}
+/* With a ratio the flags set their own height. On the row, so the islands, mounted once, follow too. */
+.live-row.by-ratio .live {
+  height: auto;
+}
+.ratio-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem 1.5rem;
+}
+.ratio {
+  height: 3rem;
   border: 1px solid #ddd;
 }
 .cell {

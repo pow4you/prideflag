@@ -9,7 +9,7 @@ import { mount, unmount } from 'svelte'
 import { Prideflag as ReactFlag } from '@prideflag/react'
 import { Prideflag as PreactFlag } from '@prideflag/preact'
 import { Prideflag as SolidFlag } from '@prideflag/solid'
-import type { CustomFlag, FlagName, Orientation } from '@prideflag/core'
+import type { CustomFlag, FlagName, FlagRatio, Orientation, Pattern } from '@prideflag/core'
 import SvelteIsland from './SvelteIsland.svelte'
 
 export type IslandFramework = 'react' | 'preact' | 'solid' | 'svelte' | 'angular'
@@ -17,6 +17,9 @@ export interface IslandProps {
   flag: FlagName | CustomFlag
   orientation?: Orientation
   label?: string
+  pattern?: Pattern
+  mirror?: boolean
+  ratio?: FlagRatio
 }
 export interface Island {
   update(props: IslandProps): void

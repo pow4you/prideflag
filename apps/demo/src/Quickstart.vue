@@ -2,7 +2,7 @@
   <section aria-labelledby="quickstart-heading">
     <h2 id="quickstart-heading">Quickstart</h2>
     <p>
-      Pick your framework. The snippets use the flag, orientation and label selected under Prop changes,
+      Pick your framework. The snippets use the flag and options selected under Prop changes,
       and every block has a copy button.
     </p>
     <div class="tabs" role="tablist" aria-label="Framework">

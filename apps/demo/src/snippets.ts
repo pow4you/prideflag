@@ -1,6 +1,18 @@
 // Code snippets for every version. Used by click-to-copy on the flags and by the quickstart,
 // so both always show the flag, orientation and label currently selected.
-import { overlayLayers, stripeStops, type CustomFlag, type CustomFlagSpec, type FlagName, type Orientation } from '@prideflag/core'
+import {
+  aspectRatio,
+  flagRatios,
+  overlayLayers,
+  resolvePattern,
+  stripeStops,
+  type CustomFlag,
+  type CustomFlagSpec,
+  type FlagName,
+  type FlagRatio,
+  type Orientation,
+  type Pattern,
+} from '@prideflag/core'
 
 export type Version = 'vue' | 'react' | 'preact' | 'solid' | 'svelte' | 'angular' | 'element' | 'css'
 
@@ -8,6 +20,9 @@ export interface SnippetInput {
   flag: FlagName | CustomFlag
   orientation?: Orientation
   label?: string
+  pattern?: Pattern
+  mirror?: boolean
+  ratio?: FlagRatio
   /** For a custom flag with an overlay: the source of the overlay object, shown in copied code. */
   overlaySource?: string
 }
@@ -68,8 +83,22 @@ function flagAttr(version: Version, flag: FlagName | CustomFlag) {
 }
 
 /** The attributes every component version takes, without defaults. */
-function props(version: Version, { flag, orientation, label }: SnippetInput) {
-  return flagAttr(version, flag) + (orientation === 'vertical' ? attr('orientation', 'vertical') : '') + attr('label', label)
+function props(version: Version, { flag, orientation, label, pattern, mirror, ratio }: SnippetInput) {
+  const drawn = resolvePattern(flag, pattern)
+  return (
+    flagAttr(version, flag) +
+    (orientation === 'vertical' ? attr('orientation', 'vertical') : '') +
+    (drawn === 'stripes' ? '' : attr('pattern', drawn)) +
+    (mirror ? ' mirror' : '') +
+    attr('ratio', ratio) +
+    attr('label', label)
+  )
+}
+
+/** The stylesheet's stops for a custom flag, and the mirrored ones when they are used. */
+function cssStops(colours: readonly string[], mirror?: boolean) {
+  const stops = `--prideflag-stops: ${stripeStops(colours) ?? ''}`
+  return mirror ? `${stops}; --prideflag-stops-mirror: ${stripeStops(colours, { mirror: true }) ?? ''}` : stops
 }
 
 /** One element, as copied when a flag is clicked. A flag with an overlay also gets its definition. */
@@ -97,15 +126,25 @@ flag = ${spec}
     case 'element':
       return `<pride-flag class="${cls}"${p}></pride-flag>`
     case 'css': {
-      const orientation = input.orientation === 'vertical' ? attr('data-orientation', 'vertical') : ''
+      const drawn = resolvePattern(input.flag, input.pattern)
+      const preset = flagRatios.some((r: { ratio: string }) => r.ratio === input.ratio)
+      const look =
+        (input.orientation === 'vertical' ? attr('data-orientation', 'vertical') : '') +
+        (drawn === 'stripes' ? '' : attr('data-pattern', drawn)) +
+        (input.mirror ? ' data-mirror' : '') +
+        (preset ? attr('data-ratio', input.ratio) : '')
+      const style = (vars?: string) => {
+        const parts = [vars, !preset && aspectRatio(input.ratio) ? `aspect-ratio: ${aspectRatio(input.ratio)}` : ''].filter(Boolean)
+        return parts.length ? ` style="${parts.join('; ')}"` : ''
+      }
       const aria = input.label ? ` role="img"${attr('aria-label', input.label)}` : ' aria-hidden="true"'
-      let flag = attr('data-flag', input.flag as string)
-      if (Array.isArray(input.flag)) flag = ` data-flag="custom" style="--prideflag-stops: ${stripeStops(input.flag) ?? ''}"`
+      let flag = attr('data-flag', input.flag as string) + style()
+      if (Array.isArray(input.flag)) flag = ` data-flag="custom"${style(cssStops(input.flag, input.mirror))}`
       if (isSpec(input.flag)) {
         const layers = overlayLayers(input.flag.overlay, input.orientation).join(', ')
-        flag = ` data-flag="custom" style="--prideflag-stops: ${stripeStops(input.flag.stripes) ?? ''}${layers ? `; --prideflag-overlay: ${layers}` : ''}"`
+        flag = ` data-flag="custom"${style(`${cssStops(input.flag.stripes, input.mirror)}${layers ? `; --prideflag-overlay: ${layers}` : ''}`)}`
       }
-      return `<div class="prideflag ${cls}"${flag}${orientation}${aria}></div>`
+      return `<div class="prideflag ${cls}"${flag}${look}${aria}></div>`
     }
   }
 }

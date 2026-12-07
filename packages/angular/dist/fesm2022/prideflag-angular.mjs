@@ -1,5 +1,46 @@
 import * as i0 from '@angular/core';
-import { input, computed, ViewEncapsulation, ChangeDetectionStrategy, Component } from '@angular/core';
+import { input, booleanAttribute, computed, ViewEncapsulation, ChangeDetectionStrategy, Component } from '@angular/core';
+
+const pct = (n) => `${+n.toFixed(2)}%`;
+// Commas and spaces inside rgb(...) and similar don't separate stops or values.
+const TOP_LEVEL_COMMA = /,\s*(?![^(]*\))/;
+const TOP_LEVEL_SPACE = /\s+(?![^(]*\))/;
+/** Reads stops written by formatBands (and the hand-written stops of the original flags). */
+function parseBands(stops) {
+    const entries = stops.split(TOP_LEVEL_COMMA).map((entry) => entry.trim().split(TOP_LEVEL_SPACE));
+    if (entries.every((tokens) => tokens.length === 1))
+        return [{ colour: entries[0][0], start: 0, end: 100 }];
+    return entries.map(([colour, ...positions], i) => {
+        const [a, b] = positions.map((p) => parseFloat(p));
+        if (i === 0)
+            return { colour, start: 0, end: a };
+        if (i === entries.length - 1)
+            return { colour, start: a, end: 100 };
+        return { colour, start: a, end: b };
+    });
+}
+/** Gradient stops with hard edges. Neighbouring bands of the same colour are merged. */
+function formatBands(bands) {
+    const merged = [];
+    for (const band of bands) {
+        const last = merged[merged.length - 1];
+        if (last && last.colour.toLowerCase() === band.colour.toLowerCase())
+            last.end = band.end;
+        else
+            merged.push({ ...band });
+    }
+    if (merged.length === 1)
+        return `${merged[0].colour}, ${merged[0].colour}`;
+    return merged
+        .map(({ colour, start, end }, i) => i === 0 ? `${colour} ${pct(end)}` : i === merged.length - 1 ? `${colour} ${pct(start)}` : `${colour} ${pct(start)} ${pct(end)}`)
+        .join(', ');
+}
+/** The bands twice in half the length: first to last, then back from last to first. */
+function mirrorBands(bands) {
+    const there = bands.map(({ colour, start, end }) => ({ colour, start: start / 2, end: end / 2 }));
+    const back = [...bands].reverse().map(({ colour, start, end }) => ({ colour, start: 100 - end / 2, end: 100 - start / 2 }));
+    return [...there, ...back];
+}
 
 // Characters a colour never needs. Rejecting them keeps a colour from adding other CSS or SVG.
 const UNSAFE_COLOUR = /[;:{}<>"'\\]|^\s*$/;
@@ -76,34 +117,22 @@ function overlayLayers(overlay, orientation = 'horizontal') {
 /**
  * Gradient colour stops for equal stripes, e.g. `stripeStops(['#f00', '#fff', '#00f'])` gives
  * `#f00 33.33%, #fff 33.33% 66.67%, #00f 66.67%`. Neighbouring stripes of the same colour are merged.
+ * With `{ mirror: true }` the colours run there and back.
  * Returns undefined when the list is empty or a colour contains `; : { } < > " ' \`.
  */
-function stripeStops(colours) {
+function stripeStops(colours, options = {}) {
     if (!Array.isArray(colours) || colours.length === 0)
         return undefined;
     const cleaned = colours.map((c) => (typeof c === 'string' ? c.trim() : ''));
     if (!cleaned.every(isSafeColour))
         return undefined;
-    const bands = [];
-    for (const colour of cleaned) {
-        const last = bands[bands.length - 1];
-        if (last && last.colour.toLowerCase() === colour.toLowerCase())
-            last.size++;
-        else
-            bands.push({ colour, size: 1 });
-    }
-    if (bands.length === 1)
-        return `${bands[0].colour}, ${bands[0].colour}`;
-    const pct = (n) => `${+((n / cleaned.length) * 100).toFixed(2)}%`;
-    let start = 0;
-    return bands
-        .map(({ colour, size }, i) => {
-        const end = start + size;
-        const stop = i === 0 ? `${colour} ${pct(end)}` : i === bands.length - 1 ? `${colour} ${pct(start)}` : `${colour} ${pct(start)} ${pct(end)}`;
-        start = end;
-        return stop;
-    })
-        .join(', ');
+    const size = 100 / cleaned.length;
+    const bands = cleaned.map((colour, i) => ({ colour, start: i * size, end: (i + 1) * size }));
+    return formatBands(options.mirror ? mirrorBands(bands) : bands);
+}
+/** Stops that run there and back, from stops written as by stripeStops. */
+function mirrorStops(colourStops) {
+    return formatBands(mirrorBands(parseBands(colourStops)));
 }
 /**
  * Gradient colour stops for each flag, listed from the first stripe to the last
@@ -378,72 +407,158 @@ const orientationAngles = {
     horizontal: '0.25turn',
     vertical: '0.5turn',
 };
-/**
- * CSS `background` value for a flag name or custom flag: the stripes, with any overlay layers on
- * top. Undefined for an unknown name or invalid colours.
- */
-function flagGradient(flag, orientation = 'horizontal') {
-    let colourStops;
-    let overlay;
+/** Where `conic` starts: at the top for vertical flags, at the left for horizontal ones. */
+const conicStarts = {
+    horizontal: '0.75turn',
+    vertical: '0turn',
+};
+function parts(flag) {
     if (Array.isArray(flag))
-        colourStops = stripeStops(flag);
-    else if (flag && typeof flag === 'object') {
-        colourStops = stripeStops(flag.stripes);
-        overlay = flag.overlay;
+        return { colourStops: stripeStops(flag) };
+    if (flag && typeof flag === 'object') {
+        const spec = flag;
+        return { colourStops: stripeStops(spec.stripes), overlay: spec.overlay };
     }
-    else {
-        const base = resolveFlag(flag);
-        colourStops = base && stops[base];
-        overlay = base && flagOverlays[base];
-    }
+    const base = resolveFlag(flag);
+    return { colourStops: base && stops[base], overlay: base && flagOverlays[base] };
+}
+/**
+ * Whether `conic` and `radial` apply to a flag. They don't for flags whose design depends on a
+ * triangle or chevron at the hoist or across the flag (a `hoist` or `full` overlay); those are
+ * always drawn as stripes. Symbols in the middle (a `center` overlay) are kept.
+ */
+function supportsPattern(flag) {
+    const { colourStops, overlay } = parts(flag);
+    return Boolean(colourStops) && !overlay?.hoist && !overlay?.full;
+}
+/** The pattern a flag is drawn with: `stripes` when the one asked for doesn't apply to it. */
+function resolvePattern(flag, pattern) {
+    if (pattern !== 'conic' && pattern !== 'radial')
+        return 'stripes';
+    return supportsPattern(flag) ? pattern : 'stripes';
+}
+/**
+ * CSS `background` value for a flag name or custom flag: the colours as stripes, a conic or a
+ * radial gradient, with any overlay layers on top. Undefined for an unknown name or invalid colours.
+ */
+function flagGradient(flag, orientation = 'horizontal', options = {}) {
+    const { colourStops, overlay } = parts(flag);
     if (!colourStops)
         return undefined;
     const resolved = orientation === 'vertical' ? 'vertical' : 'horizontal';
-    const gradient = `linear-gradient(${orientationAngles[resolved]}, ${colourStops})`;
+    const colours = options.mirror ? formatBands(mirrorBands(parseBands(colourStops))) : colourStops;
+    const pattern = resolvePattern(flag, options.pattern);
+    const gradient = pattern === 'conic'
+        ? `conic-gradient(from ${conicStarts[resolved]}, ${colours})`
+        : pattern === 'radial'
+            ? `radial-gradient(circle closest-side, ${colours})`
+            : `linear-gradient(${orientationAngles[resolved]}, ${colours})`;
     return [...overlayLayers(overlay, resolved), gradient].join(', ');
 }
 
+/** Common flag ratios, then strips: long thin bars for headers, dividers and badges. */
+const flagRatios = [
+    { ratio: '1:1', use: 'square, e.g. Switzerland' },
+    { ratio: '2:3', use: 'most pride flags; e.g. France, Italy, Japan' },
+    { ratio: '3:5', use: 'e.g. Germany' },
+    { ratio: '1:2', use: 'e.g. United Kingdom, Canada, Australia' },
+    { ratio: '10:19', use: 'United States' },
+    { ratio: '5:8', use: 'e.g. Sweden' },
+    { ratio: '13:15', use: 'Belgium' },
+    { ratio: '28:37', use: 'Denmark' },
+    { ratio: '1:4', use: 'strip' },
+    { ratio: '1:6', use: 'strip' },
+    { ratio: '1:8', use: 'strip' },
+    { ratio: '1:12', use: 'strip' },
+    { ratio: '1:16', use: 'strip' },
+    { ratio: '1:24', use: 'strip' },
+];
+const RATIO = /^\s*(\d+(?:\.\d+)?)\s*:\s*(\d+(?:\.\d+)?)\s*$/;
+/**
+ * The CSS `aspect-ratio` (width / height) for a flag ratio, e.g. `3 / 2` for `2:3`.
+ * Undefined for anything that isn't two positive numbers.
+ */
+function aspectRatio(ratio) {
+    const match = typeof ratio === 'string' ? RATIO.exec(ratio) : null;
+    if (!match)
+        return undefined;
+    const [height, width] = [Number(match[1]), Number(match[2])];
+    if (!(height > 0 && width > 0))
+        return undefined;
+    return `${width} / ${height}`;
+}
+
 /** Everything a wrapper needs to render one flag. Each wrapper applies it to its root element. */
-function prideflagState({ flag, orientation, label }) {
+function prideflagState({ flag, orientation, label, pattern, mirror, ratio }) {
     const resolved = orientation === 'vertical' ? 'vertical' : 'horizontal';
+    const drawn = resolvePattern(flag, pattern);
+    const mirrored = mirror === true || mirror === '';
+    const name = typeof flag === 'string' ? flag : flag ? 'custom' : '';
+    const data = { 'data-flag': name, 'data-orientation': resolved };
+    if (drawn !== 'stripes')
+        data['data-pattern'] = drawn;
+    if (mirrored)
+        data['data-mirror'] = '';
     return {
-        name: typeof flag === 'string' ? flag : flag ? 'custom' : '',
-        background: flagGradient(flag, resolved),
+        name,
+        background: flagGradient(flag, resolved, { pattern: drawn, mirror: mirrored }),
+        aspectRatio: aspectRatio(ratio),
         orientation: resolved,
+        pattern: drawn,
+        mirror: mirrored,
         aria: label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': 'true' },
+        data,
     };
 }
 
 /**
  * Stylesheet for using the flags without JavaScript:
- * <div class="prideflag" data-flag="trans" data-orientation="vertical"></div>
+ * <div class="prideflag" data-flag="trans" data-orientation="vertical" data-pattern="conic" data-mirror data-ratio="2:3"></div>
  * The markup is the same as the root element the components render. A flag of your own sets
- * `--prideflag-stops`, and `--prideflag-overlay` for shapes (inline or in a rule for its own
- * `data-flag`); `stripeStops()` and `overlayLayers()` give the values.
- * Written to dist/prideflag.css at build time.
+ * `--prideflag-stops` (and `--prideflag-stops-mirror` for data-mirror), and `--prideflag-overlay`
+ * for shapes, inline or in a rule for its own `data-flag`. `stripeStops()`, `mirrorStops()` and
+ * `overlayLayers()` give the values. Written to dist/prideflag.css at build time.
  */
 function buildCss() {
     const names = (flag) => [
         flag,
         ...Object.keys(flagAliases).filter((alias) => flagAliases[alias] === flag),
     ];
+    const linear = 'linear-gradient(var(--prideflag-angle), var(--prideflag-colours))';
     const rules = baseFlags.map((flag) => {
         const selectors = (suffix = '') => names(flag)
             .map((name) => `.prideflag[data-flag="${name}"]${suffix}`)
             .join(',\n');
         const overlay = flagOverlays[flag];
-        const stops = `  --prideflag-stops: ${flagStops[flag]};`;
+        const stops = `  --prideflag-stops: ${flagStops[flag]};\n  --prideflag-stops-mirror: ${mirrorStops(flagStops[flag])};`;
         if (!overlay)
             return `${selectors()} {\n${stops}\n}`;
-        return [
+        const out = [
             `${selectors()} {\n${stops}\n  --prideflag-overlay: ${overlayLayers(overlay, 'horizontal').join(', ')};\n}`,
             `${selectors('[data-orientation="vertical"]')} {\n  --prideflag-overlay: ${overlayLayers(overlay, 'vertical').join(', ')};\n}`,
-        ].join('\n\n');
+        ];
+        // A triangle or chevron only fits stripes, so these flags ignore data-pattern.
+        if (overlay.hoist || overlay.full)
+            out.push(`${selectors('[data-pattern]')} {\n  background: var(--prideflag-overlay), ${linear};\n}`);
+        return out.join('\n\n');
     });
+    const ratios = flagRatios.map(({ ratio }) => `.prideflag[data-ratio="${ratio}"] {\n  aspect-ratio: ${aspectRatio(ratio)};\n}`);
     return [
         '/* prideflag. Generated from src/flags.ts by `pnpm build`; do not edit. */',
-        `.prideflag {\n  --prideflag-angle: ${orientationAngles.horizontal};\n  --prideflag-overlay: none;\n  background: var(--prideflag-overlay), linear-gradient(var(--prideflag-angle), var(--prideflag-stops));\n}`,
-        `.prideflag[data-orientation="vertical"] {\n  --prideflag-angle: ${orientationAngles.vertical};\n}`,
+        [
+            '.prideflag {',
+            `  --prideflag-angle: ${orientationAngles.horizontal};`,
+            `  --prideflag-from: ${conicStarts.horizontal};`,
+            '  --prideflag-overlay: none;',
+            '  --prideflag-colours: var(--prideflag-stops);',
+            `  background: var(--prideflag-overlay), ${linear};`,
+            '}',
+        ].join('\n'),
+        `.prideflag[data-orientation="vertical"] {\n  --prideflag-angle: ${orientationAngles.vertical};\n  --prideflag-from: ${conicStarts.vertical};\n}`,
+        '.prideflag[data-mirror] {\n  --prideflag-colours: var(--prideflag-stops-mirror);\n}',
+        '.prideflag[data-pattern="conic"] {\n  background: var(--prideflag-overlay), conic-gradient(from var(--prideflag-from), var(--prideflag-colours));\n}',
+        '.prideflag[data-pattern="radial"] {\n  background: var(--prideflag-overlay), radial-gradient(circle closest-side, var(--prideflag-colours));\n}',
+        ...ratios,
         ...rules,
     ].join('\n\n') + '\n';
 }
@@ -454,15 +569,28 @@ function buildCss() {
  */
 class Prideflag {
     constructor() {
-        /** A flag name, or the stripe colours of a flag of your own. */
+        /** A flag name, or a flag of your own. */
         this.flag = input.required(...(ngDevMode ? [{ debugName: "flag" }] : /* istanbul ignore next */ []));
         this.orientation = input('horizontal', ...(ngDevMode ? [{ debugName: "orientation" }] : /* istanbul ignore next */ []));
         /** Accessible name. Without it the flag is treated as decorative. */
         this.label = input(undefined, ...(ngDevMode ? [{ debugName: "label" }] : /* istanbul ignore next */ []));
-        this.state = computed(() => prideflagState({ flag: this.flag(), orientation: this.orientation(), label: this.label() }), ...(ngDevMode ? [{ debugName: "state" }] : /* istanbul ignore next */ []));
+        /** stripes (default), conic or radial. */
+        this.pattern = input('stripes', ...(ngDevMode ? [{ debugName: "pattern" }] : /* istanbul ignore next */ []));
+        /** Colours go out and back: first to last, then last to first. A bare `mirror` attribute works. */
+        this.mirror = input(false, { ...(ngDevMode ? { debugName: "mirror" } : /* istanbul ignore next */ {}), transform: booleanAttribute });
+        /** Height to width, e.g. `2:3`. */
+        this.ratio = input(undefined, ...(ngDevMode ? [{ debugName: "ratio" }] : /* istanbul ignore next */ []));
+        this.state = computed(() => prideflagState({
+            flag: this.flag(),
+            orientation: this.orientation(),
+            label: this.label(),
+            pattern: this.pattern(),
+            mirror: this.mirror(),
+            ratio: this.ratio(),
+        }), ...(ngDevMode ? [{ debugName: "state" }] : /* istanbul ignore next */ []));
     }
     static { this.ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "21.2.27", ngImport: i0, type: Prideflag, deps: [], target: i0.ɵɵFactoryTarget.Component }); }
-    static { this.ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.1.0", version: "21.2.27", type: Prideflag, isStandalone: true, selector: "prideflag, [prideflag]", inputs: { flag: { classPropertyName: "flag", publicName: "flag", isSignal: true, isRequired: true, transformFunction: null }, orientation: { classPropertyName: "orientation", publicName: "orientation", isSignal: true, isRequired: false, transformFunction: null }, label: { classPropertyName: "label", publicName: "label", isSignal: true, isRequired: false, transformFunction: null } }, host: { properties: { "attr.data-flag": "state().name", "attr.data-orientation": "state().orientation", "attr.role": "state().aria.role ?? null", "attr.aria-label": "state().aria['aria-label'] ?? null", "attr.aria-hidden": "state().aria['aria-hidden'] ?? null", "style.background": "state().background ?? null" }, classAttribute: "prideflag" }, ngImport: i0, template: '', isInline: true, styles: ["prideflag{display:block}\n"], changeDetection: i0.ChangeDetectionStrategy.OnPush, encapsulation: i0.ViewEncapsulation.None }); }
+    static { this.ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.1.0", version: "21.2.27", type: Prideflag, isStandalone: true, selector: "prideflag, [prideflag]", inputs: { flag: { classPropertyName: "flag", publicName: "flag", isSignal: true, isRequired: true, transformFunction: null }, orientation: { classPropertyName: "orientation", publicName: "orientation", isSignal: true, isRequired: false, transformFunction: null }, label: { classPropertyName: "label", publicName: "label", isSignal: true, isRequired: false, transformFunction: null }, pattern: { classPropertyName: "pattern", publicName: "pattern", isSignal: true, isRequired: false, transformFunction: null }, mirror: { classPropertyName: "mirror", publicName: "mirror", isSignal: true, isRequired: false, transformFunction: null }, ratio: { classPropertyName: "ratio", publicName: "ratio", isSignal: true, isRequired: false, transformFunction: null } }, host: { properties: { "attr.data-flag": "state().name", "attr.data-orientation": "state().orientation", "attr.data-pattern": "state().data['data-pattern'] ?? null", "attr.data-mirror": "state().data['data-mirror'] ?? null", "attr.role": "state().aria.role ?? null", "attr.aria-label": "state().aria['aria-label'] ?? null", "attr.aria-hidden": "state().aria['aria-hidden'] ?? null", "style.background": "state().background ?? null", "style.aspect-ratio": "state().aspectRatio ?? null" }, classAttribute: "prideflag" }, ngImport: i0, template: '', isInline: true, styles: ["prideflag{display:block}\n"], changeDetection: i0.ChangeDetectionStrategy.OnPush, encapsulation: i0.ViewEncapsulation.None }); }
 }
 i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "21.2.27", ngImport: i0, type: Prideflag, decorators: [{
             type: Component,
@@ -470,16 +598,19 @@ i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "21.2.27", ngImpo
                         class: 'prideflag',
                         '[attr.data-flag]': 'state().name',
                         '[attr.data-orientation]': 'state().orientation',
+                        '[attr.data-pattern]': "state().data['data-pattern'] ?? null",
+                        '[attr.data-mirror]': "state().data['data-mirror'] ?? null",
                         '[attr.role]': 'state().aria.role ?? null',
                         '[attr.aria-label]': "state().aria['aria-label'] ?? null",
                         '[attr.aria-hidden]': "state().aria['aria-hidden'] ?? null",
                         '[style.background]': 'state().background ?? null',
+                        '[style.aspect-ratio]': 'state().aspectRatio ?? null',
                     }, styles: ["prideflag{display:block}\n"] }]
-        }], propDecorators: { flag: [{ type: i0.Input, args: [{ isSignal: true, alias: "flag", required: true }] }], orientation: [{ type: i0.Input, args: [{ isSignal: true, alias: "orientation", required: false }] }], label: [{ type: i0.Input, args: [{ isSignal: true, alias: "label", required: false }] }] } });
+        }], propDecorators: { flag: [{ type: i0.Input, args: [{ isSignal: true, alias: "flag", required: true }] }], orientation: [{ type: i0.Input, args: [{ isSignal: true, alias: "orientation", required: false }] }], label: [{ type: i0.Input, args: [{ isSignal: true, alias: "label", required: false }] }], pattern: [{ type: i0.Input, args: [{ isSignal: true, alias: "pattern", required: false }] }], mirror: [{ type: i0.Input, args: [{ isSignal: true, alias: "mirror", required: false }] }], ratio: [{ type: i0.Input, args: [{ isSignal: true, alias: "ratio", required: false }] }] } });
 
 /**
  * Generated bundle index. Do not edit.
  */
 
-export { Prideflag, baseFlags, buildCss, flagAliases, flagGradient, flagNames, flagOverlays, flagStops, orientationAngles, overlayLayers, parseFlag, prideflagState, resolveFlag, shapes, stripeStops };
+export { Prideflag, aspectRatio, baseFlags, buildCss, conicStarts, flagAliases, flagGradient, flagNames, flagOverlays, flagRatios, flagStops, mirrorStops, orientationAngles, overlayLayers, parseFlag, prideflagState, resolveFlag, resolvePattern, shapes, stripeStops, supportsPattern };
 //# sourceMappingURL=prideflag-angular.mjs.map

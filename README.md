@@ -186,7 +186,7 @@ import '@prideflag/element/define' // registers <pride-flag>
 <pride-flag class="h-24 w-40" flag="trans" orientation="vertical" label="Trans flag"></pride-flag>
 ```
 
-`flag`, `orientation` and `label` work as attributes or properties. For another tag name, call `definePrideflag('my-flag')` from `@prideflag/element` instead of importing `define`. The element is `display: block`, which page CSS can override. Importing it during server rendering is safe; it renders once it reaches the browser.
+`flag`, `orientation`, `label`, `pattern`, `mirror` and `ratio` work as attributes or properties; `mirror` is a boolean attribute. For another tag name, call `definePrideflag('my-flag')` from `@prideflag/element` instead of importing `define`. The element is `display: block`, which page CSS can override. Importing it during server rendering is safe; it renders once it reaches the browser.
 
 ### CSS only
 
@@ -211,19 +211,62 @@ pnpm add file:../prideflag/packages/core
 import '@prideflag/core/prideflag.css'
 ```
 
-All selectors start with `.prideflag`. The angle is the custom property `--prideflag-angle` and the colours are `--prideflag-stops`. Plain markup gets no ARIA attributes, so add `role="img" aria-label="…"`, or `aria-hidden="true"` for a decorative flag.
+The options are data attributes: `data-pattern="conic"` or `"radial"`, `data-mirror`, and `data-ratio` with one of the [ratio presets](#ratios) (for any other ratio, set `aspect-ratio` in the style). All selectors start with `.prideflag`. The angle is the custom property `--prideflag-angle`, the colours are `--prideflag-stops` and, mirrored, `--prideflag-stops-mirror`. Plain markup gets no ARIA attributes, so add `role="img" aria-label="…"`, or `aria-hidden="true"` for a decorative flag.
 
 ## Options
 
-The same three in every version:
+The same in every version:
 
 | option        | type                         | default        | notes                                                              |
 | ------------- | ---------------------------- | -------------- | ------------------------------------------------------------------ |
 | `flag`        | `FlagName \| CustomFlag`     | required       | a name from the list below, or a flag of your own ([custom flags](#custom-flags)) |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | `horizontal`: stripes left to right. `vertical`: top to bottom, first stripe on top, as on the real flag |
 | `label`       | `string`                     | none           | sets `role="img"` and `aria-label`; without it the flag is `aria-hidden` |
+| `pattern`     | `'stripes' \| 'conic' \| 'radial'` | `'stripes'` | how the colours are laid out ([patterns](#patterns))         |
+| `mirror`      | `boolean`                    | `false`        | colours run first to last, then back to first                      |
+| `ratio`       | `FlagRatio`, e.g. `'2:3'`    | none           | height to width; sets the CSS `aspect-ratio` ([ratios](#ratios))   |
 
-No version has a size of its own. Each is a block element that fills the parent's width, so give it a height.
+No version has a size of its own. Each is a block element that fills the parent's width, so give it a height, or a `ratio`.
+
+### Patterns
+
+- `stripes`: the flag as it is.
+- `conic`: the stripes turn around the centre like a pie, clockwise, starting at the left (`horizontal`) or the top (`vertical`).
+- `radial`: rings from the centre outwards, first stripe in the middle.
+
+With `mirror`, the colours run out and back, each stripe half as wide: `stripes` reads first to last to first, a `conic` flag goes down one half and up the other, and `radial` ends on the colour it started with. Mirror works on every flag.
+
+`conic` and `radial` apply to flags without a shape, and to flags with a symbol in the middle (`intersex`, `intergender`, `lesbian-labrys`), which stays on top. Flags whose design depends on a triangle or chevron at the hoist or across the flag (`progress`, `demisexual`, `ally` and the others with a `hoist` or `full` overlay) are always drawn as stripes, and their root element gets no `data-pattern`. `supportsPattern(flag)` says which is which.
+
+```vue
+<Prideflag flag="bi" pattern="conic" mirror class="size-8 rounded-full" />
+```
+
+### Ratios
+
+`ratio` is written height to width, as flag ratios are, and works in either orientation. With a ratio, set only a width or only a height. Any `'h:w'` works; these are the presets in `flagRatios` (and the values `data-ratio` takes in `prideflag.css`):
+
+| ratio   | use                                        |
+| ------- | ------------------------------------------ |
+| `1:1`   | square, e.g. Switzerland                   |
+| `2:3`   | most pride flags; e.g. France, Italy, Japan |
+| `3:5`   | e.g. Germany                               |
+| `1:2`   | e.g. United Kingdom, Canada, Australia     |
+| `10:19` | United States                              |
+| `5:8`   | e.g. Sweden                                |
+| `13:15` | Belgium                                    |
+| `28:37` | Denmark                                    |
+| `1:4`   | strip                                      |
+| `1:6`   | strip                                      |
+| `1:8`   | strip                                      |
+| `1:12`  | strip                                      |
+| `1:16`  | strip                                      |
+| `1:24`  | strip                                      |
+
+```html
+<pride-flag flag="trans" ratio="2:3" class="w-24"></pride-flag>
+<pride-flag flag="lgbt" ratio="1:16" class="w-full"></pride-flag>
+```
 
 ## Custom flags
 
@@ -331,13 +374,15 @@ Colours: the twelve flags from the original card component (`lgbt`, `gay`, `gay-
 Exported by every package:
 
 - `flagNames`: every flag name, aliases included. `baseFlags`: every flag without aliases.
-- `flagGradient(flag, orientation?)`: the CSS `background` value, for a name or a custom flag, overlay layers included.
-- `stripeStops(colours)`: gradient stops for equal stripes, e.g. for `--prideflag-stops`.
+- `flagGradient(flag, orientation?, { pattern?, mirror? })`: the CSS `background` value, for a name or a custom flag, overlay layers included.
+- `stripeStops(colours, { mirror? })`: gradient stops for equal stripes, e.g. for `--prideflag-stops`. `mirrorStops(stops)`: the same stops out and back, e.g. for `--prideflag-stops-mirror`.
+- `supportsPattern(flag)`: whether `conic` and `radial` apply. `resolvePattern(flag, pattern)`: the pattern a flag is actually drawn with.
+- `aspectRatio(ratio)`: `'2:3'` to the CSS value `'3 / 2'`, undefined for anything else. `flagRatios`: the presets with notes.
 - `parseFlag(text)`: a name, a colour list from comma-separated text, or a `{ stripes, overlay }` from JSON (what the web component does with its attribute).
 - `shapes`: builders for overlay markup. `overlayLayers(overlay, orientation?)`: the background layers for an overlay, e.g. for `--prideflag-overlay`.
-- `prideflagState({ flag, orientation, label })`: background, resolved orientation and ARIA attributes, which is what each wrapper applies.
-- `flagStops`, `flagOverlays`, `flagAliases`, `orientationAngles`: the raw tables. `buildCss()`: the contents of `prideflag.css`.
-- Types: `FlagName`, `BaseFlagName`, `FlagAlias`, `CustomFlag`, `CustomFlagSpec`, `FlagOverlay`, `Orientation`.
+- `prideflagState({ flag, orientation, label, pattern, mirror, ratio })`: background, aspect ratio, data attributes and ARIA attributes, which is what each wrapper applies.
+- `flagStops`, `flagOverlays`, `flagAliases`, `orientationAngles`, `conicStarts`: the raw tables. `buildCss()`: the contents of `prideflag.css`.
+- Types: `FlagName`, `BaseFlagName`, `FlagAlias`, `CustomFlag`, `CustomFlagSpec`, `FlagOverlay`, `Orientation`, `Pattern`, `PatternOptions`, `FlagRatio`.
 
 ## Packages
 

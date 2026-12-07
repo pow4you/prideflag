@@ -102,7 +102,7 @@ describe('overlays', () => {
       `${core.overlayLayers(spec.overlay, 'vertical')[0]}, linear-gradient(0.5turn, #f00 50%, #00f 50%)`,
     )
     expect(core.parseFlag(JSON.stringify(spec))).toEqual(spec)
-    expect(core.prideflagState({ flag: spec, orientation: undefined, label: undefined }).name).toBe('custom')
+    expect(core.prideflagState({ flag: spec, orientation: undefined, label: undefined, pattern: undefined, mirror: undefined, ratio: undefined }).name).toBe('custom')
   })
 
   it('puts orientation-specific overlays in the stylesheet', () => {
@@ -110,6 +110,71 @@ describe('overlays', () => {
     expect(css).toContain('.prideflag[data-flag="progress"],\n.prideflag[data-flag="progress-pride"] {')
     expect(css).toContain('.prideflag[data-flag="progress"][data-orientation="vertical"]')
     expect(css).toContain(`--prideflag-overlay: ${core.overlayLayers(core.flagOverlays.progress, 'vertical').join(', ')};`)
+  })
+})
+
+describe('patterns and ratios', () => {
+  it('mirrors colours: first to last, then back', () => {
+    expect(core.stripeStops(['#f00', '#0f0', '#00f'], { mirror: true })).toBe(
+      '#f00 16.67%, #0f0 16.67% 33.33%, #00f 33.33% 66.67%, #0f0 66.67% 83.33%, #f00 83.33%',
+    )
+    expect(core.mirrorStops('#f00 50%, #00f 50%')).toBe('#f00 25%, #00f 25% 75%, #f00 75%')
+    expect(core.mirrorStops('#123, #123')).toBe('#123, #123')
+    expect(core.mirrorStops('rgb(1, 2, 3) 50%, #fff 50%')).toBe('rgb(1, 2, 3) 25%, #fff 25% 75%, rgb(1, 2, 3) 75%')
+  })
+
+  it('draws conic from the hoist side and radial from the centre', () => {
+    expect(core.flagGradient('gay', 'horizontal', { pattern: 'conic' })).toBe(`conic-gradient(from 0.75turn, ${core.flagStops.gay})`)
+    expect(core.flagGradient('gay', 'vertical', { pattern: 'conic' })).toBe(`conic-gradient(from 0turn, ${core.flagStops.gay})`)
+    expect(core.flagGradient('gay', 'vertical', { pattern: 'radial' })).toBe(`radial-gradient(circle closest-side, ${core.flagStops.gay})`)
+    expect(core.flagGradient('gay', 'vertical', { pattern: 'radial', mirror: true })).toBe(
+      `radial-gradient(circle closest-side, ${core.mirrorStops(core.flagStops.gay)})`,
+    )
+  })
+
+  it('keeps hoist and full-width shapes on stripes, and centre symbols on any pattern', () => {
+    for (const flag of ['progress', 'intersex-inclusive', 'ally', 'queer-chevron'] as const) {
+      if (!core.flagNames.includes(flag)) continue
+      expect(core.supportsPattern(flag), flag).toBe(false)
+      expect(core.flagGradient(flag, 'vertical', { pattern: 'conic' })).toBe(core.flagGradient(flag, 'vertical'))
+      expect(core.resolvePattern(flag, 'radial')).toBe('stripes')
+    }
+    expect(core.supportsPattern('intersex')).toBe(true)
+    expect(core.flagGradient('intersex', 'vertical', { pattern: 'radial' })).toMatch(/^url\(.*no-repeat, radial-gradient\(/)
+    expect(core.supportsPattern('not-a-flag' as 'gay')).toBe(false)
+    expect(core.resolvePattern('gay', 'spiral' as 'conic')).toBe('stripes')
+  })
+
+  it('turns height:width ratios into CSS aspect-ratio', () => {
+    expect(core.aspectRatio('2:3')).toBe('3 / 2')
+    expect(core.aspectRatio(' 10 : 19 ')).toBe('19 / 10')
+    expect(core.aspectRatio('1:12')).toBe('12 / 1')
+    expect(core.aspectRatio('1.5:2')).toBe('2 / 1.5')
+    for (const bad of [undefined, '', '3/2', '2:3;color:red', '0x:1']) expect(core.aspectRatio(bad)).toBeUndefined()
+    const ratios = core.flagRatios.map((r: { ratio: string }) => r.ratio)
+    expect(ratios).toEqual(expect.arrayContaining(['1:1', '2:3', '3:5', '1:2', '10:19', '1:4', '1:24']))
+    expect(new Set(ratios).size).toBe(ratios.length)
+  })
+
+  it('puts patterns, mirror and ratios in the stylesheet', () => {
+    const css = core.buildCss()
+    expect(css).toContain('.prideflag[data-mirror] {\n  --prideflag-colours: var(--prideflag-stops-mirror);\n}')
+    expect(css).toContain('.prideflag[data-pattern="conic"] {')
+    expect(css).toContain('.prideflag[data-pattern="radial"] {')
+    expect(css).toContain(`--prideflag-stops-mirror: ${core.mirrorStops(core.flagStops.bi)};`)
+    for (const { ratio } of core.flagRatios) expect(css).toContain(`.prideflag[data-ratio="${ratio}"] {\n  aspect-ratio: ${core.aspectRatio(ratio)};\n}`)
+    expect(css).toContain('.prideflag[data-flag="progress"][data-pattern]')
+    expect(css).not.toContain('.prideflag[data-flag="intersex"][data-pattern]')
+  })
+
+  it('server-renders the new props', async () => {
+    const html = await render({ flag: 'trans', orientation: 'vertical', pattern: 'conic', mirror: true, ratio: '2:3' })
+    expect(html).toContain('data-pattern="conic"')
+    expect(html).toMatch(/ data-mirror(="")? /)
+    expect(html).toContain(`background:${core.flagGradient('trans', 'vertical', { pattern: 'conic', mirror: true })};`)
+    expect(html).toContain('aspect-ratio:3 / 2;')
+    const progress = await render({ flag: 'progress', pattern: 'conic' })
+    expect(progress).not.toContain('data-pattern')
   })
 })
 
@@ -150,7 +215,7 @@ describe('@prideflag/react dist', () => {
   it('server-renders', async () => {
     const { createElement } = await import('react')
     const { renderToString } = await import('react-dom/server')
-    const react = (await import('../packages/react/dist/index.mjs')) as typeof import('../packages/react/src')
+    const react = (await import('../packages/react/dist/index.mjs')) as unknown as typeof import('../packages/react/src')
     const html = renderToString(createElement(react.Prideflag, { flag: 'bi', orientation: 'vertical', className: 'h-5' }))
     expect(html).toContain('class="prideflag h-5"')
     expect(html).toContain('aria-hidden="true"')
@@ -162,7 +227,7 @@ describe('@prideflag/react dist', () => {
 
 describe('@prideflag/preact dist', () => {
   it('builds the same element', async () => {
-    const preact = (await import('../packages/preact/dist/index.mjs')) as typeof import('../packages/preact/src')
+    const preact = (await import('../packages/preact/dist/index.mjs')) as unknown as typeof import('../packages/preact/src')
     const vnode = preact.Prideflag({ flag: 'bi', label: 'Bi flag', class: 'h-5' })
     expect(vnode.type).toBe('div')
     expect(vnode.props).toMatchObject({ class: 'prideflag h-5', role: 'img', 'aria-label': 'Bi flag', 'data-flag': 'bi' })
@@ -173,7 +238,7 @@ describe('@prideflag/preact dist', () => {
 describe('@prideflag/solid dist', () => {
   it('server-renders', async () => {
     const { renderToString } = await import('solid-js/web')
-    const solid = (await import('../packages/solid/dist/index.mjs')) as typeof import('../packages/solid/src')
+    const solid = (await import('../packages/solid/dist/index.mjs')) as unknown as typeof import('../packages/solid/src')
     const html = renderToString(() => solid.Prideflag({ flag: 'bi', orientation: 'vertical', class: 'h-5' }))
     // Solid's server renderer leaves a trailing space in class.
     expect(html).toMatch(/class="prideflag h-5 ?"/)

@@ -11,12 +11,19 @@ let parents = 0
 
 export async function mountAngular(host: HTMLElement, props: IslandProps, cls: string) {
   app ??= createApplication({ providers: [provideZonelessChangeDetection()] })
-  const inputs = { flag: signal(props.flag), orientation: signal(props.orientation), label: signal(props.label) }
+  const inputs = {
+    flag: signal(props.flag),
+    orientation: signal(props.orientation),
+    label: signal(props.label),
+    pattern: signal(props.pattern),
+    mirror: signal(props.mirror),
+    ratio: signal(props.ratio),
+  }
   // Decorator called as a function, so the demo needs no decorator compilation.
   const Parent = Component({
     selector: `pf-demo-${++parents}`,
     imports: [Prideflag],
-    template: `<prideflag class="${cls}" [flag]="i.flag()" [orientation]="i.orientation()" [label]="i.label()"></prideflag>`,
+    template: `<prideflag class="${cls}" [flag]="i.flag()" [orientation]="i.orientation()" [label]="i.label()" [pattern]="i.pattern()" [mirror]="i.mirror()" [ratio]="i.ratio()"></prideflag>`,
   })(
     class {
       i = inputs
@@ -29,6 +36,9 @@ export async function mountAngular(host: HTMLElement, props: IslandProps, cls: s
       inputs.flag.set(next.flag)
       inputs.orientation.set(next.orientation)
       inputs.label.set(next.label)
+      inputs.pattern.set(next.pattern)
+      inputs.mirror.set(next.mirror)
+      inputs.ratio.set(next.ratio)
       ref.changeDetectorRef.detectChanges()
     },
     unmount: () => ref.destroy(),

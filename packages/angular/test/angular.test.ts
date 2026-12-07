@@ -15,9 +15,16 @@ let parents = 0
 
 /** Mounts the flag inside a parent template, as an app would, so class merging is real. */
 async function mountFlag(props: FlagProps, className?: string, form: 'element' | 'attribute' = 'element') {
-  const inputs = { flag: signal(props.flag), orientation: signal(props.orientation), label: signal(props.label) }
+  const inputs = {
+    flag: signal(props.flag),
+    orientation: signal(props.orientation),
+    label: signal(props.label),
+    pattern: signal(props.pattern),
+    mirror: signal(props.mirror),
+    ratio: signal(props.ratio),
+  }
   const cls = className ? ` class="${className}"` : ''
-  const bindings = '[flag]="i.flag()" [orientation]="i.orientation()" [label]="i.label()"'
+  const bindings = '[flag]="i.flag()" [orientation]="i.orientation()" [label]="i.label()" [pattern]="i.pattern()" [mirror]="i.mirror()" [ratio]="i.ratio()"'
   const template =
     form === 'element' ? `<prideflag${cls} ${bindings}></prideflag>` : `<div prideflag${cls} ${bindings}></div>`
   // Decorator called as a function, so the test needs no decorator compilation.

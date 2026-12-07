@@ -20,6 +20,7 @@ runPrideflagSpec('element', {
       },
     }
   },
+  dataAttributes: false,
 })
 
 describe('element only', () => {
@@ -70,5 +71,27 @@ describe('element only', () => {
     expect(el.getAttribute('orientation')).toBe('vertical')
     el.label = undefined
     expect(el.hasAttribute('label')).toBe(false)
+    el.pattern = 'conic'
+    el.mirror = true
+    el.ratio = '1:2'
+    expect(el.getAttribute('pattern')).toBe('conic')
+    expect(el.getAttribute('mirror')).toBe('')
+    expect(el.getAttribute('ratio')).toBe('1:2')
+    el.mirror = false
+    el.ratio = undefined
+    expect(el.hasAttribute('mirror')).toBe(false)
+    expect(el.hasAttribute('ratio')).toBe(false)
+  })
+
+  it('reads pattern, mirror and ratio from markup', () => {
+    document.body.innerHTML = '<pride-flag flag="trans" pattern="conic" mirror ratio="2:3"></pride-flag>'
+    const el = document.body.firstElementChild as PrideflagElement
+    expect(el.pattern).toBe('conic')
+    expect(el.mirror).toBe(true)
+    const probe = document.createElement('div')
+    probe.style.background = flagGradient('trans', 'horizontal', { pattern: 'conic', mirror: true })!
+    expect(el.style.background).toBe(probe.style.background)
+    expect(el.style.aspectRatio).toBe('3 / 2')
+    document.body.innerHTML = ''
   })
 })
