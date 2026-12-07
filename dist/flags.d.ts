@@ -28,6 +28,10 @@ declare const aliases: {
     readonly 'non-binary': "enby";
 };
 export type BaseFlagName = keyof typeof stops;
+/** Colour stops per flag, without the angle: `linear-gradient(<angle>, <stops>)`. */
+export declare const flagStops: Readonly<Record<BaseFlagName, string>>;
+/** Alias to flag name, e.g. `bisexual` to `bi`. */
+export declare const flagAliases: Readonly<Record<FlagAlias, BaseFlagName>>;
 export type FlagAlias = keyof typeof aliases;
 export type FlagName = BaseFlagName | FlagAlias;
 export type Orientation = 'horizontal' | 'vertical';
@@ -36,6 +40,11 @@ export declare const baseFlags: BaseFlagName[];
 /** Every accepted value of the `flag` prop, aliases included. */
 export declare const flagNames: FlagName[];
 export declare function resolveFlag(flag: FlagName): BaseFlagName | undefined;
+/**
+ * horizontal: stripes run left to right, first stripe on the left.
+ * vertical: stripes run top to bottom, first stripe on top (as on the real flag).
+ */
+export declare const orientationAngles: Readonly<Record<Orientation, string>>;
 /** CSS `background` value for a flag, or undefined for an unknown name. */
 export declare function flagGradient(flag: FlagName, orientation?: Orientation): string | undefined;
 export {};

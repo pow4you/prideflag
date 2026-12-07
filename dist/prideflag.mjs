@@ -22,20 +22,22 @@ const aliases = {
   transgender: "trans",
   "non-binary": "enby"
 };
+const flagStops = stops;
+const flagAliases = aliases;
 const baseFlags = Object.keys(stops);
 const flagNames = [...baseFlags, ...Object.keys(aliases)];
 function resolveFlag(flag) {
   if (flag in stops) return flag;
   return aliases[flag];
 }
-const angles = {
+const orientationAngles = {
   horizontal: "0.25turn",
   vertical: "0.5turn"
 };
 function flagGradient(flag, orientation = "horizontal") {
   const base = resolveFlag(flag);
   if (!base) return void 0;
-  return `linear-gradient(${angles[orientation] ?? angles.horizontal}, ${stops[base]})`;
+  return `linear-gradient(${orientationAngles[orientation] ?? orientationAngles.horizontal}, ${stops[base]})`;
 }
 const _hoisted_1 = ["data-flag", "data-orientation", "role", "aria-label", "aria-hidden"];
 const _sfc_main = /* @__PURE__ */ defineComponent({
@@ -61,6 +63,28 @@ const _sfc_main = /* @__PURE__ */ defineComponent({
     };
   }
 });
+function buildCss() {
+  const names = (flag) => [
+    flag,
+    ...Object.keys(flagAliases).filter((alias) => flagAliases[alias] === flag)
+  ];
+  const rules = baseFlags.map((flag) => {
+    const selector = names(flag).map((name) => `.prideflag[data-flag="${name}"]`).join(",\n");
+    return `${selector} {
+  background: linear-gradient(var(--prideflag-angle), ${flagStops[flag]});
+}`;
+  });
+  return [
+    "/* prideflag. Generated from src/flags.ts by `pnpm build`; do not edit. */",
+    `.prideflag {
+  --prideflag-angle: ${orientationAngles.horizontal};
+}`,
+    `.prideflag[data-orientation="vertical"] {
+  --prideflag-angle: ${orientationAngles.vertical};
+}`,
+    ...rules
+  ].join("\n\n") + "\n";
+}
 const PrideflagPlugin = {
   install(app) {
     app.component("Prideflag", _sfc_main);
@@ -70,8 +94,12 @@ export {
   _sfc_main as Prideflag,
   PrideflagPlugin,
   baseFlags,
+  buildCss,
   _sfc_main as default,
+  flagAliases,
   flagGradient,
   flagNames,
+  flagStops,
+  orientationAngles,
   resolveFlag
 };

@@ -30,6 +30,12 @@ const aliases = {
 } as const
 
 export type BaseFlagName = keyof typeof stops
+
+/** Colour stops per flag, without the angle: `linear-gradient(<angle>, <stops>)`. */
+export const flagStops: Readonly<Record<BaseFlagName, string>> = stops
+
+/** Alias to flag name, e.g. `bisexual` to `bi`. */
+export const flagAliases: Readonly<Record<FlagAlias, BaseFlagName>> = aliases
 export type FlagAlias = keyof typeof aliases
 export type FlagName = BaseFlagName | FlagAlias
 export type Orientation = 'horizontal' | 'vertical'
@@ -49,7 +55,7 @@ export function resolveFlag(flag: FlagName): BaseFlagName | undefined {
  * horizontal: stripes run left to right, first stripe on the left.
  * vertical: stripes run top to bottom, first stripe on top (as on the real flag).
  */
-const angles: Record<Orientation, string> = {
+export const orientationAngles: Readonly<Record<Orientation, string>> = {
   horizontal: '0.25turn',
   vertical: '0.5turn',
 }
@@ -58,5 +64,5 @@ const angles: Record<Orientation, string> = {
 export function flagGradient(flag: FlagName, orientation: Orientation = 'horizontal'): string | undefined {
   const base = resolveFlag(flag)
   if (!base) return undefined
-  return `linear-gradient(${angles[orientation] ?? angles.horizontal}, ${stops[base]})`
+  return `linear-gradient(${orientationAngles[orientation] ?? orientationAngles.horizontal}, ${stops[base]})`
 }

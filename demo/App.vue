@@ -1,6 +1,7 @@
 <template>
   <main>
     <h1>prideflag</h1>
+    <p><a href="./css-only.html">CSS-only demo</a></p>
 
     <section>
       <h2>Prop changes</h2>

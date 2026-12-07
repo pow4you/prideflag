@@ -1,8 +1,9 @@
 # prideflag
 
-A Vue 3 component that draws pride flags as CSS `linear-gradient` stripes. No images or icon fonts, and no global CSS: the gradient is set as an inline style on one `<div>`. The parent sets the size.
+Pride flags drawn as CSS `linear-gradient` stripes, as a Vue 3 component or as a plain stylesheet. No images or icon fonts. The parent sets the size.
 
-Works in Vue 3.3+ and Nuxt 3, with SSR.
+- Vue component: the gradient is an inline style on one `<div>`, so it adds no global CSS. Works in Vue 3.3+ and Nuxt 3, with SSR.
+- CSS only: `dist/prideflag.css` (2.4 kB), for any HTML page, no JavaScript. Both are generated from the same colour table.
 
 ## Install
 
@@ -59,7 +60,22 @@ export default defineNuxtPlugin((nuxtApp) => {
 
 The root element is a `<div class="prideflag" data-flag="…" data-orientation="…">`. It has no size of its own: as a block element it fills the parent's width, and it needs a height from a class or style.
 
-### Flags
+## CSS only
+
+Load the stylesheet, then give any element the `prideflag` class and a `data-flag` attribute:
+
+```html
+<link rel="stylesheet" href="node_modules/prideflag/dist/prideflag.css" />
+
+<div class="prideflag" style="height: 1.25rem" data-flag="lesbian"></div>
+<div class="prideflag" style="width: 10rem; height: 6rem" data-flag="trans" data-orientation="vertical"></div>
+```
+
+With a bundler, `import 'prideflag/prideflag.css'`. In Nuxt, add `css: ['prideflag/prideflag.css']` to `nuxt.config`.
+
+`data-orientation="vertical"` works as the prop does; without it the stripes run left to right. All selectors start with `.prideflag`, and the angle is the custom property `--prideflag-angle`. The markup is the same as the component's root element, so the two can be mixed on one page. The component doesn't need the stylesheet.
+
+## Flags
 
 | name            | aliases       |
 | --------------- | ------------- |
@@ -76,20 +92,22 @@ The root element is a `<div class="prideflag" data-flag="…" data-orientation="
 | `trans`         | `transgender` |
 | `enby`          | `non-binary`  |
 
-### Helpers
+## Helpers
 
 - `flagNames`: every accepted `flag` value, aliases included.
 - `baseFlags`: the twelve flags without aliases.
 - `flagGradient(flag, orientation?)`: the CSS `background` value, for use outside Vue.
+- `flagStops`, `flagAliases`, `orientationAngles`: the raw colour table.
+- `buildCss()`: the contents of `dist/prideflag.css` as a string.
 - Types: `FlagName`, `BaseFlagName`, `FlagAlias`, `Orientation`.
 
 ## Development
 
 ```sh
 pnpm install
-pnpm dev        # demo page with every flag in both orientations, http://localhost:5180
-pnpm build      # dist/prideflag.mjs and .d.ts files
-pnpm test       # renders every flag from dist/ on the server and checks the markup
+pnpm dev        # demo pages, http://localhost:5180 (component) and /css-only.html
+pnpm build      # dist/prideflag.mjs, dist/prideflag.css and .d.ts files
+pnpm test       # renders every flag from dist/ on the server, checks the markup and the CSS
 pnpm typecheck
 ```
 

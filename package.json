@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "description": "Vue 3 component that renders pride flags as CSS gradient stripes",
   "private": true,
-  "sideEffects": false,
+  "sideEffects": [
+    "*.css"
+  ],
   "files": [
     "dist"
   ],
@@ -13,7 +15,8 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/prideflag.mjs"
-    }
+    },
+    "./prideflag.css": "./dist/prideflag.css"
   },
   "scripts": {
     "dev": "vite --config vite.demo.config.mts",
