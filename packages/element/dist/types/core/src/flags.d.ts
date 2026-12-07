@@ -13,7 +13,8 @@ export declare function stripeStops(colours: CustomFlag): string | undefined;
 /**
  * Gradient colour stops for each flag, listed from the first stripe to the last
  * (top to bottom on the real flag). The first twelve keep the colours and stop positions
- * of the original component in the card site; the rest use the commonly published colours.
+ * of the original component in the card site. The colours from `lesbian-sappho` on were read
+ * from the SVGs in the LGBTQIA+ Wiki pride flag gallery (lgbtqia.fandom.com/wiki/Pride_flag_gallery).
  */
 declare const stops: {
     readonly lgbt: "#e00 16.66%, #f80 16.66% 33.33%, #fe0 33.33% 50%, #082 50% 66.66%, #05f 66.66% 83.33%, #708 83.33%";
@@ -41,6 +42,64 @@ declare const stops: {
     readonly demigirl: string;
     readonly genderfluid: string;
     readonly genderqueer: string;
+    readonly 'lesbian-sappho': string;
+    readonly butch: string;
+    readonly femme: string;
+    readonly 'ace-spectrum': string;
+    readonly alloace: string;
+    readonly 'oriented-aroace': string;
+    readonly androsexual: string;
+    readonly gynesexual: string;
+    readonly bicurious: string;
+    readonly ceterosexual: string;
+    readonly cupiosexual: string;
+    readonly fraysexual: string;
+    readonly monosexual: string;
+    readonly multisexual: string;
+    readonly pomosexual: string;
+    readonly queer: string;
+    readonly queerhet: string;
+    readonly 'straight-queer': string;
+    readonly unlabeled: string;
+    readonly 'aro-spectrum': string;
+    readonly aroflux: string;
+    readonly aroaceflux: string;
+    readonly 'angled-aroace': string;
+    readonly alloaro: string;
+    readonly autoromantic: string;
+    readonly cupioromantic: string;
+    readonly desinoromantic: string;
+    readonly frayromantic: string;
+    readonly grayromantic: string;
+    readonly lithromantic: string;
+    readonly quoiromantic: string;
+    readonly androgyne: string;
+    readonly aporagender: string;
+    readonly 'bigender-5bars': string;
+    readonly boyflux: string;
+    readonly girlflux: string;
+    readonly demigender: string;
+    readonly demiflux: string;
+    readonly 'gender-neutral': string;
+    readonly 'gender-nonconforming': string;
+    readonly genderfae: string;
+    readonly genderfaun: string;
+    readonly genderflor: string;
+    readonly genderflux: string;
+    readonly graygender: string;
+    readonly maverique: string;
+    readonly multigender: string;
+    readonly neutrois: string;
+    readonly 'nonbinary-boy': string;
+    readonly 'nonbinary-girl': string;
+    readonly pangender: string;
+    readonly polygender: string;
+    readonly trigender: string;
+    readonly transfeminine: string;
+    readonly 'transfeminine-5bars': string;
+    readonly transmasculine: string;
+    readonly 'transmasculine-5bars': string;
+    readonly waria: string;
 };
 /** Other names that map to a flag name. */
 declare const aliases: {
@@ -53,6 +112,11 @@ declare const aliases: {
     readonly 'non-binary': "enby";
     readonly nonbinary: "enby";
     readonly greysexual: "graysexual";
+    readonly 'asexual-spectrum': "ace-spectrum";
+    readonly 'aromantic-spectrum': "aro-spectrum";
+    readonly greyromantic: "grayromantic";
+    readonly greygender: "graygender";
+    readonly 'gender-creative': "gender-nonconforming";
 };
 export type BaseFlagName = keyof typeof stops;
 /** Colour stops per flag, without the angle: `linear-gradient(<angle>, <stops>)`. */

@@ -38,7 +38,8 @@ function stripeStops(colours) {
 /**
  * Gradient colour stops for each flag, listed from the first stripe to the last
  * (top to bottom on the real flag). The first twelve keep the colours and stop positions
- * of the original component in the card site; the rest use the commonly published colours.
+ * of the original component in the card site. The colours from `lesbian-sappho` on were read
+ * from the SVGs in the LGBTQIA+ Wiki pride flag gallery (lgbtqia.fandom.com/wiki/Pride_flag_gallery).
  */
 const stops = {
     lgbt: '#e00 16.66%, #f80 16.66% 33.33%, #fe0 33.33% 50%, #082 50% 66.66%, #05f 66.66% 83.33%, #708 83.33%',
@@ -69,6 +70,68 @@ const stops = {
     demigirl: stripeStops(['#7f7f7f', '#c4c4c4', '#fdadc8', '#ffffff', '#fdadc8', '#c4c4c4', '#7f7f7f']),
     genderfluid: stripeStops(['#ff75a2', '#ffffff', '#be18d6', '#000000', '#333ebd']),
     genderqueer: stripeStops(['#b57edc', '#ffffff', '#4a8123']),
+    // Lesbian and gay communities
+    'lesbian-sappho': stripeStops(['#663399', '#ff6699', '#ffcc33', '#66cc33']),
+    butch: stripeStops(['#d62c00', '#f07528', '#ff9b57', '#fffcee', '#ffcd88', '#ffad09', '#a16f00']),
+    femme: stripeStops(['#8c25ac', '#a359bc', '#c383d7', '#ffffff', '#e8bfe9', '#cf72c2', '#a02b96']),
+    // More orientations
+    'ace-spectrum': stripeStops(['#151847', '#7657ae', '#da92b4', '#ffeced']),
+    alloace: stripeStops(['#d50000', '#f85858', '#ffffff', '#800080']),
+    'oriented-aroace': stripeStops(['#161639', '#7ea2b6', '#ffffff', '#36aea0']),
+    androsexual: stripeStops(['#00ccff', '#603524', '#b99ae0']),
+    gynesexual: stripeStops(['#f5a9b8', '#8f3f2b', '#5b943a']),
+    bicurious: stripeStops(['#f124f7', '#f124f7', '#faa3fc', '#fdc6fd', '#ffffff', '#ffffff', '#c6e0fd', '#76b5fa', '#2d8cf7', '#2d8cf7']),
+    ceterosexual: stripeStops(['#fcf980', '#169c47', '#ffffff', '#000000']),
+    cupiosexual: stripeStops(['#9e9e9e', '#c8bce7', '#ffffff', '#fdb0da']),
+    fraysexual: stripeStops(['#3d69b3', '#9ae6dc', '#ffffff', '#636363']),
+    monosexual: stripeStops(['#b65ab6', '#b65ab6', '#ca88ca', '#ca88ca', '#d6a3d6', '#d6a3d6', '#ffffff', '#ffd509', '#646464', '#646464', '#444444', '#444444', '#000000', '#000000']),
+    multisexual: stripeStops(['#724dc9', '#ffffff', '#9eefff', '#ff3d9b']),
+    pomosexual: stripeStops(['#ffaec9', '#ffc6de', '#ffffff', '#e8cdff', '#ffffff', '#ffc6de', '#ffaec9']),
+    queer: stripeStops(['#000000', '#99d9ea', '#00a2e8', '#b5e61d', '#ffffff', '#ffc90e', '#fd6666', '#ffaec9', '#000000']),
+    queerhet: stripeStops(['#4d8592', '#6dcb99', '#717e6d', '#d8c686', '#b86962']),
+    'straight-queer': stripeStops(['#90488c', '#f978e6', '#fbc4fd', '#ffffff', '#cfcfcf', '#6c6c6c', '#010101']),
+    unlabeled: stripeStops(['#e6f9e3', '#fdfdfb', '#deeff9', '#fae1c2']),
+    // Romantic orientations
+    'aro-spectrum': stripeStops(['#3f9f52', '#97cf7c', '#f2fccf', '#186264', '#052127']),
+    aroflux: stripeStops(['#d5205c', '#eb736f', '#efe6b0', '#a9d275', '#3ca648']),
+    aroaceflux: stripeStops(['#f8575d', '#fe7c85', '#ffcde5', '#6b8fd5', '#3b3f94']),
+    'angled-aroace': stripeStops(['#ffdb4d', '#fef297', '#faffb8', '#eae2cc', '#2d1700']),
+    alloaro: stripeStops(['#3da542', '#a7d379', '#ffffff', '#fae34b', '#e8b901']),
+    autoromantic: stripeStops(['#93d2e4', '#93d2e4', '#93d2e4', '#3fa342', '#3fa342', '#7b7b7b', '#7b7b7b', '#7b7b7b']),
+    cupioromantic: stripeStops(['#fca9a3', '#fdc5c0', '#ffffff', '#c8bfe6', '#a0a0a0']),
+    desinoromantic: stripeStops(['#ff93ff', '#4b4b4b', '#94fea1']),
+    frayromantic: stripeStops(['#636363', '#bababa', '#ffffff', '#94e7d2', '#226c90']),
+    grayromantic: stripeStops(['#2da038', '#b0b2af', '#ffffff', '#b0b2af', '#2da038']),
+    lithromantic: stripeStops(['#e94a53', '#f79f5f', '#f9f746', '#ffffff', '#2a2a2a']),
+    quoiromantic: stripeStops(['#000000', '#ffffff', '#97de30', '#4dcfe4']),
+    // More gender identities
+    androgyne: stripeStops(['#000000', '#bbe5f5', '#ffffff', '#a793e7', '#ffffff', '#f8bbe5', '#000000']),
+    aporagender: stripeStops(['#f37cca', '#e1bdf0', '#fff982', '#e1bdf0', '#7bbbdd']),
+    'bigender-5bars': stripeStops(['#ed78aa', '#fdf44d', '#ffffff', '#ae6dbe', '#719ee3']),
+    boyflux: stripeStops(['#d6e9f9', '#6fabf5', '#02366f', '#9fedaa', '#02366f', '#6fabf5', '#d6e9f9']),
+    girlflux: stripeStops(['#f8e7d6', '#f3526b', '#bf0310', '#e8c586', '#bf0310', '#f3526b', '#f8e7d6']),
+    demigender: stripeStops(['#7f7f7f', '#c3c3c3', '#fbff74', '#ffffff', '#fbff74', '#c3c3c3', '#7f7f7f']),
+    demiflux: stripeStops(['#7f7f7f', '#dadada', '#ffb3b8', '#f5f691', '#9ddaec', '#dadada', '#7f7f7f']),
+    'gender-neutral': stripeStops(['#fff433', '#ffffff', '#c0f78e', '#23b14e']),
+    'gender-nonconforming': stripeStops(['#8b17b3', '#8b17b3', '#ffffff', '#8b17b3', '#8b17b3']),
+    genderfae: stripeStops(['#97c3a5', '#c3deae', '#f9facd', '#ffffff', '#fca2c4', '#db8ae4', '#a97edd']),
+    genderfaun: stripeStops(['#fcc689', '#fff09d', '#fbf9cc', '#ffffff', '#8ededa', '#8bacde', '#9781eb']),
+    genderflor: stripeStops(['#96c3a4', '#c2deae', '#f9face', '#ffffff', '#faf9cd', '#fff09b', '#fcc688']),
+    genderflux: stripeStops(['#f47695', '#f1a3b9', '#cecece', '#7be0f7', '#3ecdfa', '#fef48c']),
+    graygender: stripeStops(['#bfbebe', '#bfbebe', '#bfbebe', '#bfbebe', '#ffffff', '#082384', '#082384', '#082384', '#082384', '#ffffff', '#515151', '#515151', '#515151', '#515151']),
+    maverique: stripeStops(['#fff344', '#ffffff', '#f49622']),
+    multigender: stripeStops(['#3f47cd', '#00a3e8', '#fa7f27', '#00a3e8', '#3f47cd']),
+    neutrois: stripeStops(['#ffffff', '#2f9c1d', '#000000']),
+    'nonbinary-boy': stripeStops(['#0076a3', '#00a97f', '#f9e068', '#ffffff', '#f9e068', '#00a97f', '#0076a3']),
+    'nonbinary-girl': stripeStops(['#e64967', '#f57d58', '#f3d95c', '#ffffff', '#f3d95c', '#f57d58', '#e64967']),
+    pangender: stripeStops(['#fff798', '#feddcc', '#ffebfc', '#ffffff', '#ffebfc', '#feddcc', '#fff798']),
+    polygender: stripeStops(['#000000', '#939393', '#ed94c5', '#f5ed81', '#64bbe6']),
+    trigender: stripeStops(['#ff95c5', '#9580ff', '#67d967', '#9580ff', '#ff95c5']),
+    transfeminine: stripeStops(['#73deff', '#ffe0ed', '#ffb5d5', '#ff8cbe', '#ffb5d5', '#ffe0ed', '#73deff']),
+    'transfeminine-5bars': stripeStops(['#fc81c8', '#bd0d61', '#fbc6ff', '#bd0d61', '#fc81c8']),
+    transmasculine: stripeStops(['#ff8abe', '#cdf5ff', '#99ebff', '#74dfff', '#99ebff', '#cdf5ff', '#ff8abe']),
+    'transmasculine-5bars': stripeStops(['#00a2e8', '#1c0697', '#c0f4fe', '#1c0697', '#00a2e8']),
+    waria: stripeStops(['#cf0822', '#000000', '#fdb1c6', '#fbc129', '#61350b', '#ffffff']),
 };
 /** Other names that map to a flag name. */
 const aliases = {
@@ -81,6 +144,11 @@ const aliases = {
     'non-binary': 'enby',
     nonbinary: 'enby',
     greysexual: 'graysexual',
+    'asexual-spectrum': 'ace-spectrum',
+    'aromantic-spectrum': 'aro-spectrum',
+    greyromantic: 'grayromantic',
+    greygender: 'graygender',
+    'gender-creative': 'gender-nonconforming',
 };
 /** Colour stops per flag, without the angle: `linear-gradient(<angle>, <stops>)`. */
 const flagStops = stops;

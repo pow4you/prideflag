@@ -12,11 +12,18 @@ const render = (props: Record<string, unknown>) =>
 
 describe('@prideflag/core dist', () => {
   it('has the flag set with aliases', () => {
-    expect(core.baseFlags).toHaveLength(25)
-    expect(core.flagNames).toHaveLength(34)
+    expect(core.baseFlags).toHaveLength(83)
+    expect(core.flagNames).toHaveLength(97)
     expect(core.flagNames).toEqual(expect.arrayContaining(['bisexual', 'pansexual', 'genderfluid', 'nonbinary']))
     expect(core.flagGradient('bisexual')).toBe(core.flagGradient('bi'))
     expect(core.flagGradient('bi')).toContain('#d07 37.5%,')
+  })
+
+  it('lists every flag name in the README', () => {
+    const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8')
+    const section = readme.slice(readme.indexOf('## Flags'), readme.indexOf('## Helpers'))
+    for (const flag of core.flagNames) expect(section, flag).toContain(`\`${flag}\``)
+    expect(section).toContain(`${core.baseFlags.length} flags`)
   })
 
   it('ships a stylesheet that matches the colour table', () => {

@@ -1,6 +1,6 @@
 # prideflag
 
-Pride flags drawn as CSS `linear-gradient` stripes, for every major framework. 25 flags are built in, and any other striped flag can be drawn from a list of colours. No images or icon fonts, and no global class names. The parent sets the size.
+Pride flags drawn as CSS `linear-gradient` stripes, for every major framework. 83 flags are built in, and any other striped flag can be drawn from a list of colours. No images or icon fonts, and no global class names. The parent sets the size.
 
 The demo (`pnpm dev`) shows every version side by side, including a custom flag you can edit. It has the same quickstart with a copy button on each snippet, and clicking any flag copies its code.
 
@@ -275,35 +275,15 @@ If the list is empty, or a colour contains `; : { } < > " ' \`, nothing is drawn
 
 ## Flags
 
-| name            | aliases                   | flag                                         |
-| --------------- | ------------------------- | -------------------------------------------- |
-| `lgbt`          |                           | six-stripe rainbow                           |
-| `lgbt-1978`     |                           | original eight-stripe rainbow (Gilbert Baker) |
-| `philadelphia`  |                           | rainbow with black and brown stripes (2017)  |
-| `gay`           |                           | gay men, five stripes                        |
-| `gay-7bars`     |                           | gay men, seven stripes                       |
-| `lesbian`       |                           | five stripes                                 |
-| `lesbian-7bars` |                           | seven stripes                                |
-| `bi`            | `bisexual`                |                                              |
-| `pan`           | `pansexual`               |                                              |
-| `ace`           | `asexual`                 |                                              |
-| `aro`           | `aromantic`               |                                              |
-| `aroace`        |                           | aromantic asexual                            |
-| `demi`          | `demisexual`              |                                              |
-| `graysexual`    | `greysexual`              |                                              |
-| `abrosexual`    |                           |                                              |
-| `omnisexual`    |                           |                                              |
-| `polysexual`    |                           |                                              |
-| `trans`         | `transgender`             |                                              |
-| `enby`          | `non-binary`, `nonbinary` |                                              |
-| `agender`       |                           |                                              |
-| `bigender`      |                           |                                              |
-| `demiboy`       |                           |                                              |
-| `demigirl`      |                           |                                              |
-| `genderfluid`   |                           |                                              |
-| `genderqueer`   |                           |                                              |
+83 flags, aliases in brackets. All of them are plain horizontal stripes.
 
-The twelve flags from the original card component (`lgbt`, `gay`, `gay-7bars`, `lesbian`, `lesbian-7bars`, `bi`, `pan`, `ace`, `aro`, `demi`, `trans`, `enby`) keep its colours; the others use their commonly published colours. Anything missing can be drawn as a [custom flag](#custom-flags).
+- **Rainbow:** `lgbt`, `lgbt-1978` (Gilbert Baker's original eight stripes), `philadelphia` (with black and brown stripes, 2017)
+- **Lesbian and gay:** `gay`, `gay-7bars`, `lesbian`, `lesbian-7bars`, `lesbian-sappho`, `butch`, `femme`
+- **Orientations:** `bi` (`bisexual`), `pan` (`pansexual`), `ace` (`asexual`), `ace-spectrum` (`asexual-spectrum`), `demi` (`demisexual`), `graysexual` (`greysexual`), `aroace`, `alloace`, `oriented-aroace`, `abrosexual`, `androsexual`, `gynesexual`, `bicurious`, `ceterosexual`, `cupiosexual`, `fraysexual`, `monosexual`, `multisexual`, `omnisexual`, `polysexual`, `pomosexual`, `queer`, `queerhet`, `straight-queer`, `unlabeled`
+- **Romantic orientations:** `aro` (`aromantic`), `aro-spectrum` (`aromantic-spectrum`), `aroflux`, `aroaceflux`, `angled-aroace`, `alloaro`, `autoromantic`, `cupioromantic`, `desinoromantic`, `frayromantic`, `grayromantic` (`greyromantic`), `lithromantic`, `quoiromantic`
+- **Gender identities:** `trans` (`transgender`), `transfeminine`, `transfeminine-5bars`, `transmasculine`, `transmasculine-5bars`, `enby` (`non-binary`, `nonbinary`), `nonbinary-boy`, `nonbinary-girl`, `agender`, `androgyne`, `aporagender`, `bigender`, `bigender-5bars`, `boyflux`, `girlflux`, `demiboy`, `demigirl`, `demigender`, `demiflux`, `gender-neutral`, `gender-nonconforming` (`gender-creative`), `genderfae`, `genderfaun`, `genderflor`, `genderfluid`, `genderflux`, `genderqueer`, `graygender` (`greygender`), `maverique`, `multigender`, `neutrois`, `pangender`, `polygender`, `trigender`, `waria`
+
+Colours: the twelve flags from the original card component (`lgbt`, `gay`, `gay-7bars`, `lesbian`, `lesbian-7bars`, `bi`, `pan`, `ace`, `aro`, `demi`, `trans`, `enby`) keep its colours. Most of the others were read from the SVGs in the [LGBTQIA+ Wiki pride flag gallery](https://lgbtqia.fandom.com/wiki/Pride_flag_gallery), including their stripe proportions (`autoromantic` is 3:2:3, `graygender` 4:1:4:1:4). `demi` is the card's five-stripe version, not the usual flag with a black triangle. Flags with a symbol, triangle, chevron or circle aren't included; anything missing can be drawn as a [custom flag](#custom-flags).
 
 ## Helpers
 
