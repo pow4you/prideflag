@@ -25,7 +25,7 @@ export interface PrideflagProps extends Omit<JSX.HTMLAttributes<HTMLDivElement>,
 }
 
 /**
- * <Prideflag flag="trans" class="h-5" />
+ * <Prideflag flag="trans" />
  * Written without JSX, so the published code needs no Solid compiler and runs on the server too.
  */
 export function Prideflag(props: PrideflagProps): JSX.Element {

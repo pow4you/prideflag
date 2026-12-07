@@ -15,5 +15,5 @@ export interface PrideflagProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
     /** For conic: degrees clockwise from the usual starting point. */
     start?: number;
 }
-/** <Prideflag flag="trans" className="h-5" />. No hooks, so it also works as a React Server Component. */
+/** <Prideflag flag="trans" />. No hooks, so it also works as a React Server Component. */
 export declare function Prideflag({ flag, orientation, label, pattern, mirror, repeat, start, className, style, ...rest }: PrideflagProps): ReactElement;

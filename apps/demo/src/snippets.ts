@@ -130,7 +130,7 @@ export function cssVars(input: Omit<SnippetInput, 'label'>): [string, string][] 
 }
 
 /** One element, as copied when a flag is clicked. A flag with an overlay also gets its definition. */
-export function tag(version: Version, input: SnippetInput, cls = 'h-5'): string {
+export function tag(version: Version, input: SnippetInput): string {
   const p = props(version, input)
   const pkg = versions.find((v) => v.id === version)!.pkg
   const spec = isSpec(input.flag) ? specSource(input.flag, input.overlaySource ?? '{}') : ''
@@ -143,16 +143,16 @@ const flag = ${spec}
     case 'preact':
     case 'solid':
     case 'svelte':
-      return `${define}<Prideflag class="${cls}"${p} />`
+      return `${define}<Prideflag${p} />`
     case 'react':
-      return `${define}<Prideflag className="${cls}"${p} />`
+      return `${define}<Prideflag${p} />`
     case 'angular':
       return `${spec ? `// in the component class, with shapes imported from '${pkg}'
 flag = ${spec}
 
-` : ''}<prideflag class="${cls}"${p}></prideflag>`
+` : ''}<prideflag${p}></prideflag>`
     case 'element':
-      return `<pride-flag class="${cls}"${p}></pride-flag>`
+      return `<pride-flag${p}></pride-flag>`
     case 'css': {
       const drawn = resolvePattern(input.flag, input.pattern)
       const look =
@@ -163,7 +163,7 @@ flag = ${spec}
       const style = vars.length ? ` style="${vars.map(([name, value]) => `${name}: ${value}`).join('; ')}"` : ''
       const aria = input.label ? ` role="img"${attr('aria-label', input.label)}` : ' aria-hidden="true"'
       const flag = attr('data-flag', typeof input.flag === 'string' ? input.flag : 'custom')
-      return `<div class="prideflag ${cls}"${flag}${look}${style}${aria}></div>`
+      return `<div class="prideflag"${flag}${look}${style}${aria}></div>`
     }
   }
 }

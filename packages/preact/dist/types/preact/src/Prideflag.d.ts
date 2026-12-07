@@ -15,5 +15,5 @@ export interface PrideflagProps extends Omit<JSX.HTMLAttributes<HTMLDivElement>,
     /** For conic: degrees clockwise from the usual starting point. */
     start?: number;
 }
-/** <Prideflag flag="trans" class="h-5" /> */
+/** <Prideflag flag="trans" /> */
 export declare function Prideflag({ flag, orientation, label, pattern, mirror, repeat, start, class: cls, className, style, ...rest }: PrideflagProps): VNode<any>;

@@ -597,7 +597,7 @@ function buildCss() {
 }
 
 /**
- * <prideflag flag="trans" class="h-5" />, or as an attribute: <div prideflag flag="trans"></div>.
+ * <prideflag flag="trans" />, or as an attribute: <div prideflag flag="trans"></div>.
  * The host element is the flag; size it with a class or style.
  */
 class Prideflag {

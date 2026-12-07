@@ -320,7 +320,7 @@ declare function prideflagState({ flag, orientation, label, pattern, mirror, rep
 declare function buildCss(): string;
 
 /**
- * <prideflag flag="trans" class="h-5" />, or as an attribute: <div prideflag flag="trans"></div>.
+ * <prideflag flag="trans" />, or as an attribute: <div prideflag flag="trans"></div>.
  * The host element is the flag; size it with a class or style.
  */
 declare class Prideflag {

@@ -23,7 +23,7 @@ export interface PrideflagProps extends Omit<JSX.HTMLAttributes<HTMLDivElement>,
   start?: number
 }
 
-/** <Prideflag flag="trans" class="h-5" /> */
+/** <Prideflag flag="trans" /> */
 export function Prideflag({
   flag,
   orientation,

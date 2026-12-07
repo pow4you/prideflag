@@ -23,7 +23,7 @@ export interface PrideflagProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
   start?: number
 }
 
-/** <Prideflag flag="trans" className="h-5" />. No hooks, so it also works as a React Server Component. */
+/** <Prideflag flag="trans" />. No hooks, so it also works as a React Server Component. */
 export function Prideflag({
   flag,
   orientation,

@@ -17,7 +17,7 @@ Every package installs from a local checkout. `dist/` is committed and core is b
 - [Web component (plain HTML, Lit, anything)](#web-component)
 - [CSS only (no JavaScript)](#css-only)
 
-Every example uses `class="h-5"` for the height; any class or style that sets a height works.
+The flags have no size of their own: each is a block element that fills its parent's width, with no height. Set the size with your own CSS, for example `.prideflag, pride-flag { height: 1.25rem; }` (every version's root element has the class `prideflag`, except the web component, which is the `pride-flag` element). The examples leave sizing out.
 
 ### Vue / Nuxt
 
@@ -35,8 +35,8 @@ import { Prideflag } from '@prideflag/vue'
 </script>
 
 <template>
-  <Prideflag class="h-5" flag="lesbian" />
-  <Prideflag class="h-24 w-40" flag="trans" orientation="vertical" label="Trans flag" />
+  <Prideflag flag="lesbian" />
+  <Prideflag flag="trans" orientation="vertical" label="Trans flag" />
 </template>
 ```
 
@@ -66,7 +66,7 @@ pnpm add file:../prideflag/packages/react
 import { Prideflag } from '@prideflag/react'
 
 export function App() {
-  return <Prideflag className="h-5" flag="lesbian" orientation="vertical" label="Lesbian flag" />
+  return <Prideflag flag="lesbian" orientation="vertical" label="Lesbian flag" />
 }
 ```
 
@@ -86,7 +86,7 @@ pnpm add file:../prideflag/packages/preact
 import { Prideflag } from '@prideflag/preact'
 
 export function App() {
-  return <Prideflag class="h-5" flag="lesbian" />
+  return <Prideflag flag="lesbian" />
 }
 ```
 
@@ -106,7 +106,7 @@ pnpm add file:../prideflag/packages/solid
 import { Prideflag } from '@prideflag/solid'
 
 export function App() {
-  return <Prideflag class="h-5" flag="lesbian" orientation="vertical" />
+  return <Prideflag flag="lesbian" orientation="vertical" />
 }
 ```
 
@@ -127,8 +127,8 @@ pnpm add file:../prideflag/packages/svelte
   import { Prideflag } from '@prideflag/svelte'
 </script>
 
-<Prideflag class="h-5" flag="lesbian" />
-<Prideflag class="h-24 w-40" flag="trans" orientation="vertical" label="Trans flag" />
+<Prideflag flag="lesbian" />
+<Prideflag flag="trans" orientation="vertical" label="Trans flag" />
 ```
 
 Svelte 5. Like other Svelte libraries it ships `.svelte` source that your app compiles, so it needs SvelteKit or `@sveltejs/vite-plugin-svelte`.
@@ -151,8 +151,8 @@ import { Prideflag } from '@prideflag/angular'
   selector: 'app-pronouns',
   imports: [Prideflag],
   template: `
-    <prideflag class="h-5" flag="lesbian"></prideflag>
-    <div prideflag class="h-24 w-40" [flag]="flag" orientation="vertical" label="Trans flag"></div>
+    <prideflag flag="lesbian"></prideflag>
+    <div prideflag [flag]="flag" orientation="vertical" label="Trans flag"></div>
   `,
 })
 export class Pronouns {
@@ -182,8 +182,8 @@ import '@prideflag/element/define' // registers <pride-flag>
 <!-- Without a bundler, load the module directly instead of main.ts -->
 <script type="module" src="node_modules/@prideflag/element/dist/define.mjs"></script>
 
-<pride-flag class="h-5" flag="lesbian"></pride-flag>
-<pride-flag class="h-24 w-40" flag="trans" orientation="vertical" label="Trans flag"></pride-flag>
+<pride-flag flag="lesbian"></pride-flag>
+<pride-flag flag="trans" orientation="vertical" label="Trans flag"></pride-flag>
 ```
 
 `flag`, `orientation`, `label`, `pattern`, `mirror`, `repeat` and `start` work as attributes or properties; `mirror` is a boolean attribute. For another tag name, call `definePrideflag('my-flag')` from `@prideflag/element` instead of importing `define`. The element is `display: block`, which page CSS can override. Importing it during server rendering is safe; it renders once it reaches the browser.
@@ -201,8 +201,8 @@ pnpm add file:../prideflag/packages/core
 ```html
 <link rel="stylesheet" href="node_modules/@prideflag/core/dist/prideflag.css" />
 
-<div class="prideflag h-5" data-flag="lesbian" aria-hidden="true"></div>
-<div class="prideflag h-24 w-40" data-flag="trans" data-orientation="vertical" role="img" aria-label="Trans flag"></div>
+<div class="prideflag" data-flag="lesbian" aria-hidden="true"></div>
+<div class="prideflag" data-flag="trans" data-orientation="vertical" role="img" aria-label="Trans flag"></div>
 ```
 
 `main.ts` · `ts` (with a bundler, instead of the `<link>`; in Nuxt, `css: ['@prideflag/core/prideflag.css']`)
@@ -239,8 +239,8 @@ No version has a size of its own. Each is a block element that fills the parent'
 `conic` applies to flags without a shape, and to flags with a symbol in the middle (`intersex`, `intergender`, `lesbian-labrys`, `mogai`), which stays on top. Flags whose design depends on a triangle or chevron at the hoist or across the flag (`progress`, `demisexual`, `ally` and the others with a `hoist` or `full` overlay) are always drawn as stripes, and their root element gets no `data-pattern`. `supportsPattern(flag)` says which is which.
 
 ```vue
-<Prideflag flag="bi" pattern="conic" :start="45" :repeat="2" class="size-8 rounded-full" />
-<Prideflag flag="pan" mirror :repeat="3" class="h-2" />
+<Prideflag flag="bi" pattern="conic" :start="45" :repeat="2" style="width: 2rem; height: 2rem; border-radius: 50%" />
+<Prideflag flag="pan" mirror :repeat="3" />
 ```
 
 ## Custom flags
@@ -258,32 +258,32 @@ export const teamFlag: CustomFlag = ['#0b3954', '#087e8b', '#bfd7ea', '#bfd7ea',
 `App.vue` · `vue`
 
 ```vue
-<Prideflag class="h-5" :flag="['#0b3954', '#087e8b', '#bfd7ea', '#bfd7ea', '#ff5a5f']" />
-<Prideflag class="h-5" :flag="teamFlag" orientation="vertical" label="Team flag" />
+<Prideflag :flag="['#0b3954', '#087e8b', '#bfd7ea', '#bfd7ea', '#ff5a5f']" />
+<Prideflag :flag="teamFlag" orientation="vertical" label="Team flag" />
 ```
 
 `App.tsx` · `tsx` (React; Preact, Solid and Svelte take `class` instead of `className`)
 
 ```tsx
-<Prideflag className="h-5" flag={['#0b3954', '#087e8b', '#bfd7ea', '#bfd7ea', '#ff5a5f']} />
+<Prideflag flag={['#0b3954', '#087e8b', '#bfd7ea', '#bfd7ea', '#ff5a5f']} />
 ```
 
 Angular template · `html`
 
 ```html
-<prideflag class="h-5" [flag]="['#0b3954', '#087e8b', '#bfd7ea', '#bfd7ea', '#ff5a5f']"></prideflag>
+<prideflag [flag]="['#0b3954', '#087e8b', '#bfd7ea', '#bfd7ea', '#ff5a5f']"></prideflag>
 ```
 
 `index.html` · `html` (web component: colours separated by commas in the attribute, or an array through the `flag` property)
 
 ```html
-<pride-flag class="h-5" flag="#0b3954, #087e8b, #bfd7ea, #bfd7ea, #ff5a5f"></pride-flag>
+<pride-flag flag="#0b3954, #087e8b, #bfd7ea, #bfd7ea, #ff5a5f"></pride-flag>
 ```
 
 `index.html` · `html` (CSS only: write the gradient stops yourself, or generate them with `stripeStops()`)
 
 ```html
-<div class="prideflag h-5" data-flag="custom" aria-hidden="true"
+<div class="prideflag" data-flag="custom" aria-hidden="true"
      style="--prideflag-stops: #0b3954 20%, #087e8b 20% 40%, #bfd7ea 40% 80%, #ff5a5f 80%"></div>
 ```
 
@@ -326,7 +326,7 @@ Pass it like any custom flag: `:flag="teamFlag"` in Vue, `flag={teamFlag}` in Re
 `index.html` · `html` (CSS only: `--prideflag-overlay` takes the background layers that `overlayLayers()` returns)
 
 ```html
-<div class="prideflag h-5" data-flag="custom" style="--prideflag-stops: …; --prideflag-overlay: …"></div>
+<div class="prideflag" data-flag="custom" style="--prideflag-stops: …; --prideflag-overlay: …"></div>
 ```
 
 Overlays are percent-encoded into `url('data:image/svg+xml,…')` background layers, so markup can't add other CSS to the style. Browsers don't run scripts in SVG background images. A shape builder throws for a colour it can't use.
