@@ -1,11 +1,11 @@
 // Code snippets for every version. Used by click-to-copy on the flags and by the quickstart,
 // so both always show the flag, orientation and label currently selected.
-import type { FlagName, Orientation } from '@prideflag/core'
+import { stripeStops, type CustomFlag, type FlagName, type Orientation } from '@prideflag/core'
 
 export type Version = 'vue' | 'react' | 'preact' | 'solid' | 'svelte' | 'angular' | 'element' | 'css'
 
 export interface SnippetInput {
-  flag: FlagName
+  flag: FlagName | CustomFlag
   orientation?: Orientation
   label?: string
 }
@@ -31,14 +31,31 @@ export const versions: { id: Version; name: string; pkg: string }[] = [
 
 const attr = (name: string, value?: string) => (value ? ` ${name}="${value}"` : '')
 
+const list = (colours: CustomFlag) => `[${colours.map((c) => `'${c}'`).join(', ')}]`
+
+/** The flag attribute in each framework's syntax. A custom flag is an array, or a comma list in HTML. */
+function flagAttr(version: Version, flag: FlagName | CustomFlag) {
+  if (!Array.isArray(flag)) return attr('flag', flag as string)
+  switch (version) {
+    case 'vue':
+      return ` :flag="${list(flag)}"`
+    case 'angular':
+      return ` [flag]="${list(flag)}"`
+    case 'element':
+      return attr('flag', flag.join(', '))
+    default:
+      return ` flag={${list(flag)}}`
+  }
+}
+
 /** The attributes every component version takes, without defaults. */
-function props({ flag, orientation, label }: SnippetInput) {
-  return attr('flag', flag) + (orientation === 'vertical' ? attr('orientation', 'vertical') : '') + attr('label', label)
+function props(version: Version, { flag, orientation, label }: SnippetInput) {
+  return flagAttr(version, flag) + (orientation === 'vertical' ? attr('orientation', 'vertical') : '') + attr('label', label)
 }
 
 /** One element, as copied when a flag is clicked. */
 export function tag(version: Version, input: SnippetInput, cls = 'h-5'): string {
-  const p = props(input)
+  const p = props(version, input)
   switch (version) {
     case 'vue':
     case 'preact':
@@ -54,7 +71,10 @@ export function tag(version: Version, input: SnippetInput, cls = 'h-5'): string 
     case 'css': {
       const orientation = input.orientation === 'vertical' ? attr('data-orientation', 'vertical') : ''
       const aria = input.label ? ` role="img"${attr('aria-label', input.label)}` : ' aria-hidden="true"'
-      return `<div class="prideflag ${cls}"${attr('data-flag', input.flag)}${orientation}${aria}></div>`
+      const flag = Array.isArray(input.flag)
+        ? ` data-flag="custom" style="--prideflag-stops: ${stripeStops(input.flag) ?? ''}"`
+        : attr('data-flag', input.flag as string)
+      return `<div class="prideflag ${cls}"${flag}${orientation}${aria}></div>`
     }
   }
 }

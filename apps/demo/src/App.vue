@@ -42,6 +42,38 @@
     </section>
 
     <section>
+      <h2>Custom flag</h2>
+      <p>
+        Pass stripe colours instead of a name, first stripe first. Stripes are equally wide; repeat a colour to make
+        its stripe wider. Any CSS colour works.
+      </p>
+      <div class="controls">
+        <label>
+          colours
+          <input v-model="customText" data-testid="custom-input" size="48" spellcheck="false" />
+        </label>
+        <label>
+          orientation
+          <select v-model="customOrientation" data-testid="custom-orientation">
+            <option value="horizontal">horizontal</option>
+            <option value="vertical">vertical</option>
+          </select>
+        </label>
+      </div>
+      <p v-if="!customValid" class="hint failed">
+        Nothing is drawn: the list is empty, or a colour contains <code>; : { } &lt; &gt; " ' \</code>.
+      </p>
+      <div class="live-row">
+        <figure v-for="v in versions" :key="v.id">
+          <Copyable :text="tag(v.id, custom)" :what="`${v.name} code for the custom flag`">
+            <Flag :version="v.id" :flag="customFlag" :orientation="customOrientation" cls="live" />
+          </Copyable>
+          <figcaption>{{ v.name }}</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section>
       <h2>All flags</h2>
       <p class="controls">
         <label>
@@ -87,7 +119,7 @@
 
 <script lang="ts" setup>
 import { computed, ref } from 'vue'
-import { baseFlags, flagNames, resolveFlag, type FlagName, type Orientation } from '@prideflag/vue'
+import { baseFlags, flagNames, parseFlag, resolveFlag, stripeStops, type CustomFlag, type FlagName, type Orientation } from '@prideflag/vue'
 import Copyable from './Copyable.vue'
 import Flag from './Flag.vue'
 import Quickstart from './Quickstart.vue'
@@ -99,6 +131,14 @@ const orientation = ref<Orientation>('vertical')
 const label = ref('')
 const tableOrientation = ref<Orientation>('horizontal')
 const current = computed(() => ({ flag: flag.value, orientation: orientation.value, label: label.value || undefined }))
+const customText = ref('#0b3954, #087e8b, #bfd7ea, #bfd7ea, #ff5a5f')
+const customOrientation = ref<Orientation>('horizontal')
+const customFlag = computed<CustomFlag>(() => {
+  const parsed = parseFlag(customText.value)
+  return Array.isArray(parsed) ? parsed : [parsed].filter(Boolean)
+})
+const customValid = computed(() => stripeStops(customFlag.value) !== undefined)
+const custom = computed(() => ({ flag: customFlag.value, orientation: customOrientation.value }))
 const isBase = (name: FlagName) => (baseFlags as string[]).includes(name)
 </script>
 
@@ -173,6 +213,11 @@ td small {
   font-size: 0.9rem;
   z-index: 1;
 }
+.hint {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+}
+.hint.failed,
 .status.failed {
   color: #b3261e;
 }

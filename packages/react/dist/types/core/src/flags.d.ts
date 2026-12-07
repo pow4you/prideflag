@@ -1,7 +1,19 @@
 /**
+ * A flag of your own: its stripe colours, first stripe first (top on the real flag).
+ * Stripes are equally wide; repeat a colour to make its stripe wider.
+ * Any CSS colour works, including `var(--brand)`.
+ */
+export type CustomFlag = readonly string[];
+/**
+ * Gradient colour stops for equal stripes, e.g. `stripeStops(['#f00', '#fff', '#00f'])` gives
+ * `#f00 33.33%, #fff 33.33% 66.67%, #00f 66.67%`. Neighbouring stripes of the same colour are merged.
+ * Returns undefined when the list is empty or a colour contains `; : { } < > " ' \`.
+ */
+export declare function stripeStops(colours: CustomFlag): string | undefined;
+/**
  * Gradient colour stops for each flag, listed from the first stripe to the last
- * (top to bottom on the real flag). Colours and stop positions are taken from the
- * original component in the card site.
+ * (top to bottom on the real flag). The first twelve keep the colours and stop positions
+ * of the original component in the card site; the rest use the commonly published colours.
  */
 declare const stops: {
     readonly lgbt: "#e00 16.66%, #f80 16.66% 33.33%, #fe0 33.33% 50%, #082 50% 66.66%, #05f 66.66% 83.33%, #708 83.33%";
@@ -16,8 +28,21 @@ declare const stops: {
     readonly demi: "#000 20%, #fff 20% 40%, #808 40% 60%, #fff 60% 80%, #000 80%";
     readonly trans: "#6cf 20%, #fab 20% 40%, #fff 40% 60%, #fab 60% 80%, #6cf 80%";
     readonly enby: "#ff3 25%, #fff 25% 50%, #95d 50% 75%, #222 75%";
+    readonly 'lgbt-1978': string;
+    readonly philadelphia: string;
+    readonly aroace: string;
+    readonly abrosexual: string;
+    readonly graysexual: string;
+    readonly omnisexual: string;
+    readonly polysexual: string;
+    readonly agender: string;
+    readonly bigender: string;
+    readonly demiboy: string;
+    readonly demigirl: string;
+    readonly genderfluid: string;
+    readonly genderqueer: string;
 };
-/** Long names that map to a short flag name. */
+/** Other names that map to a flag name. */
 declare const aliases: {
     readonly bisexual: "bi";
     readonly pansexual: "pan";
@@ -26,6 +51,8 @@ declare const aliases: {
     readonly demisexual: "demi";
     readonly transgender: "trans";
     readonly 'non-binary': "enby";
+    readonly nonbinary: "enby";
+    readonly greysexual: "graysexual";
 };
 export type BaseFlagName = keyof typeof stops;
 /** Colour stops per flag, without the angle: `linear-gradient(<angle>, <stops>)`. */
@@ -37,14 +64,19 @@ export type FlagName = BaseFlagName | FlagAlias;
 export type Orientation = 'horizontal' | 'vertical';
 /** Every flag without aliases, in display order. */
 export declare const baseFlags: BaseFlagName[];
-/** Every accepted value of the `flag` prop, aliases included. */
+/** Every accepted flag name, aliases included. */
 export declare const flagNames: FlagName[];
 export declare function resolveFlag(flag: FlagName): BaseFlagName | undefined;
+/**
+ * Reads a flag from text, e.g. an HTML attribute: a name, or colours separated by commas
+ * (`"#d07, #d07, #959, #03a, #03a"`). Commas inside `rgb(...)` and similar don't split.
+ */
+export declare function parseFlag(text: string): FlagName | CustomFlag;
 /**
  * horizontal: stripes run left to right, first stripe on the left.
  * vertical: stripes run top to bottom, first stripe on top (as on the real flag).
  */
 export declare const orientationAngles: Readonly<Record<Orientation, string>>;
-/** CSS `background` value for a flag, or undefined for an unknown name. */
-export declare function flagGradient(flag: FlagName, orientation?: Orientation): string | undefined;
+/** CSS `background` value for a flag name or custom flag, or undefined for an unknown name or invalid colours. */
+export declare function flagGradient(flag: FlagName | CustomFlag, orientation?: Orientation): string | undefined;
 export {};

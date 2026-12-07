@@ -1,6 +1,7 @@
-import { type FlagName, type Orientation } from '../../core/src';
+import { type CustomFlag, type FlagName, type Orientation } from '../../core/src';
 type __VLS_Props = {
-    flag: FlagName;
+    /** A flag name, or the stripe colours of a flag of your own. */
+    flag: FlagName | CustomFlag;
     orientation?: Orientation;
     /** Accessible name. Without it the flag is treated as decorative. */
     label?: string;

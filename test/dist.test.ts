@@ -12,9 +12,9 @@ const render = (props: Record<string, unknown>) =>
 
 describe('@prideflag/core dist', () => {
   it('has the flag set with aliases', () => {
-    expect(core.baseFlags).toHaveLength(12)
-    expect(core.flagNames).toHaveLength(19)
-    expect(core.flagNames).toEqual(expect.arrayContaining(['bisexual', 'pansexual']))
+    expect(core.baseFlags).toHaveLength(25)
+    expect(core.flagNames).toHaveLength(34)
+    expect(core.flagNames).toEqual(expect.arrayContaining(['bisexual', 'pansexual', 'genderfluid', 'nonbinary']))
     expect(core.flagGradient('bisexual')).toBe(core.flagGradient('bi'))
     expect(core.flagGradient('bi')).toContain('#d07 37.5%,')
   })
@@ -24,8 +24,35 @@ describe('@prideflag/core dist', () => {
     expect(css).toBe(core.buildCss())
     for (const flag of core.flagNames) expect(css).toContain(`.prideflag[data-flag="${flag}"]`)
     for (const flag of core.baseFlags) {
-      expect(css).toContain(`linear-gradient(var(--prideflag-angle), ${(core.flagStops as Record<string, string>)[flag]});`)
+      expect(css).toContain(`--prideflag-stops: ${(core.flagStops as Record<string, string>)[flag]};`)
     }
+  })
+})
+
+describe('custom flags', () => {
+  it('turns colours into equal stripes', () => {
+    expect(core.stripeStops(['#f00', '#fff', '#00f'])).toBe('#f00 33.33%, #fff 33.33% 66.67%, #00f 66.67%')
+    expect(core.stripeStops(['#d07', '#d07', '#959', '#03a', '#03a'])).toBe('#d07 40%, #959 40% 60%, #03a 60%')
+    expect(core.stripeStops(['#123'])).toBe('#123, #123')
+    expect(core.flagGradient(['#f00', '#00f'], 'vertical')).toBe('linear-gradient(0.5turn, #f00 50%, #00f 50%)')
+  })
+
+  it('rejects empty lists and colours that could add other CSS', () => {
+    expect(core.stripeStops([])).toBeUndefined()
+    for (const bad of ['red;color:blue', 'red}', '"red"', 'a:b', '<b>', ' ']) {
+      expect(core.flagGradient(['#fff', bad])).toBeUndefined()
+    }
+  })
+
+  it('parses names and colour lists from text', () => {
+    expect(core.parseFlag('trans')).toBe('trans')
+    expect(core.parseFlag(' #f00 , rgb(0, 0, 255),var(--x) ')).toEqual(['#f00', 'rgb(0, 0, 255)', 'var(--x)'])
+  })
+
+  it('marks custom flags with data-flag="custom" in every server renderer', async () => {
+    const html = await render({ flag: ['#f00', '#00f'], class: 'h-5' })
+    expect(html).toContain('data-flag="custom"')
+    expect(html).toContain('style="background:linear-gradient(0.25turn, #f00 50%, #00f 50%);"')
   })
 })
 

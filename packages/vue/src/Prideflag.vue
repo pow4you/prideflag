@@ -1,7 +1,7 @@
 <template>
   <div
     class="prideflag"
-    :data-flag="props.flag"
+    :data-flag="state.name"
     :data-orientation="state.orientation"
     v-bind="state.aria"
     :style="{ background: state.background }"
@@ -10,11 +10,12 @@
 
 <script lang="ts" setup>
 import { computed } from 'vue'
-import { prideflagState, type FlagName, type Orientation } from '../../core/src'
+import { prideflagState, type CustomFlag, type FlagName, type Orientation } from '../../core/src'
 
 const props = withDefaults(
   defineProps<{
-    flag: FlagName
+    /** A flag name, or the stripe colours of a flag of your own. */
+    flag: FlagName | CustomFlag
     orientation?: Orientation
     /** Accessible name. Without it the flag is treated as decorative. */
     label?: string

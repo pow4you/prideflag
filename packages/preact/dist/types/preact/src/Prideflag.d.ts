@@ -1,7 +1,8 @@
 import { type JSX, type VNode } from 'preact';
-import { type FlagName, type Orientation } from '../../core/src';
+import { type CustomFlag, type FlagName, type Orientation } from '../../core/src';
 export interface PrideflagProps extends Omit<JSX.HTMLAttributes<HTMLDivElement>, 'children' | 'label'> {
-    flag: FlagName;
+    /** A flag name, or the stripe colours of a flag of your own. */
+    flag: FlagName | CustomFlag;
     orientation?: Orientation;
     /** Accessible name. Without it the flag is treated as decorative. */
     label?: string;

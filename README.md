@@ -1,8 +1,8 @@
 # prideflag
 
-Pride flags drawn as CSS `linear-gradient` stripes, for every major framework. No images or icon fonts, and no global class names. The parent sets the size.
+Pride flags drawn as CSS `linear-gradient` stripes, for every major framework. 25 flags are built in, and any other striped flag can be drawn from a list of colours. No images or icon fonts, and no global class names. The parent sets the size.
 
-The demo (`pnpm dev`) shows every version side by side. It has the same quickstart with a copy button on each snippet, and clicking any flag copies its code.
+The demo (`pnpm dev`) shows every version side by side, including a custom flag you can edit. It has the same quickstart with a copy button on each snippet, and clicking any flag copies its code.
 
 ## Quickstart
 
@@ -211,7 +211,7 @@ pnpm add file:../prideflag/packages/core
 import '@prideflag/core/prideflag.css'
 ```
 
-All selectors start with `.prideflag`, and the angle is the custom property `--prideflag-angle`. Plain markup gets no ARIA attributes, so add `role="img" aria-label="…"`, or `aria-hidden="true"` for a decorative flag.
+All selectors start with `.prideflag`. The angle is the custom property `--prideflag-angle` and the colours are `--prideflag-stops`. Plain markup gets no ARIA attributes, so add `role="img" aria-label="…"`, or `aria-hidden="true"` for a decorative flag.
 
 ## Options
 
@@ -219,38 +219,103 @@ The same three in every version:
 
 | option        | type                         | default        | notes                                                              |
 | ------------- | ---------------------------- | -------------- | ------------------------------------------------------------------ |
-| `flag`        | `FlagName`                   | required       | see the list below                                                 |
+| `flag`        | `FlagName \| string[]`       | required       | a name from the list below, or stripe colours ([custom flags](#custom-flags)) |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | `horizontal`: stripes left to right. `vertical`: top to bottom, first stripe on top, as on the real flag |
 | `label`       | `string`                     | none           | sets `role="img"` and `aria-label`; without it the flag is `aria-hidden` |
 
 No version has a size of its own. Each is a block element that fills the parent's width, so give it a height.
 
+## Custom flags
+
+Pass stripe colours instead of a name, first stripe first (top on the real flag). Stripes are equally wide; repeat a colour to make its stripe wider. Any CSS colour works, including `rgb()` and `var(--brand)`. The root element gets `data-flag="custom"`.
+
+`flags.ts` · `ts` (optional: keep a flag in one place and import it where it's used)
+
+```ts
+import type { CustomFlag } from '@prideflag/vue' // every package exports the type
+
+export const teamFlag: CustomFlag = ['#0b3954', '#087e8b', '#bfd7ea', '#bfd7ea', '#ff5a5f']
+```
+
+`App.vue` · `vue`
+
+```vue
+<Prideflag class="h-5" :flag="['#0b3954', '#087e8b', '#bfd7ea', '#bfd7ea', '#ff5a5f']" />
+<Prideflag class="h-5" :flag="teamFlag" orientation="vertical" label="Team flag" />
+```
+
+`App.tsx` · `tsx` (React; Preact, Solid and Svelte take `class` instead of `className`)
+
+```tsx
+<Prideflag className="h-5" flag={['#0b3954', '#087e8b', '#bfd7ea', '#bfd7ea', '#ff5a5f']} />
+```
+
+Angular template · `html`
+
+```html
+<prideflag class="h-5" [flag]="['#0b3954', '#087e8b', '#bfd7ea', '#bfd7ea', '#ff5a5f']"></prideflag>
+```
+
+`index.html` · `html` (web component: colours separated by commas in the attribute, or an array through the `flag` property)
+
+```html
+<pride-flag class="h-5" flag="#0b3954, #087e8b, #bfd7ea, #bfd7ea, #ff5a5f"></pride-flag>
+```
+
+`index.html` · `html` (CSS only: write the gradient stops yourself, or generate them with `stripeStops()`)
+
+```html
+<div class="prideflag h-5" data-flag="custom" aria-hidden="true"
+     style="--prideflag-stops: #0b3954 20%, #087e8b 20% 40%, #bfd7ea 40% 80%, #ff5a5f 80%"></div>
+```
+
+A flag used across a CSS-only site can get its own rule instead: `.prideflag[data-flag="team"] { --prideflag-stops: …; }`.
+
+If the list is empty, or a colour contains `; : { } < > " ' \`, nothing is drawn, the same as for an unknown name. That keeps colours from user input from adding other CSS to the style attribute. Flags with symbols or chevrons (intersex, Progress Pride, polyamory, two-spirit) can't be drawn as stripes and aren't included.
+
 ## Flags
 
-| name            | aliases       |
-| --------------- | ------------- |
-| `lgbt`          |               |
-| `gay`           |               |
-| `gay-7bars`     |               |
-| `lesbian`       |               |
-| `lesbian-7bars` |               |
-| `bi`            | `bisexual`    |
-| `pan`           | `pansexual`   |
-| `ace`           | `asexual`     |
-| `aro`           | `aromantic`   |
-| `demi`          | `demisexual`  |
-| `trans`         | `transgender` |
-| `enby`          | `non-binary`  |
+| name            | aliases                   | flag                                         |
+| --------------- | ------------------------- | -------------------------------------------- |
+| `lgbt`          |                           | six-stripe rainbow                           |
+| `lgbt-1978`     |                           | original eight-stripe rainbow (Gilbert Baker) |
+| `philadelphia`  |                           | rainbow with black and brown stripes (2017)  |
+| `gay`           |                           | gay men, five stripes                        |
+| `gay-7bars`     |                           | gay men, seven stripes                       |
+| `lesbian`       |                           | five stripes                                 |
+| `lesbian-7bars` |                           | seven stripes                                |
+| `bi`            | `bisexual`                |                                              |
+| `pan`           | `pansexual`               |                                              |
+| `ace`           | `asexual`                 |                                              |
+| `aro`           | `aromantic`               |                                              |
+| `aroace`        |                           | aromantic asexual                            |
+| `demi`          | `demisexual`              |                                              |
+| `graysexual`    | `greysexual`              |                                              |
+| `abrosexual`    |                           |                                              |
+| `omnisexual`    |                           |                                              |
+| `polysexual`    |                           |                                              |
+| `trans`         | `transgender`             |                                              |
+| `enby`          | `non-binary`, `nonbinary` |                                              |
+| `agender`       |                           |                                              |
+| `bigender`      |                           |                                              |
+| `demiboy`       |                           |                                              |
+| `demigirl`      |                           |                                              |
+| `genderfluid`   |                           |                                              |
+| `genderqueer`   |                           |                                              |
+
+The twelve flags from the original card component (`lgbt`, `gay`, `gay-7bars`, `lesbian`, `lesbian-7bars`, `bi`, `pan`, `ace`, `aro`, `demi`, `trans`, `enby`) keep its colours; the others use their commonly published colours. Anything missing can be drawn as a [custom flag](#custom-flags).
 
 ## Helpers
 
 Exported by every package:
 
-- `flagNames`: every accepted `flag` value, aliases included. `baseFlags`: the twelve flags without aliases.
-- `flagGradient(flag, orientation?)`: the CSS `background` value.
+- `flagNames`: every flag name, aliases included. `baseFlags`: every flag without aliases.
+- `flagGradient(flag, orientation?)`: the CSS `background` value, for a name or a list of colours.
+- `stripeStops(colours)`: gradient stops for equal stripes, e.g. for `--prideflag-stops`.
+- `parseFlag(text)`: a name, or a colour list from comma-separated text (what the web component does with its attribute).
 - `prideflagState({ flag, orientation, label })`: background, resolved orientation and ARIA attributes, which is what each wrapper applies.
 - `flagStops`, `flagAliases`, `orientationAngles`: the raw colour table. `buildCss()`: the contents of `prideflag.css`.
-- Types: `FlagName`, `BaseFlagName`, `FlagAlias`, `Orientation`.
+- Types: `FlagName`, `BaseFlagName`, `FlagAlias`, `CustomFlag`, `Orientation`.
 
 ## Packages
 
@@ -283,7 +348,7 @@ pnpm typecheck  # vue-tsc for everything, svelte-check for the Svelte package
 
 Rebuild and commit `dist/` after changing `src/`. The Angular package has its own toolchain (Angular 21, ng-packagr, TypeScript 5.9) in `packages/angular`, and its spec runs against the built `dist/`.
 
-To add a flag, add its colour stops to `stops` in `packages/core/src/flags.ts`, and an alias to `aliases` if it has a long name.
+To add a built-in flag, add it to `stops` in `packages/core/src/flags.ts` (`stripeStops([...colours])` for equal stripes), and to `aliases` if it has another common name.
 
 To add a wrapper:
 

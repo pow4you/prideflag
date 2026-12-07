@@ -1,4 +1,4 @@
-import { prideflagState, type FlagName, type Orientation } from '../../core/src'
+import { parseFlag, prideflagState, type CustomFlag, type FlagName, type Orientation } from '../../core/src'
 
 // Lets the module be imported during server rendering, where HTMLElement doesn't exist.
 const Base = (typeof HTMLElement === 'undefined' ? class {} : HTMLElement) as typeof HTMLElement
@@ -19,11 +19,12 @@ export class PrideflagElement extends Base {
     root.innerHTML = '<style>:host{display:block}:host([hidden]){display:none}</style>'
   }
 
-  get flag(): FlagName {
-    return (this.getAttribute('flag') ?? '') as FlagName
+  /** A flag name, or stripe colours. The attribute takes colours separated by commas. */
+  get flag(): FlagName | CustomFlag {
+    return parseFlag(this.getAttribute('flag') ?? '')
   }
-  set flag(value: FlagName) {
-    this.setAttribute('flag', value)
+  set flag(value: FlagName | CustomFlag) {
+    this.setAttribute('flag', Array.isArray(value) ? value.join(', ') : String(value))
   }
 
   get orientation(): Orientation {

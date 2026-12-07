@@ -1,8 +1,9 @@
 import type { Component } from 'svelte'
-import type { FlagName, Orientation } from './core.js'
+import type { CustomFlag, FlagName, Orientation } from './core.js'
 
 export interface PrideflagProps {
-  flag: FlagName
+  /** A flag name, or the stripe colours of a flag of your own. */
+  flag: FlagName | CustomFlag
   orientation?: Orientation
   /** Accessible name. Without it the flag is treated as decorative. */
   label?: string

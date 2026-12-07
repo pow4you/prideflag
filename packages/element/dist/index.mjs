@@ -1,5 +1,5 @@
 import { b as baseFlags, f as flagStops, o as orientationAngles, a as flagAliases } from "./element.mjs";
-import { P, d, c, e, p, r } from "./element.mjs";
+import { P, d, c, e, p, g, r, s } from "./element.mjs";
 function buildCss() {
   const names = (flag) => [
     flag,
@@ -8,13 +8,14 @@ function buildCss() {
   const rules = baseFlags.map((flag) => {
     const selector = names(flag).map((name) => `.prideflag[data-flag="${name}"]`).join(",\n");
     return `${selector} {
-  background: linear-gradient(var(--prideflag-angle), ${flagStops[flag]});
+  --prideflag-stops: ${flagStops[flag]};
 }`;
   });
   return [
     "/* prideflag. Generated from src/flags.ts by `pnpm build`; do not edit. */",
     `.prideflag {
   --prideflag-angle: ${orientationAngles.horizontal};
+  background: linear-gradient(var(--prideflag-angle), var(--prideflag-stops));
 }`,
     `.prideflag[data-orientation="vertical"] {
   --prideflag-angle: ${orientationAngles.vertical};
@@ -32,6 +33,8 @@ export {
   e as flagNames,
   flagStops,
   orientationAngles,
-  p as prideflagState,
-  r as resolveFlag
+  p as parseFlag,
+  g as prideflagState,
+  r as resolveFlag,
+  s as stripeStops
 };

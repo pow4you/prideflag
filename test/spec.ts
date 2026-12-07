@@ -1,10 +1,10 @@
 // One behaviour spec for every wrapper. Each wrapper's test file passes an adapter that mounts
 // its version and returns the root element; the spec only looks at that element.
 import { afterEach, describe, expect, it } from 'vitest'
-import { flagGradient, flagNames, type FlagName, type Orientation } from '../packages/core/src'
+import { flagGradient, flagNames, type CustomFlag, type FlagName, type Orientation } from '../packages/core/src'
 
 export interface FlagProps {
-  flag: FlagName
+  flag: FlagName | CustomFlag
   orientation?: Orientation
   label?: string
 }
@@ -99,6 +99,29 @@ export function runPrideflagSpec(name: string, adapter: Adapter) {
       const b = await mount({ flag: 'aro', orientation: 'vertical' })
       expect(a.el.style.background).toBe(normalise(flagGradient('ace')))
       expect(b.el.style.background).toBe(normalise(flagGradient('aro', 'vertical')))
+    })
+
+    it('draws a custom flag from stripe colours', async () => {
+      const colours = ['#d07', '#d07', '#959', '#03a', '#03a']
+      const { el } = await mount({ flag: colours, orientation: 'vertical' })
+      expect(el.style.background).toBe(normalise(flagGradient(colours, 'vertical')))
+      expect(el.style.background).not.toBe('')
+    })
+
+    it('switches between a named and a custom flag in place', async () => {
+      const m = await mount({ flag: 'trans' })
+      const before = m.el
+      await m.update({ flag: ['#000', '#fff'] })
+      expect(m.el).toBe(before)
+      expect(m.el.style.background).toBe(normalise(flagGradient(['#000', '#fff'])))
+      await m.update({ flag: 'gay' })
+      expect(m.el.style.background).toBe(normalise(flagGradient('gay')))
+    })
+
+    it('draws nothing for colours that try to add other CSS', async () => {
+      const { el } = await mount({ flag: ['#f00', 'red; position: fixed'] })
+      expect(el.style.background).toBe('')
+      expect(el.style.position).toBe('')
     })
 
     it('draws nothing for an unknown flag', async () => {

@@ -19,8 +19,9 @@
     v-else-if="props.version === 'css'"
     :class="['prideflag', props.cls]"
     data-version="css"
-    :data-flag="props.flag"
+    :data-flag="Array.isArray(props.flag) ? 'custom' : props.flag"
     :data-orientation="props.orientation"
+    :style="Array.isArray(props.flag) ? { '--prideflag-stops': stripeStops(props.flag) } : undefined"
   ></div>
   <Island
     v-else
@@ -34,14 +35,14 @@
 </template>
 
 <script lang="ts" setup>
-import { Prideflag, type FlagName, type Orientation } from '@prideflag/vue'
+import { Prideflag, stripeStops, type CustomFlag, type FlagName, type Orientation } from '@prideflag/vue'
 import Island from './Island.vue'
 import type { Version } from './snippets'
 import type { IslandFramework } from './islands'
 
 const props = defineProps<{
   version: Version
-  flag: FlagName
+  flag: FlagName | CustomFlag
   orientation?: Orientation
   label?: string
   cls: string

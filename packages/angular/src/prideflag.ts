@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, input } from '@angular/core'
-import { prideflagState, type FlagName, type Orientation } from './core'
+import { prideflagState, type CustomFlag, type FlagName, type Orientation } from './core'
 
 /**
  * <prideflag flag="trans" class="h-5" />, or as an attribute: <div prideflag flag="trans"></div>.
@@ -14,7 +14,7 @@ import { prideflagState, type FlagName, type Orientation } from './core'
   styles: 'prideflag { display: block; }',
   host: {
     class: 'prideflag',
-    '[attr.data-flag]': 'flag()',
+    '[attr.data-flag]': 'state().name',
     '[attr.data-orientation]': 'state().orientation',
     '[attr.role]': 'state().aria.role ?? null',
     '[attr.aria-label]': "state().aria['aria-label'] ?? null",
@@ -23,7 +23,8 @@ import { prideflagState, type FlagName, type Orientation } from './core'
   },
 })
 export class Prideflag {
-  readonly flag = input.required<FlagName>()
+  /** A flag name, or the stripe colours of a flag of your own. */
+  readonly flag = input.required<FlagName | CustomFlag>()
   readonly orientation = input<Orientation>('horizontal')
   /** Accessible name. Without it the flag is treated as decorative. */
   readonly label = input<string | undefined>(undefined)

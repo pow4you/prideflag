@@ -1,6 +1,7 @@
-import { type FlagName, type Orientation } from './flags';
+import { type CustomFlag, type FlagName, type Orientation } from './flags';
 export interface PrideflagInput {
-    flag: FlagName;
+    /** A flag name, or the stripe colours of a flag of your own. */
+    flag: FlagName | CustomFlag;
     orientation?: Orientation;
     /** Accessible name. Without it the flag is treated as decorative. */
     label?: string;
@@ -11,7 +12,9 @@ export interface PrideflagAria {
     'aria-hidden'?: 'true';
 }
 export interface PrideflagState {
-    /** CSS `background` value, undefined for an unknown flag. */
+    /** Value for `data-flag`: the name as given, or `custom` for a custom flag. */
+    name: string;
+    /** CSS `background` value, undefined for an unknown flag or invalid colours. */
     background: string | undefined;
     orientation: Orientation;
     /** Attributes for the root element. A key that is absent must be removed. */

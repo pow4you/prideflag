@@ -2,6 +2,7 @@
 
 .prideflag {
   --prideflag-angle: 0.25turn;
+  background: linear-gradient(var(--prideflag-angle), var(--prideflag-stops));
 }
 
 .prideflag[data-orientation="vertical"] {
@@ -9,56 +10,110 @@
 }
 
 .prideflag[data-flag="lgbt"] {
-  background: linear-gradient(var(--prideflag-angle), #e00 16.66%, #f80 16.66% 33.33%, #fe0 33.33% 50%, #082 50% 66.66%, #05f 66.66% 83.33%, #708 83.33%);
+  --prideflag-stops: #e00 16.66%, #f80 16.66% 33.33%, #fe0 33.33% 50%, #082 50% 66.66%, #05f 66.66% 83.33%, #708 83.33%;
 }
 
 .prideflag[data-flag="gay"] {
-  background: linear-gradient(var(--prideflag-angle), #097 20%, #aec 20% 40%, #fff 40% 60%, #7be 60% 80%, #427 80%);
+  --prideflag-stops: #097 20%, #aec 20% 40%, #fff 40% 60%, #7be 60% 80%, #427 80%;
 }
 
 .prideflag[data-flag="gay-7bars"] {
-  background: linear-gradient(var(--prideflag-angle), #097 14.29%, #2da 14.29% 28.57%, #aec 28.57% 42.86%, #fff 42.86% 57.14%, #7be 57.14% 71.43%, #54c 71.43% 85.71%, #427 85.71%);
+  --prideflag-stops: #097 14.29%, #2da 14.29% 28.57%, #aec 28.57% 42.86%, #fff 42.86% 57.14%, #7be 57.14% 71.43%, #54c 71.43% 85.71%, #427 85.71%;
 }
 
 .prideflag[data-flag="lesbian"] {
-  background: linear-gradient(var(--prideflag-angle), #d30 20%, #f95 20% 40%, #fff 40% 60%, #d6a 60% 80%, #a06 80%);
+  --prideflag-stops: #d30 20%, #f95 20% 40%, #fff 40% 60%, #d6a 60% 80%, #a06 80%;
 }
 
 .prideflag[data-flag="lesbian-7bars"] {
-  background: linear-gradient(var(--prideflag-angle), #d30 14.29%, #e72 14.29% 28.57%, #f95 28.57% 42.86%, #fff 42.86% 57.14%, #d6a 57.14% 71.43%, #b59 71.43% 85.71%, #a06 85.71%);
+  --prideflag-stops: #d30 14.29%, #e72 14.29% 28.57%, #f95 28.57% 42.86%, #fff 42.86% 57.14%, #d6a 57.14% 71.43%, #b59 71.43% 85.71%, #a06 85.71%;
 }
 
 .prideflag[data-flag="bi"],
 .prideflag[data-flag="bisexual"] {
-  background: linear-gradient(var(--prideflag-angle), #d07 37.5%, #959 37.5% 62.5%, #03a 62.5%);
+  --prideflag-stops: #d07 37.5%, #959 37.5% 62.5%, #03a 62.5%;
 }
 
 .prideflag[data-flag="pan"],
 .prideflag[data-flag="pansexual"] {
-  background: linear-gradient(var(--prideflag-angle), #f28 33.33%, #fd0 33.33% 66.66%, #2bf 66.66%);
+  --prideflag-stops: #f28 33.33%, #fd0 33.33% 66.66%, #2bf 66.66%;
 }
 
 .prideflag[data-flag="ace"],
 .prideflag[data-flag="asexual"] {
-  background: linear-gradient(var(--prideflag-angle), #000 25%, #aaa 25% 50%, #fff 50% 75%, #808 75%);
+  --prideflag-stops: #000 25%, #aaa 25% 50%, #fff 50% 75%, #808 75%;
 }
 
 .prideflag[data-flag="aro"],
 .prideflag[data-flag="aromantic"] {
-  background: linear-gradient(var(--prideflag-angle), #3a4 20%, #ad7 20% 40%, #fff 40% 60%, #bbb 60% 80%, #000 80%);
+  --prideflag-stops: #3a4 20%, #ad7 20% 40%, #fff 40% 60%, #bbb 60% 80%, #000 80%;
 }
 
 .prideflag[data-flag="demi"],
 .prideflag[data-flag="demisexual"] {
-  background: linear-gradient(var(--prideflag-angle), #000 20%, #fff 20% 40%, #808 40% 60%, #fff 60% 80%, #000 80%);
+  --prideflag-stops: #000 20%, #fff 20% 40%, #808 40% 60%, #fff 60% 80%, #000 80%;
 }
 
 .prideflag[data-flag="trans"],
 .prideflag[data-flag="transgender"] {
-  background: linear-gradient(var(--prideflag-angle), #6cf 20%, #fab 20% 40%, #fff 40% 60%, #fab 60% 80%, #6cf 80%);
+  --prideflag-stops: #6cf 20%, #fab 20% 40%, #fff 40% 60%, #fab 60% 80%, #6cf 80%;
 }
 
 .prideflag[data-flag="enby"],
-.prideflag[data-flag="non-binary"] {
-  background: linear-gradient(var(--prideflag-angle), #ff3 25%, #fff 25% 50%, #95d 50% 75%, #222 75%);
+.prideflag[data-flag="non-binary"],
+.prideflag[data-flag="nonbinary"] {
+  --prideflag-stops: #ff3 25%, #fff 25% 50%, #95d 50% 75%, #222 75%;
+}
+
+.prideflag[data-flag="lgbt-1978"] {
+  --prideflag-stops: #ff69b4 12.5%, #ff0000 12.5% 25%, #ff8e00 25% 37.5%, #ffff00 37.5% 50%, #008e00 50% 62.5%, #00c0c0 62.5% 75%, #400098 75% 87.5%, #8e008e 87.5%;
+}
+
+.prideflag[data-flag="philadelphia"] {
+  --prideflag-stops: #000000 12.5%, #784f17 12.5% 25%, #e40303 25% 37.5%, #ff8c00 37.5% 50%, #ffed00 50% 62.5%, #008026 62.5% 75%, #004dff 75% 87.5%, #750787 87.5%;
+}
+
+.prideflag[data-flag="aroace"] {
+  --prideflag-stops: #e28c00 20%, #eccd00 20% 40%, #ffffff 40% 60%, #62aedc 60% 80%, #203856 80%;
+}
+
+.prideflag[data-flag="abrosexual"] {
+  --prideflag-stops: #75ca91 20%, #b3e4c7 20% 40%, #ffffff 40% 60%, #e695b5 60% 80%, #d9446a 80%;
+}
+
+.prideflag[data-flag="graysexual"],
+.prideflag[data-flag="greysexual"] {
+  --prideflag-stops: #740194 20%, #aeb1aa 20% 40%, #ffffff 40% 60%, #aeb1aa 60% 80%, #740194 80%;
+}
+
+.prideflag[data-flag="omnisexual"] {
+  --prideflag-stops: #fe9ace 20%, #ff53bf 20% 40%, #200044 40% 60%, #6760fe 60% 80%, #8ea6ff 80%;
+}
+
+.prideflag[data-flag="polysexual"] {
+  --prideflag-stops: #f714ba 33.33%, #01d66a 33.33% 66.67%, #1594f6 66.67%;
+}
+
+.prideflag[data-flag="agender"] {
+  --prideflag-stops: #000000 14.29%, #bcc4c7 14.29% 28.57%, #ffffff 28.57% 42.86%, #b7f684 42.86% 57.14%, #ffffff 57.14% 71.43%, #bcc4c7 71.43% 85.71%, #000000 85.71%;
+}
+
+.prideflag[data-flag="bigender"] {
+  --prideflag-stops: #c479a2 14.29%, #eda5cd 14.29% 28.57%, #d6c7e8 28.57% 42.86%, #ffffff 42.86% 57.14%, #d6c7e8 57.14% 71.43%, #9ac7e8 71.43% 85.71%, #6d82d1 85.71%;
+}
+
+.prideflag[data-flag="demiboy"] {
+  --prideflag-stops: #7f7f7f 14.29%, #c4c4c4 14.29% 28.57%, #9ad9eb 28.57% 42.86%, #ffffff 42.86% 57.14%, #9ad9eb 57.14% 71.43%, #c4c4c4 71.43% 85.71%, #7f7f7f 85.71%;
+}
+
+.prideflag[data-flag="demigirl"] {
+  --prideflag-stops: #7f7f7f 14.29%, #c4c4c4 14.29% 28.57%, #fdadc8 28.57% 42.86%, #ffffff 42.86% 57.14%, #fdadc8 57.14% 71.43%, #c4c4c4 71.43% 85.71%, #7f7f7f 85.71%;
+}
+
+.prideflag[data-flag="genderfluid"] {
+  --prideflag-stops: #ff75a2 20%, #ffffff 20% 40%, #be18d6 40% 60%, #000000 60% 80%, #333ebd 80%;
+}
+
+.prideflag[data-flag="genderqueer"] {
+  --prideflag-stops: #b57edc 33.33%, #ffffff 33.33% 66.67%, #4a8123 66.67%;
 }

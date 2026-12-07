@@ -35,6 +35,20 @@ describe('element only', () => {
     document.body.innerHTML = ''
   })
 
+  it('reads stripe colours from the flag attribute', () => {
+    document.body.innerHTML = '<pride-flag flag="#d07, rgb(150, 85, 153), #03a"></pride-flag>'
+    const el = document.body.firstElementChild as PrideflagElement
+    expect(el.flag).toEqual(['#d07', 'rgb(150, 85, 153)', '#03a'])
+    // happy-dom can't parse rgb() inside a gradient, so the drawing is checked with hex colours.
+    el.flag = ['#000', '#fff']
+    expect(el.getAttribute('flag')).toBe('#000, #fff')
+    const probe = document.createElement('div')
+    probe.style.background = flagGradient(['#000', '#fff'])!
+    expect(el.style.background).not.toBe('')
+    expect(el.style.background).toBe(probe.style.background)
+    document.body.innerHTML = ''
+  })
+
   it('can be defined more than once without throwing', () => {
     expect(() => definePrideflag()).not.toThrow()
   })

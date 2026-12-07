@@ -2,9 +2,21 @@ import * as _prideflag_angular from '@prideflag/angular';
 import * as _angular_core from '@angular/core';
 
 /**
+ * A flag of your own: its stripe colours, first stripe first (top on the real flag).
+ * Stripes are equally wide; repeat a colour to make its stripe wider.
+ * Any CSS colour works, including `var(--brand)`.
+ */
+type CustomFlag = readonly string[];
+/**
+ * Gradient colour stops for equal stripes, e.g. `stripeStops(['#f00', '#fff', '#00f'])` gives
+ * `#f00 33.33%, #fff 33.33% 66.67%, #00f 66.67%`. Neighbouring stripes of the same colour are merged.
+ * Returns undefined when the list is empty or a colour contains `; : { } < > " ' \`.
+ */
+declare function stripeStops(colours: CustomFlag): string | undefined;
+/**
  * Gradient colour stops for each flag, listed from the first stripe to the last
- * (top to bottom on the real flag). Colours and stop positions are taken from the
- * original component in the card site.
+ * (top to bottom on the real flag). The first twelve keep the colours and stop positions
+ * of the original component in the card site; the rest use the commonly published colours.
  */
 declare const stops: {
     readonly lgbt: "#e00 16.66%, #f80 16.66% 33.33%, #fe0 33.33% 50%, #082 50% 66.66%, #05f 66.66% 83.33%, #708 83.33%";
@@ -19,8 +31,21 @@ declare const stops: {
     readonly demi: "#000 20%, #fff 20% 40%, #808 40% 60%, #fff 60% 80%, #000 80%";
     readonly trans: "#6cf 20%, #fab 20% 40%, #fff 40% 60%, #fab 60% 80%, #6cf 80%";
     readonly enby: "#ff3 25%, #fff 25% 50%, #95d 50% 75%, #222 75%";
+    readonly 'lgbt-1978': string;
+    readonly philadelphia: string;
+    readonly aroace: string;
+    readonly abrosexual: string;
+    readonly graysexual: string;
+    readonly omnisexual: string;
+    readonly polysexual: string;
+    readonly agender: string;
+    readonly bigender: string;
+    readonly demiboy: string;
+    readonly demigirl: string;
+    readonly genderfluid: string;
+    readonly genderqueer: string;
 };
-/** Long names that map to a short flag name. */
+/** Other names that map to a flag name. */
 declare const aliases: {
     readonly bisexual: "bi";
     readonly pansexual: "pan";
@@ -29,6 +54,8 @@ declare const aliases: {
     readonly demisexual: "demi";
     readonly transgender: "trans";
     readonly 'non-binary': "enby";
+    readonly nonbinary: "enby";
+    readonly greysexual: "graysexual";
 };
 type BaseFlagName = keyof typeof stops;
 /** Colour stops per flag, without the angle: `linear-gradient(<angle>, <stops>)`. */
@@ -40,19 +67,25 @@ type FlagName = BaseFlagName | FlagAlias;
 type Orientation = 'horizontal' | 'vertical';
 /** Every flag without aliases, in display order. */
 declare const baseFlags: BaseFlagName[];
-/** Every accepted value of the `flag` prop, aliases included. */
+/** Every accepted flag name, aliases included. */
 declare const flagNames: FlagName[];
 declare function resolveFlag(flag: FlagName): BaseFlagName | undefined;
+/**
+ * Reads a flag from text, e.g. an HTML attribute: a name, or colours separated by commas
+ * (`"#d07, #d07, #959, #03a, #03a"`). Commas inside `rgb(...)` and similar don't split.
+ */
+declare function parseFlag(text: string): FlagName | CustomFlag;
 /**
  * horizontal: stripes run left to right, first stripe on the left.
  * vertical: stripes run top to bottom, first stripe on top (as on the real flag).
  */
 declare const orientationAngles: Readonly<Record<Orientation, string>>;
-/** CSS `background` value for a flag, or undefined for an unknown name. */
-declare function flagGradient(flag: FlagName, orientation?: Orientation): string | undefined;
+/** CSS `background` value for a flag name or custom flag, or undefined for an unknown name or invalid colours. */
+declare function flagGradient(flag: FlagName | CustomFlag, orientation?: Orientation): string | undefined;
 
 interface PrideflagInput {
-    flag: FlagName;
+    /** A flag name, or the stripe colours of a flag of your own. */
+    flag: FlagName | CustomFlag;
     orientation?: Orientation;
     /** Accessible name. Without it the flag is treated as decorative. */
     label?: string;
@@ -63,7 +96,9 @@ interface PrideflagAria {
     'aria-hidden'?: 'true';
 }
 interface PrideflagState {
-    /** CSS `background` value, undefined for an unknown flag. */
+    /** Value for `data-flag`: the name as given, or `custom` for a custom flag. */
+    name: string;
+    /** CSS `background` value, undefined for an unknown flag or invalid colours. */
     background: string | undefined;
     orientation: Orientation;
     /** Attributes for the root element. A key that is absent must be removed. */
@@ -73,9 +108,10 @@ interface PrideflagState {
 declare function prideflagState({ flag, orientation, label }: PrideflagInput): PrideflagState;
 
 /**
- * Stylesheet for using the flags without Vue:
+ * Stylesheet for using the flags without JavaScript:
  * <div class="prideflag" data-flag="trans" data-orientation="vertical"></div>
- * The markup is the same as the root element the component renders.
+ * The markup is the same as the root element the components render. A flag of your own sets
+ * `--prideflag-stops` (inline or in a rule for its own `data-flag`).
  * Written to dist/prideflag.css at build time.
  */
 declare function buildCss(): string;
@@ -85,7 +121,8 @@ declare function buildCss(): string;
  * The host element is the flag; size it with a class or style.
  */
 declare class Prideflag {
-    readonly flag: _angular_core.InputSignal<FlagName>;
+    /** A flag name, or the stripe colours of a flag of your own. */
+    readonly flag: _angular_core.InputSignal<CustomFlag | FlagName>;
     readonly orientation: _angular_core.InputSignal<Orientation>;
     /** Accessible name. Without it the flag is treated as decorative. */
     readonly label: _angular_core.InputSignal<string | undefined>;
@@ -94,5 +131,5 @@ declare class Prideflag {
     static ɵcmp: _angular_core.ɵɵComponentDeclaration<Prideflag, "prideflag, [prideflag]", never, { "flag": { "alias": "flag"; "required": true; "isSignal": true; }; "orientation": { "alias": "orientation"; "required": false; "isSignal": true; }; "label": { "alias": "label"; "required": false; "isSignal": true; }; }, {}, never, never, true, never>;
 }
 
-export { Prideflag, baseFlags, buildCss, flagAliases, flagGradient, flagNames, flagStops, orientationAngles, prideflagState, resolveFlag };
-export type { BaseFlagName, FlagAlias, FlagName, Orientation, PrideflagAria, PrideflagInput, PrideflagState };
+export { Prideflag, baseFlags, buildCss, flagAliases, flagGradient, flagNames, flagStops, orientationAngles, parseFlag, prideflagState, resolveFlag, stripeStops };
+export type { BaseFlagName, CustomFlag, FlagAlias, FlagName, Orientation, PrideflagAria, PrideflagInput, PrideflagState };

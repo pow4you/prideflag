@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { prideflagState, type FlagName, type Orientation } from './core.js'
+  import { prideflagState, type CustomFlag, type FlagName, type Orientation } from './core.js'
 
   let {
     flag,
@@ -8,7 +8,8 @@
     class: className = '',
     ...rest
   }: {
-    flag: FlagName
+    /** A flag name, or the stripe colours of a flag of your own. */
+    flag: FlagName | CustomFlag
     orientation?: Orientation
     /** Accessible name. Without it the flag is treated as decorative. */
     label?: string
@@ -23,7 +24,7 @@
   {...state.aria}
   {...rest}
   class={className ? `prideflag ${className}` : 'prideflag'}
-  data-flag={flag}
+  data-flag={state.name}
   data-orientation={state.orientation}
   style:background={state.background}
 ></div>

@@ -4,12 +4,12 @@
 
 <script lang="ts" setup>
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import type { FlagName, Orientation } from '@prideflag/vue'
+import type { CustomFlag, FlagName, Orientation } from '@prideflag/vue'
 import { mountIsland, type Island, type IslandFramework } from './islands'
 
 const props = defineProps<{
   framework: IslandFramework
-  flag: FlagName
+  flag: FlagName | CustomFlag
   orientation?: Orientation
   label?: string
   cls: string

@@ -1,9 +1,10 @@
 import { createMemo, mergeProps, splitProps, type JSX } from 'solid-js'
 import { Dynamic } from 'solid-js/web'
-import { prideflagState, type FlagName, type Orientation } from '../../core/src'
+import { prideflagState, type CustomFlag, type FlagName, type Orientation } from '../../core/src'
 
 export interface PrideflagProps extends Omit<JSX.HTMLAttributes<HTMLDivElement>, 'children'> {
-  flag: FlagName
+  /** A flag name, or the stripe colours of a flag of your own. */
+  flag: FlagName | CustomFlag
   orientation?: Orientation
   /** Accessible name. Without it the flag is treated as decorative. */
   label?: string
@@ -34,7 +35,7 @@ export function Prideflag(props: PrideflagProps): JSX.Element {
       return own.class ? `prideflag ${own.class}` : 'prideflag'
     },
     get 'data-flag'() {
-      return own.flag
+      return state().name
     },
     get 'data-orientation'() {
       return state().orientation
