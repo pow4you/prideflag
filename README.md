@@ -1,6 +1,6 @@
 # prideflag
 
-Pride flags drawn as CSS `linear-gradient` stripes, for every major framework, with triangles, chevrons and symbols drawn as vector (SVG) layers on top. 95 flags are built in, and any other flag can be drawn from a list of colours plus your own shapes. No images or icon fonts, and no global class names. The parent sets the size.
+Pride flags drawn as CSS `linear-gradient` stripes, for every major framework, with triangles, chevrons and symbols drawn as vector (SVG) layers on top. 96 flags are built in, and any other flag can be drawn from a list of colours plus your own shapes. No images or icon fonts, and no global class names. The parent sets the size.
 
 The demo (`pnpm dev`) shows every version side by side, including a custom flag you can edit and give shapes. It has the same quickstart with a copy button on each snippet, and clicking any flag copies its code.
 
@@ -236,7 +236,7 @@ No version has a size of its own. Each is a block element that fills the parent'
 
 `mirror` reverses the colours, so the last stripe comes first: the flag's mirror image. `repeat` runs the colours that many times in the same space, each run narrower (or a smaller slice of the circle). Both work in either pattern and on every flag; a mirrored, repeated flag repeats the reversed colours. Shapes stay where they are.
 
-`conic` applies to flags without a shape, and to flags with a symbol in the middle (`intersex`, `intergender`, `lesbian-labrys`), which stays on top. Flags whose design depends on a triangle or chevron at the hoist or across the flag (`progress`, `demisexual`, `ally` and the others with a `hoist` or `full` overlay) are always drawn as stripes, and their root element gets no `data-pattern`. `supportsPattern(flag)` says which is which.
+`conic` applies to flags without a shape, and to flags with a symbol in the middle (`intersex`, `intergender`, `lesbian-labrys`, `mogai`), which stays on top. Flags whose design depends on a triangle or chevron at the hoist or across the flag (`progress`, `demisexual`, `ally` and the others with a `hoist` or `full` overlay) are always drawn as stripes, and their root element gets no `data-pattern`. `supportsPattern(flag)` says which is which.
 
 ```vue
 <Prideflag flag="bi" pattern="conic" :start="45" :repeat="2" class="size-8 rounded-full" />
@@ -303,7 +303,7 @@ Pass `{ stripes, overlay }` to draw vector shapes over the stripes. An overlay h
 
 `center` is drawn over `hoist`, which is drawn over `full`. With `orientation="horizontal"` the whole flag turns a quarter anticlockwise, so the hoist is at the bottom.
 
-`shapes` builds the markup: `shapes.chevron(colour, top, apex)`, `shapes.polygon(colour, points)`, `shapes.circle(colour, cx, cy, r)`, `shapes.ring(colour, cx, cy, r, width)` and `shapes.path(colour, d)`. Any other SVG markup works too, for example a symbol exported from a vector editor and scaled to flag heights. Colours inside the markup must be literal colours: an SVG image can't read the page's CSS variables.
+`shapes` builds the markup: `shapes.chevron(colour, top, apex)`, `shapes.polygon(colour, points)`, `shapes.circle(colour, cx, cy, r)`, `shapes.ring(colour, cx, cy, r, width)`, `shapes.sector(colour, cx, cy, inner, outer, from, to)` (a segment of a ring, angles in degrees clockwise from the top) and `shapes.path(colour, d)`. Any other SVG markup works too, for example a symbol exported from a vector editor and scaled to flag heights. Colours inside the markup must be literal colours: an SVG image can't read the page's CSS variables.
 
 `flags.ts` · `ts`
 
@@ -333,16 +333,16 @@ Overlays are percent-encoded into `url('data:image/svg+xml,…')` background lay
 
 ## Flags
 
-95 flags, aliases in brackets.
+96 flags, aliases in brackets.
 
 - **Rainbow:** `lgbt`, `lgbt-1978` (Gilbert Baker's original eight stripes), `philadelphia` (with black and brown stripes, 2017)
 - **Lesbian and gay:** `gay`, `gay-7bars`, `lesbian`, `lesbian-7bars`, `lesbian-sappho`, `butch`, `femme`
 - **Orientations:** `bi` (`bisexual`), `pan` (`pansexual`), `ace` (`asexual`), `ace-spectrum` (`asexual-spectrum`), `demi`, `graysexual` (`greysexual`), `aroace`, `alloace`, `oriented-aroace`, `abrosexual`, `androsexual`, `gynesexual`, `bicurious`, `ceterosexual`, `cupiosexual`, `fraysexual`, `monosexual`, `multisexual`, `omnisexual`, `polysexual`, `pomosexual`, `queer`, `queerhet`, `straight-queer`, `unlabeled`
 - **Romantic orientations:** `aro` (`aromantic`), `aro-spectrum` (`aromantic-spectrum`), `aroflux`, `aroaceflux`, `angled-aroace`, `alloaro`, `autoromantic`, `cupioromantic`, `desinoromantic`, `frayromantic`, `grayromantic` (`greyromantic`), `lithromantic`, `quoiromantic`
 - **Gender identities:** `trans` (`transgender`), `transfeminine`, `transfeminine-5bars`, `transmasculine`, `transmasculine-5bars`, `enby` (`non-binary`, `nonbinary`), `nonbinary-boy`, `nonbinary-girl`, `agender`, `androgyne`, `aporagender`, `bigender`, `bigender-5bars`, `boyflux`, `girlflux`, `demiboy`, `demigirl`, `demigender`, `demiflux`, `gender-neutral`, `gender-nonconforming` (`gender-creative`), `genderfae`, `genderfaun`, `genderflor`, `genderfluid`, `genderflux`, `genderqueer`, `graygender` (`greygender`), `maverique`, `multigender`, `neutrois`, `pangender`, `polygender`, `trigender`, `waria`
-- **With triangles, chevrons or circles:** `progress` (`progress-pride`), `progress-intersex` (`intersex-inclusive`), `intersex`, `intergender`, `demisexual`, `demiromantic`, `aegosexual`, `aegoromantic`, `polyamorous` (`polyamory`, the 2022 flag), `ally`, `queer-chevron`, `lesbian-labrys`
+- **With triangles, chevrons, circles or rings:** `progress` (`progress-pride`), `progress-intersex` (`intersex-inclusive`), `intersex`, `intergender`, `demisexual`, `demiromantic`, `aegosexual`, `aegoromantic`, `polyamorous` (`polyamory`, the 2022 flag), `ally`, `queer-chevron`, `lesbian-labrys`, `mogai`
 
-Colours: the twelve flags from the original card component (`lgbt`, `gay`, `gay-7bars`, `lesbian`, `lesbian-7bars`, `bi`, `pan`, `ace`, `aro`, `demi`, `trans`, `enby`) keep its colours. Most of the others were read from the SVGs in the [LGBTQIA+ Wiki pride flag gallery](https://lgbtqia.fandom.com/wiki/Pride_flag_gallery), including their stripe proportions (`autoromantic` is 3:2:3, `graygender` 4:1:4:1:4). The triangles, chevrons and circles keep the proportions of the wiki's SVGs. `demi` is the card's five-stripe version; `demisexual` is the usual flag with the black triangle. `lesbian-labrys` uses the wiki's colour and triangle, with a labrys drawn for this package rather than copied from the wiki's artwork. Flags with other drawn symbols (Two-Spirit feathers, flowers, letters) aren't included; any of them can be drawn as a [custom flag](#triangles-chevrons-and-symbols) with your own artwork.
+Colours: the twelve flags from the original card component (`lgbt`, `gay`, `gay-7bars`, `lesbian`, `lesbian-7bars`, `bi`, `pan`, `ace`, `aro`, `demi`, `trans`, `enby`) keep its colours. Most of the others were read from the SVGs in the [LGBTQIA+ Wiki pride flag gallery](https://lgbtqia.fandom.com/wiki/Pride_flag_gallery), including their stripe proportions (`autoromantic` is 3:2:3, `graygender` 4:1:4:1:4). The triangles, chevrons and circles keep the proportions of the wiki's SVGs. `demi` is the card's five-stripe version; `demisexual` is the usual flag with the black triangle. `lesbian-labrys` uses the wiki's colour and triangle, with a labrys drawn for this package rather than copied from the wiki's artwork. `mogai` is the 2015 design: a white field with a rainbow ring and a grey ring of twelve segments each, colours and radii from the wiki's SVG. Flags with other drawn symbols (Two-Spirit feathers, flowers, letters) aren't included; any of them can be drawn as a [custom flag](#triangles-chevrons-and-symbols) with your own artwork.
 
 ## Helpers
 

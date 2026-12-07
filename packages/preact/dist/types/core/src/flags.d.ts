@@ -143,6 +143,7 @@ declare const stops: {
     readonly ally: string;
     readonly 'queer-chevron': string;
     readonly 'lesbian-labrys': string;
+    readonly mogai: string;
 };
 /** Other names that map to a flag name. */
 declare const aliases: {

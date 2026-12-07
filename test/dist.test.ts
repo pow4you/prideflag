@@ -12,8 +12,8 @@ const render = (props: Record<string, unknown>) =>
 
 describe('@prideflag/core dist', () => {
   it('has the flag set with aliases', () => {
-    expect(core.baseFlags).toHaveLength(95)
-    expect(core.flagNames).toHaveLength(111)
+    expect(core.baseFlags).toHaveLength(96)
+    expect(core.flagNames).toHaveLength(112)
     expect(core.flagNames).toEqual(expect.arrayContaining(['bisexual', 'pansexual', 'genderfluid', 'nonbinary']))
     expect(core.flagGradient('bisexual')).toBe(core.flagGradient('bi'))
     expect(core.flagGradient('bi')).toContain('#d07 37.5%,')
@@ -89,6 +89,20 @@ describe('overlays', () => {
     expect(core.shapes.ring('#7902aa', 0, 0, 0.25, 0.1)).toBe('<circle fill="none" stroke="#7902aa" stroke-width="0.1" cx="0" cy="0" r="0.25"/>')
     expect(() => core.shapes.circle('red"/><script', 0, 0, 1)).toThrow()
     expect(() => core.shapes.path('#000', 'M0 0" onload="x')).toThrow()
+  })
+
+  it('builds ring segments clockwise from the top', () => {
+    expect(core.shapes.sector('#000', 0, 0, 0.25, 0.5, 0, 90)).toBe('<path fill="#000" d="M0 -0.5A0.5 0.5 0 0 1 0.5 0L0.25 0A0.25 0.25 0 0 0 0 -0.25Z"/>')
+    expect(core.shapes.sector('#000', 0, 0, 0, 0.5, 0, 270)).toBe('<path fill="#000" d="M0 -0.5A0.5 0.5 0 1 1 -0.5 0L0 0Z"/>')
+    expect(() => core.shapes.sector('red"', 0, 0, 0, 1, 0, 90)).toThrow()
+  })
+
+  it('draws the MOGAI rings as 24 segments on white', () => {
+    const svg = decode(core.overlayLayers(core.flagOverlays.mogai, 'vertical')[0])
+    expect(svg.match(/<path /g)).toHaveLength(24)
+    expect(svg).toContain('fill="#bc57b4" d="M0 -0.4019A0.4019 0.4019 0 0 1 0.2009 -0.348')
+    expect(core.flagStops.mogai).toBe('#ffffff, #ffffff')
+    expect(core.supportsPattern('mogai')).toBe(true)
   })
 
   it('keeps any markup inside the url()', () => {

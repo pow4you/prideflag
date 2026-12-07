@@ -31,6 +31,11 @@ export declare const shapes: {
     circle(colour: string, cx: number, cy: number, r: number): string;
     /** A circle outline; r is measured to the middle of the line. */
     ring(colour: string, cx: number, cy: number, r: number, width: number): string;
+    /**
+     * A segment of a ring around (cx, cy), between radii inner and outer (0 for a pie slice), from
+     * angle `from` to `to` in degrees, clockwise from the top. Twelve of 30 degrees make a full ring.
+     */
+    sector(colour: string, cx: number, cy: number, inner: number, outer: number, from: number, to: number): string;
     /** Any SVG path, e.g. a symbol drawn in a vector editor and scaled to flag heights. */
     path(colour: string, d: string): string;
 };

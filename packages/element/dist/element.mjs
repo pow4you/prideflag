@@ -62,6 +62,20 @@ const shapes = {
   ring(colour, cx, cy, r, width) {
     return `<circle fill="none" stroke="${fill(colour)}" stroke-width="${num$1(width)}" cx="${num$1(cx)}" cy="${num$1(cy)}" r="${num$1(r)}"/>`;
   },
+  /**
+   * A segment of a ring around (cx, cy), between radii inner and outer (0 for a pie slice), from
+   * angle `from` to `to` in degrees, clockwise from the top. Twelve of 30 degrees make a full ring.
+   */
+  sector(colour, cx, cy, inner, outer, from, to) {
+    const at = (r, deg) => {
+      const a = deg * Math.PI / 180;
+      return `${num$1(cx + r * Math.sin(a))} ${num$1(cy - r * Math.cos(a))}`;
+    };
+    const large = Math.abs(to - from) > 180 ? 1 : 0;
+    const outerArc = `M${at(outer, from)}A${num$1(outer)} ${num$1(outer)} 0 ${large} 1 ${at(outer, to)}`;
+    const innerArc = inner > 0 ? `L${at(inner, to)}A${num$1(inner)} ${num$1(inner)} 0 ${large} 0 ${at(inner, from)}` : `L${num$1(cx)} ${num$1(cy)}`;
+    return shapes.path(colour, `${outerArc}${innerArc}Z`);
+  },
   /** Any SVG path, e.g. a symbol drawn in a vector editor and scaled to flag heights. */
   path(colour, d) {
     if (/["<>]/.test(d)) throw new TypeError('prideflag: a path may not contain " < or >');
@@ -224,7 +238,8 @@ const stops = {
   polyamorous: stripeStops(["#009fe3", "#e50051", "#340c46"]),
   ally: stripeStops(["#000000", "#ffffff", "#000000", "#ffffff", "#000000", "#ffffff"]),
   "queer-chevron": stripeStops(["#fcf5ec"]),
-  "lesbian-labrys": stripeStops(["#993399"])
+  "lesbian-labrys": stripeStops(["#993399"]),
+  mogai: stripeStops(["#ffffff"])
 };
 const aliases = {
   bisexual: "bi",
@@ -245,7 +260,7 @@ const aliases = {
   polyamory: "polyamorous"
 };
 const flagStops = stops;
-const { chevron, polygon, circle, ring, path } = shapes;
+const { chevron, polygon, circle, ring, path, sector } = shapes;
 const scaled = (w, h, points) => points.map(([x, y]) => [x / w, y / h]);
 const aegoShapes = [
   polygon("#000000", scaled(40, 24, [[0, 6], [0, 0], [20, 24], [40, 0], [40, 6]])),
@@ -312,6 +327,13 @@ const flagOverlays = {
       path("#ffffff", "M-0.012 -0.21H0.012V0.26H-0.012Z"),
       path("#ffffff", labrysBlade(1)),
       path("#ffffff", labrysBlade(-1))
+    ].join("")
+  },
+  mogai: {
+    // Two rings of twelve segments each, clockwise from the top, from the wiki SVG (42 high)
+    center: [
+      ...["#bc57b4", "#754efb", "#5680e7", "#30ddef", "#58d9ba", "#3cfe57", "#9fee43", "#fff729", "#fece33", "#fba23e", "#f87b4a", "#f65156"].map((colour, i) => sector(colour, 0, 0, 12.6584 / 42, 16.8779 / 42, i * 30, (i + 1) * 30)),
+      ...["#242424", "#494949", "#6e6e6e", "#929292", "#b6b6b6", "#dbdbdb", "#b6b6b6", "#929292", "#6e6e6e", "#494949", "#242424", "#000000"].map((colour, i) => sector(colour, 0, 0, 8.439 / 42, 12.6584 / 42, i * 30, (i + 1) * 30))
     ].join("")
   },
   "queer-chevron": {

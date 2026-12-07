@@ -49,6 +49,20 @@ export const shapes = {
   ring(colour: string, cx: number, cy: number, r: number, width: number): string {
     return `<circle fill="none" stroke="${fill(colour)}" stroke-width="${num(width)}" cx="${num(cx)}" cy="${num(cy)}" r="${num(r)}"/>`
   },
+  /**
+   * A segment of a ring around (cx, cy), between radii inner and outer (0 for a pie slice), from
+   * angle `from` to `to` in degrees, clockwise from the top. Twelve of 30 degrees make a full ring.
+   */
+  sector(colour: string, cx: number, cy: number, inner: number, outer: number, from: number, to: number): string {
+    const at = (r: number, deg: number) => {
+      const a = (deg * Math.PI) / 180
+      return `${num(cx + r * Math.sin(a))} ${num(cy - r * Math.cos(a))}`
+    }
+    const large = Math.abs(to - from) > 180 ? 1 : 0
+    const outerArc = `M${at(outer, from)}A${num(outer)} ${num(outer)} 0 ${large} 1 ${at(outer, to)}`
+    const innerArc = inner > 0 ? `L${at(inner, to)}A${num(inner)} ${num(inner)} 0 ${large} 0 ${at(inner, from)}` : `L${num(cx)} ${num(cy)}`
+    return shapes.path(colour, `${outerArc}${innerArc}Z`)
+  },
   /** Any SVG path, e.g. a symbol drawn in a vector editor and scaled to flag heights. */
   path(colour: string, d: string): string {
     if (/["<>]/.test(d)) throw new TypeError('prideflag: a path may not contain " < or >')
