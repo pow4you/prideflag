@@ -163,6 +163,7 @@ const stops = {
   polyamorous: stripeStops(['#009fe3', '#e50051', '#340c46'])!,
   ally: stripeStops(['#000000', '#ffffff', '#000000', '#ffffff', '#000000', '#ffffff'])!,
   'queer-chevron': stripeStops(['#fcf5ec'])!,
+  'lesbian-labrys': stripeStops(['#993399'])!,
 } as const
 
 /** Other names that map to a flag name. */
@@ -190,7 +191,7 @@ export type BaseFlagName = keyof typeof stops
 /** Colour stops per flag, without the angle: `linear-gradient(<angle>, <stops>)`. */
 export const flagStops: Readonly<Record<BaseFlagName, string>> = stops
 
-const { chevron, polygon, circle, ring } = shapes
+const { chevron, polygon, circle, ring, path } = shapes
 // Points from a source SVG of the given size, scaled to the `full` layer's 0..1 square.
 const scaled = (w: number, h: number, points: [number, number][]) =>
   points.map(([x, y]) => [x / w, y / h] as [number, number])
@@ -200,6 +201,14 @@ const aegoShapes = [
   polygon('#ffffff', scaled(40, 24, [[0, 6], [40, 6], [40, 18], [0, 18]])),
   polygon('#959595', scaled(40, 24, [[0, 12], [0, 6], [5, 6], [15, 18], [25, 18], [35, 6], [40, 6], [40, 12]])),
 ].join('')
+
+// A labrys (double-headed axe) drawn for this package, centred, in flag heights: a handle and
+// two mirrored blades with curved edges.
+const num = (v: number) => String(+v.toFixed(4))
+const labrysBlade = (side: 1 | -1) => {
+  const x = (v: number) => num(v * side)
+  return `M${x(0.015)} -0.17Q${x(0.1)} -0.17 ${x(0.19)} -0.27Q${x(0.25)} -0.12 ${x(0.19)} 0.03Q${x(0.1)} -0.07 ${x(0.015)} -0.07Z`
+}
 
 /** Shapes drawn over the stripes of some flags. Hoist coordinates are in flag heights. */
 export const flagOverlays: Readonly<Partial<Record<BaseFlagName, FlagOverlay>>> = {
@@ -254,6 +263,15 @@ export const flagOverlays: Readonly<Partial<Record<BaseFlagName, FlagOverlay>>> 
         polygon('#000000', scaled(36, 24, [[15, 20], [18, 16], [21, 20]])),
       )
       .join(''),
+  },
+  'lesbian-labrys': {
+    center: [
+      // Inverted triangle, from the wiki SVG: top edge at 18.52 and tip at 140.27 on a 158.8 high flag
+      polygon('#000000', [[-70.137 / 158.8, (18.52 - 79.4) / 158.8], [70.137 / 158.8, (18.52 - 79.4) / 158.8], [0, (140.27 - 79.4) / 158.8]]),
+      path('#ffffff', 'M-0.012 -0.21H0.012V0.26H-0.012Z'),
+      path('#ffffff', labrysBlade(1)),
+      path('#ffffff', labrysBlade(-1)),
+    ].join(''),
   },
   'queer-chevron': {
     full: [

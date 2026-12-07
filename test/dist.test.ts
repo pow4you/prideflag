@@ -12,8 +12,8 @@ const render = (props: Record<string, unknown>) =>
 
 describe('@prideflag/core dist', () => {
   it('has the flag set with aliases', () => {
-    expect(core.baseFlags).toHaveLength(94)
-    expect(core.flagNames).toHaveLength(110)
+    expect(core.baseFlags).toHaveLength(95)
+    expect(core.flagNames).toHaveLength(111)
     expect(core.flagNames).toEqual(expect.arrayContaining(['bisexual', 'pansexual', 'genderfluid', 'nonbinary']))
     expect(core.flagGradient('bisexual')).toBe(core.flagGradient('bi'))
     expect(core.flagGradient('bi')).toContain('#d07 37.5%,')
@@ -67,7 +67,7 @@ describe('overlays', () => {
   const decode = (layer: string) => decodeURIComponent(layer.match(/url\('data:image\/svg\+xml,([^']*)'\)/)![1])
 
   it('draws shapes over the stripes of the flags that have them', () => {
-    for (const flag of ['progress', 'progress-intersex', 'intersex', 'demisexual', 'ally', 'polyamorous'] as const) {
+    for (const flag of ['progress', 'progress-intersex', 'intersex', 'demisexual', 'ally', 'polyamorous', 'lesbian-labrys'] as const) {
       for (const orientation of ['horizontal', 'vertical'] as const) {
         const background = core.flagGradient(flag, orientation)!
         expect(background).toMatch(/^url\('data:image\/svg\+xml,[^'()]*'\) /)

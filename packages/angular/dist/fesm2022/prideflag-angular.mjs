@@ -7,7 +7,7 @@ function isSafeColour(colour) {
     return typeof colour === 'string' && !UNSAFE_COLOUR.test(colour);
 }
 
-const num = (v) => String(+v.toFixed(4));
+const num$1 = (v) => String(+v.toFixed(4));
 function fill(colour) {
     if (!isSafeColour(colour))
         throw new TypeError(`prideflag: not a usable colour: ${String(colour)}`);
@@ -16,7 +16,7 @@ function fill(colour) {
 /** Builders for overlay markup. Coordinates are in flag heights (see FlagOverlay). */
 const shapes = {
     polygon(colour, points) {
-        return `<polygon fill="${fill(colour)}" points="${points.map(([x, y]) => `${num(x)},${num(y)}`).join(' ')}"/>`;
+        return `<polygon fill="${fill(colour)}" points="${points.map(([x, y]) => `${num$1(x)},${num$1(y)}`).join(' ')}"/>`;
     },
     /**
      * A chevron or triangle at the hoist, pointing away from it: filled from the hoist up to two
@@ -28,11 +28,11 @@ const shapes = {
         return shapes.polygon(colour, [[-1, 0], [top, 0], [apex, 0.5], [top, 1], [-1, 1]]);
     },
     circle(colour, cx, cy, r) {
-        return `<circle fill="${fill(colour)}" cx="${num(cx)}" cy="${num(cy)}" r="${num(r)}"/>`;
+        return `<circle fill="${fill(colour)}" cx="${num$1(cx)}" cy="${num$1(cy)}" r="${num$1(r)}"/>`;
     },
     /** A circle outline; r is measured to the middle of the line. */
     ring(colour, cx, cy, r, width) {
-        return `<circle fill="none" stroke="${fill(colour)}" stroke-width="${num(width)}" cx="${num(cx)}" cy="${num(cy)}" r="${num(r)}"/>`;
+        return `<circle fill="none" stroke="${fill(colour)}" stroke-width="${num$1(width)}" cx="${num$1(cx)}" cy="${num$1(cy)}" r="${num$1(r)}"/>`;
     },
     /** Any SVG path, e.g. a symbol drawn in a vector editor and scaled to flag heights. */
     path(colour, d) {
@@ -215,6 +215,7 @@ const stops = {
     polyamorous: stripeStops(['#009fe3', '#e50051', '#340c46']),
     ally: stripeStops(['#000000', '#ffffff', '#000000', '#ffffff', '#000000', '#ffffff']),
     'queer-chevron': stripeStops(['#fcf5ec']),
+    'lesbian-labrys': stripeStops(['#993399']),
 };
 /** Other names that map to a flag name. */
 const aliases = {
@@ -237,7 +238,7 @@ const aliases = {
 };
 /** Colour stops per flag, without the angle: `linear-gradient(<angle>, <stops>)`. */
 const flagStops = stops;
-const { chevron, polygon, circle, ring } = shapes;
+const { chevron, polygon, circle, ring, path } = shapes;
 // Points from a source SVG of the given size, scaled to the `full` layer's 0..1 square.
 const scaled = (w, h, points) => points.map(([x, y]) => [x / w, y / h]);
 // Aegosexual and aegoromantic share the shapes over their field colour.
@@ -246,6 +247,13 @@ const aegoShapes = [
     polygon('#ffffff', scaled(40, 24, [[0, 6], [40, 6], [40, 18], [0, 18]])),
     polygon('#959595', scaled(40, 24, [[0, 12], [0, 6], [5, 6], [15, 18], [25, 18], [35, 6], [40, 6], [40, 12]])),
 ].join('');
+// A labrys (double-headed axe) drawn for this package, centred, in flag heights: a handle and
+// two mirrored blades with curved edges.
+const num = (v) => String(+v.toFixed(4));
+const labrysBlade = (side) => {
+    const x = (v) => num(v * side);
+    return `M${x(0.015)} -0.17Q${x(0.1)} -0.17 ${x(0.19)} -0.27Q${x(0.25)} -0.12 ${x(0.19)} 0.03Q${x(0.1)} -0.07 ${x(0.015)} -0.07Z`;
+};
 /** Shapes drawn over the stripes of some flags. Hoist coordinates are in flag heights. */
 const flagOverlays = {
     progress: {
@@ -294,6 +302,15 @@ const flagOverlays = {
             .map(([c, x1, y, x2]) => polygon(c, scaled(36, 24, [[x1, y], [18, 0], [x2, y]])))
             .concat(polygon('#ffffff', scaled(36, 24, [[12, 24], [18, 16], [24, 24]])), polygon('#000000', scaled(36, 24, [[15, 20], [18, 16], [21, 20]])))
             .join(''),
+    },
+    'lesbian-labrys': {
+        center: [
+            // Inverted triangle, from the wiki SVG: top edge at 18.52 and tip at 140.27 on a 158.8 high flag
+            polygon('#000000', [[-70.137 / 158.8, (18.52 - 79.4) / 158.8], [70.137 / 158.8, (18.52 - 79.4) / 158.8], [0, (140.27 - 79.4) / 158.8]]),
+            path('#ffffff', 'M-0.012 -0.21H0.012V0.26H-0.012Z'),
+            path('#ffffff', labrysBlade(1)),
+            path('#ffffff', labrysBlade(-1)),
+        ].join(''),
     },
     'queer-chevron': {
         full: [

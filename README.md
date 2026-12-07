@@ -1,6 +1,6 @@
 # prideflag
 
-Pride flags drawn as CSS `linear-gradient` stripes, for every major framework, with triangles, chevrons and symbols drawn as vector (SVG) layers on top. 94 flags are built in, and any other flag can be drawn from a list of colours plus your own shapes. No images or icon fonts, and no global class names. The parent sets the size.
+Pride flags drawn as CSS `linear-gradient` stripes, for every major framework, with triangles, chevrons and symbols drawn as vector (SVG) layers on top. 95 flags are built in, and any other flag can be drawn from a list of colours plus your own shapes. No images or icon fonts, and no global class names. The parent sets the size.
 
 The demo (`pnpm dev`) shows every version side by side, including a custom flag you can edit and give shapes. It has the same quickstart with a copy button on each snippet, and clicking any flag copies its code.
 
@@ -315,16 +315,16 @@ Overlays are percent-encoded into `url('data:image/svg+xml,…')` background lay
 
 ## Flags
 
-94 flags, aliases in brackets.
+95 flags, aliases in brackets.
 
 - **Rainbow:** `lgbt`, `lgbt-1978` (Gilbert Baker's original eight stripes), `philadelphia` (with black and brown stripes, 2017)
 - **Lesbian and gay:** `gay`, `gay-7bars`, `lesbian`, `lesbian-7bars`, `lesbian-sappho`, `butch`, `femme`
 - **Orientations:** `bi` (`bisexual`), `pan` (`pansexual`), `ace` (`asexual`), `ace-spectrum` (`asexual-spectrum`), `demi`, `graysexual` (`greysexual`), `aroace`, `alloace`, `oriented-aroace`, `abrosexual`, `androsexual`, `gynesexual`, `bicurious`, `ceterosexual`, `cupiosexual`, `fraysexual`, `monosexual`, `multisexual`, `omnisexual`, `polysexual`, `pomosexual`, `queer`, `queerhet`, `straight-queer`, `unlabeled`
 - **Romantic orientations:** `aro` (`aromantic`), `aro-spectrum` (`aromantic-spectrum`), `aroflux`, `aroaceflux`, `angled-aroace`, `alloaro`, `autoromantic`, `cupioromantic`, `desinoromantic`, `frayromantic`, `grayromantic` (`greyromantic`), `lithromantic`, `quoiromantic`
 - **Gender identities:** `trans` (`transgender`), `transfeminine`, `transfeminine-5bars`, `transmasculine`, `transmasculine-5bars`, `enby` (`non-binary`, `nonbinary`), `nonbinary-boy`, `nonbinary-girl`, `agender`, `androgyne`, `aporagender`, `bigender`, `bigender-5bars`, `boyflux`, `girlflux`, `demiboy`, `demigirl`, `demigender`, `demiflux`, `gender-neutral`, `gender-nonconforming` (`gender-creative`), `genderfae`, `genderfaun`, `genderflor`, `genderfluid`, `genderflux`, `genderqueer`, `graygender` (`greygender`), `maverique`, `multigender`, `neutrois`, `pangender`, `polygender`, `trigender`, `waria`
-- **With triangles, chevrons or circles:** `progress` (`progress-pride`), `progress-intersex` (`intersex-inclusive`), `intersex`, `intergender`, `demisexual`, `demiromantic`, `aegosexual`, `aegoromantic`, `polyamorous` (`polyamory`, the 2022 flag), `ally`, `queer-chevron`
+- **With triangles, chevrons or circles:** `progress` (`progress-pride`), `progress-intersex` (`intersex-inclusive`), `intersex`, `intergender`, `demisexual`, `demiromantic`, `aegosexual`, `aegoromantic`, `polyamorous` (`polyamory`, the 2022 flag), `ally`, `queer-chevron`, `lesbian-labrys`
 
-Colours: the twelve flags from the original card component (`lgbt`, `gay`, `gay-7bars`, `lesbian`, `lesbian-7bars`, `bi`, `pan`, `ace`, `aro`, `demi`, `trans`, `enby`) keep its colours. Most of the others were read from the SVGs in the [LGBTQIA+ Wiki pride flag gallery](https://lgbtqia.fandom.com/wiki/Pride_flag_gallery), including their stripe proportions (`autoromantic` is 3:2:3, `graygender` 4:1:4:1:4). The triangles, chevrons and circles keep the proportions of the wiki's SVGs. `demi` is the card's five-stripe version; `demisexual` is the usual flag with the black triangle. Flags with drawn symbols (the labrys, Two-Spirit feathers, flowers, letters) aren't included; any of them can be drawn as a [custom flag](#triangles-chevrons-and-symbols) with your own artwork.
+Colours: the twelve flags from the original card component (`lgbt`, `gay`, `gay-7bars`, `lesbian`, `lesbian-7bars`, `bi`, `pan`, `ace`, `aro`, `demi`, `trans`, `enby`) keep its colours. Most of the others were read from the SVGs in the [LGBTQIA+ Wiki pride flag gallery](https://lgbtqia.fandom.com/wiki/Pride_flag_gallery), including their stripe proportions (`autoromantic` is 3:2:3, `graygender` 4:1:4:1:4). The triangles, chevrons and circles keep the proportions of the wiki's SVGs. `demi` is the card's five-stripe version; `demisexual` is the usual flag with the black triangle. `lesbian-labrys` uses the wiki's colour and triangle, with a labrys drawn for this package rather than copied from the wiki's artwork. Flags with other drawn symbols (Two-Spirit feathers, flowers, letters) aren't included; any of them can be drawn as a [custom flag](#triangles-chevrons-and-symbols) with your own artwork.
 
 ## Helpers
 

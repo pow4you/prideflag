@@ -459,3 +459,12 @@
 .prideflag[data-flag="queer-chevron"][data-orientation="vertical"] {
   --prideflag-overlay: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201%201%22%20preserveAspectRatio%3D%22none%22%3E%3Cpolygon%20fill%3D%22%23bb7fc7%22%20points%3D%220.5%2C0.6354%200%2C0.3542%200%2C0.1979%200.5%2C0.4792%201%2C0.1979%201%2C0.3542%22%2F%3E%3Cpolygon%20fill%3D%22%2368436a%22%20points%3D%220.5%2C0.8854%200%2C0.6042%200%2C0.4479%200.5%2C0.7292%201%2C0.4479%201%2C0.6042%22%2F%3E%3C%2Fsvg%3E') 0 0 / 100% 100% no-repeat;
 }
+
+.prideflag[data-flag="lesbian-labrys"] {
+  --prideflag-stops: #993399, #993399;
+  --prideflag-overlay: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-0.5%20-0.5%201%201%22%20width%3D%22100%22%20height%3D%22100%22%3E%3Cg%20transform%3D%22matrix%280%20-1%201%200%200%200%29%22%3E%3Cpolygon%20fill%3D%22%23000000%22%20points%3D%22-0.4417%2C-0.3834%200.4417%2C-0.3834%200%2C0.3833%22%2F%3E%3Cpath%20fill%3D%22%23ffffff%22%20d%3D%22M-0.012%20-0.21H0.012V0.26H-0.012Z%22%2F%3E%3Cpath%20fill%3D%22%23ffffff%22%20d%3D%22M0.015%20-0.17Q0.1%20-0.17%200.19%20-0.27Q0.25%20-0.12%200.19%200.03Q0.1%20-0.07%200.015%20-0.07Z%22%2F%3E%3Cpath%20fill%3D%22%23ffffff%22%20d%3D%22M-0.015%20-0.17Q-0.1%20-0.17%20-0.19%20-0.27Q-0.25%20-0.12%20-0.19%200.03Q-0.1%20-0.07%20-0.015%20-0.07Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E') center / 100% auto no-repeat;
+}
+
+.prideflag[data-flag="lesbian-labrys"][data-orientation="vertical"] {
+  --prideflag-overlay: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-0.5%20-0.5%201%201%22%20width%3D%22100%22%20height%3D%22100%22%3E%3Cpolygon%20fill%3D%22%23000000%22%20points%3D%22-0.4417%2C-0.3834%200.4417%2C-0.3834%200%2C0.3833%22%2F%3E%3Cpath%20fill%3D%22%23ffffff%22%20d%3D%22M-0.012%20-0.21H0.012V0.26H-0.012Z%22%2F%3E%3Cpath%20fill%3D%22%23ffffff%22%20d%3D%22M0.015%20-0.17Q0.1%20-0.17%200.19%20-0.27Q0.25%20-0.12%200.19%200.03Q0.1%20-0.07%200.015%20-0.07Z%22%2F%3E%3Cpath%20fill%3D%22%23ffffff%22%20d%3D%22M-0.015%20-0.17Q-0.1%20-0.17%20-0.19%20-0.27Q-0.25%20-0.12%20-0.19%200.03Q-0.1%20-0.07%20-0.015%20-0.07Z%22%2F%3E%3C%2Fsvg%3E') center / auto 100% no-repeat;
+}

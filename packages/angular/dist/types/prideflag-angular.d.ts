@@ -157,6 +157,7 @@ declare const stops: {
     readonly polyamorous: string;
     readonly ally: string;
     readonly 'queer-chevron': string;
+    readonly 'lesbian-labrys': string;
 };
 /** Other names that map to a flag name. */
 declare const aliases: {
