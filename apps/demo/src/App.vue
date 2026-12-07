@@ -41,17 +41,19 @@
           mirror
         </label>
         <label>
-          ratio
-          <select v-model="ratio" data-testid="ratio-select">
-            <option :value="undefined">none: sized by class</option>
-            <option v-for="r in flagRatios" :key="r.ratio" :value="r.ratio">{{ r.ratio }} ({{ r.use }})</option>
-          </select>
+          repeat
+          <input v-model.number="repeat" type="number" min="1" max="12" data-testid="repeat-input" />
+        </label>
+        <label>
+          start
+          <input v-model.number="start" type="number" step="15" data-testid="start-input" :disabled="pattern !== 'conic'" />
+          deg
         </label>
       </div>
       <p v-if="pattern !== 'stripes' && !supportsPattern(flag)" class="hint">
         {{ flag }} has a shape along the hoist or across the flag, so it stays striped.
       </p>
-      <div class="live-row" :class="{ 'by-ratio': ratio }">
+      <div class="live-row">
         <figure v-for="v in versions" :key="v.id">
           <Copyable :text="tag(v.id, current)" :what="`${v.name} code for ${flag}`">
             <Flag
@@ -61,7 +63,8 @@
               :label="label || undefined"
               :pattern="pattern"
               :mirror="mirror"
-              :ratio="ratio"
+              :repeat="repeat"
+              :start="start"
               cls="live"
             />
           </Copyable>
@@ -73,42 +76,16 @@
     <section>
       <h2>Patterns</h2>
       <p>
-        <code>conic</code> turns the stripes around the centre, starting at the hoist side; <code>radial</code> puts the
-        first stripe in the middle. <code>mirror</code> runs the colours out and back, so a conic flag goes down one half
-        and up the other. Flags with a triangle or chevron at the hoist stay striped. Shown for {{ flag }}.
+        <code>conic</code> turns the stripes around the centre, clockwise from the hoist side; <code>start</code> turns
+        where it begins. <code>mirror</code> reverses the colours and <code>repeat</code> runs them several times, in
+        either pattern. Flags with a triangle or chevron at the hoist stay striped. Shown for {{ flag }}.
       </p>
       <div class="live-row">
         <figure v-for="look in looks" :key="look.name">
-          <Copyable :text="tag('vue', { ...current, ...look.props, ratio: undefined })" :what="`Vue code for ${flag}, ${look.name}`">
+          <Copyable :text="tag('vue', { ...current, ...look.props })" :what="`Vue code for ${flag}, ${look.name}`">
             <Flag version="vue" :flag="flag" :orientation="orientation" v-bind="look.props" cls="live" />
           </Copyable>
           <figcaption>{{ look.name }}</figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section>
-      <h2>Ratios</h2>
-      <p>
-        <code>ratio</code> is height to width and sets the CSS <code>aspect-ratio</code>, so only a width or a height is
-        needed. Common national flag ratios, then strips for bars and separators. Shown for {{ flag }}, 3rem high.
-      </p>
-      <div class="ratio-row">
-        <figure v-for="r in flagRatios" :key="r.ratio">
-          <Copyable :text="tag('vue', { ...current, ratio: r.ratio })" :what="`Vue code for ${flag} at ${r.ratio}`">
-            <Flag
-              version="vue"
-              :flag="flag"
-              :orientation="orientation"
-              :pattern="pattern"
-              :mirror="mirror"
-              :ratio="r.ratio"
-              cls="ratio"
-            />
-          </Copyable>
-          <figcaption>
-            <code>{{ r.ratio }}</code> {{ r.use }}
-          </figcaption>
         </figure>
       </div>
     </section>
@@ -147,6 +124,15 @@
           <input v-model="customMirror" type="checkbox" data-testid="custom-mirror" />
           mirror
         </label>
+        <label>
+          repeat
+          <input v-model.number="customRepeat" type="number" min="1" max="12" data-testid="custom-repeat" />
+        </label>
+        <label>
+          start
+          <input v-model.number="customStart" type="number" step="15" data-testid="custom-start" :disabled="customPattern !== 'conic'" />
+          deg
+        </label>
       </div>
       <pre v-if="overlayPreset.source" class="hint"><code>overlay: {{ overlayPreset.source }}</code></pre>
       <p v-if="!customValid" class="hint failed">
@@ -161,6 +147,8 @@
               :orientation="customOrientation"
               :pattern="customPattern"
               :mirror="customMirror"
+              :repeat="customRepeat"
+              :start="customStart"
               cls="live"
             />
           </Copyable>
@@ -188,6 +176,15 @@
         <label>
           <input v-model="tableMirror" type="checkbox" data-testid="table-mirror" />
           mirror
+        </label>
+        <label>
+          repeat
+          <input v-model.number="tableRepeat" type="number" min="1" max="12" data-testid="table-repeat" />
+        </label>
+        <label>
+          start
+          <input v-model.number="tableStart" type="number" step="15" data-testid="table-start" :disabled="tablePattern !== 'conic'" />
+          deg
         </label>
       </p>
       <table>
@@ -228,7 +225,6 @@ import { computed, ref } from 'vue'
 import {
   baseFlags,
   flagNames,
-  flagRatios,
   parseFlag,
   resolveFlag,
   shapes,
@@ -237,7 +233,6 @@ import {
   type CustomFlag,
   type FlagName,
   type FlagOverlay,
-  type FlagRatio,
   type Orientation,
   type Pattern,
 } from '@prideflag/vue'
@@ -252,32 +247,46 @@ const orientation = ref<Orientation>('vertical')
 const label = ref('')
 const pattern = ref<Pattern>('stripes')
 const mirror = ref(false)
-const ratio = ref<FlagRatio | undefined>(undefined)
-const patterns: Pattern[] = ['stripes', 'conic', 'radial']
+const repeat = ref(1)
+const start = ref(0)
+const patterns: Pattern[] = ['stripes', 'conic']
 const tableOrientation = ref<Orientation>('horizontal')
 const tablePattern = ref<Pattern>('stripes')
 const tableMirror = ref(false)
-const table = computed(() => ({ orientation: tableOrientation.value, pattern: tablePattern.value, mirror: tableMirror.value }))
+const tableRepeat = ref(1)
+const tableStart = ref(0)
+const table = computed(() => ({
+  orientation: tableOrientation.value,
+  pattern: tablePattern.value,
+  mirror: tableMirror.value,
+  repeat: tableRepeat.value,
+  start: tableStart.value,
+}))
 const current = computed(() => ({
   flag: flag.value,
   orientation: orientation.value,
   label: label.value || undefined,
   pattern: pattern.value,
   mirror: mirror.value,
-  ratio: ratio.value,
+  repeat: repeat.value,
+  start: start.value,
 }))
-const looks: { name: string; props: { pattern: Pattern; mirror: boolean } }[] = [
-  { name: 'stripes', props: { pattern: 'stripes', mirror: false } },
-  { name: 'stripes, mirror', props: { pattern: 'stripes', mirror: true } },
-  { name: 'conic', props: { pattern: 'conic', mirror: false } },
-  { name: 'conic, mirror', props: { pattern: 'conic', mirror: true } },
-  { name: 'radial', props: { pattern: 'radial', mirror: false } },
-  { name: 'radial, mirror', props: { pattern: 'radial', mirror: true } },
+const looks: { name: string; props: { pattern: Pattern; mirror: boolean; repeat: number; start: number } }[] = [
+  { name: 'stripes', props: { pattern: 'stripes', mirror: false, repeat: 1, start: 0 } },
+  { name: 'mirror', props: { pattern: 'stripes', mirror: true, repeat: 1, start: 0 } },
+  { name: 'repeat 3', props: { pattern: 'stripes', mirror: false, repeat: 3, start: 0 } },
+  { name: 'conic', props: { pattern: 'conic', mirror: false, repeat: 1, start: 0 } },
+  { name: 'conic, start 90', props: { pattern: 'conic', mirror: false, repeat: 1, start: 90 } },
+  { name: 'conic, mirror', props: { pattern: 'conic', mirror: true, repeat: 1, start: 0 } },
+  { name: 'conic, repeat 2', props: { pattern: 'conic', mirror: false, repeat: 2, start: 0 } },
+  { name: 'conic, repeat 4, start 45', props: { pattern: 'conic', mirror: false, repeat: 4, start: 45 } },
 ]
 const customText = ref('#0b3954, #087e8b, #bfd7ea, #bfd7ea, #ff5a5f')
 const customOrientation = ref<Orientation>('horizontal')
 const customPattern = ref<Pattern>('stripes')
 const customMirror = ref(false)
+const customRepeat = ref(1)
+const customStart = ref(0)
 // Each preset's source is what the copied code shows; keep it in step with its overlay.
 const heart =
   'M0 0.28C-0.2 0.12-0.32 0-0.32-0.12C-0.32-0.24-0.22-0.3-0.14-0.3C-0.07-0.3-0.02-0.26 0-0.2C0.02-0.26 0.07-0.3 0.14-0.3C0.22-0.3 0.32-0.24 0.32-0.12C0.32 0 0.2 0.12 0 0.28Z'
@@ -323,6 +332,8 @@ const custom = computed(() => ({
   orientation: customOrientation.value,
   pattern: customPattern.value,
   mirror: customMirror.value,
+  repeat: customRepeat.value,
+  start: customStart.value,
   overlaySource: overlayPreset.value.source,
 }))
 const isBase = (name: FlagName) => (baseFlags as string[]).includes(name)
@@ -376,19 +387,8 @@ td small {
   height: 4.8rem;
   border: 1px solid #ddd;
 }
-/* With a ratio the flags set their own height. On the row, so the islands, mounted once, follow too. */
-.live-row.by-ratio .live {
-  height: auto;
-}
-.ratio-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 1rem 1.5rem;
-}
-.ratio {
-  height: 3rem;
-  border: 1px solid #ddd;
+.controls input[type='number'] {
+  width: 4em;
 }
 .cell {
   width: 4rem;

@@ -3,7 +3,6 @@
     prideflagState,
     type CustomFlag,
     type FlagName,
-    type FlagRatio,
     type Orientation,
     type Pattern,
   } from './core.js'
@@ -14,7 +13,8 @@
     label = undefined,
     pattern = 'stripes',
     mirror = false,
-    ratio = undefined,
+    repeat = 1,
+    start = 0,
     class: className = '',
     ...rest
   }: {
@@ -23,17 +23,19 @@
     orientation?: Orientation
     /** Accessible name. Without it the flag is treated as decorative. */
     label?: string
-    /** stripes (default), conic or radial. */
+    /** stripes (default) or conic. */
     pattern?: Pattern
-    /** Colours go out and back: first to last, then last to first. */
+    /** The colours in reverse order: the flag's mirror image. */
     mirror?: boolean
-    /** Height to width, e.g. `2:3`. */
-    ratio?: FlagRatio
+    /** How many times the colours run, 1 (default) to 100. */
+    repeat?: number
+    /** For conic: degrees clockwise from the usual starting point. */
+    start?: number
     class?: string
     [attribute: string]: unknown
   } = $props()
 
-  const state = $derived(prideflagState({ flag, orientation, label, pattern, mirror, ratio }))
+  const state = $derived(prideflagState({ flag, orientation, label, pattern, mirror, repeat, start }))
 </script>
 
 <div
@@ -42,5 +44,4 @@
   {...state.data}
   class={className ? `prideflag ${className}` : 'prideflag'}
   style:background={state.background}
-  style:aspect-ratio={state.aspectRatio}
 ></div>

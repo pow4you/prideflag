@@ -24,9 +24,14 @@ function formatBands(bands) {
   ).join(", ");
 }
 function mirrorBands(bands) {
-  const there = bands.map(({ colour, start, end }) => ({ colour, start: start / 2, end: end / 2 }));
-  const back = [...bands].reverse().map(({ colour, start, end }) => ({ colour, start: 100 - end / 2, end: 100 - start / 2 }));
-  return [...there, ...back];
+  return [...bands].reverse().map(({ colour, start, end }) => ({ colour, start: 100 - end, end: 100 - start }));
+}
+function repeatBands(bands, times) {
+  const out = [];
+  for (let k = 0; k < times; k++) {
+    for (const { colour, start, end } of bands) out.push({ colour, start: (k * 100 + start) / times, end: (k * 100 + end) / times });
+  }
+  return out;
 }
 const UNSAFE_COLOUR = /[;:{}<>"'\\]|^\s*$/;
 function isSafeColour(colour) {
@@ -91,13 +96,26 @@ function overlayLayers(overlay, orientation = "horizontal") {
   }
   return layers;
 }
+function repeatCount(value) {
+  const n = typeof value === "string" ? Number(value) : value;
+  return typeof n === "number" && Number.isInteger(n) && n >= 1 ? Math.min(n, 100) : 1;
+}
+function startAngle(value) {
+  const n = typeof value === "string" && value.trim() !== "" ? Number(value) : value;
+  return typeof n === "number" && Number.isFinite(n) ? n : 0;
+}
+function applyColourOptions(bands, { mirror, repeat }) {
+  const mirrored = mirror ? mirrorBands(bands) : bands;
+  const times = repeatCount(repeat);
+  return times > 1 ? repeatBands(mirrored, times) : mirrored;
+}
 function stripeStops(colours, options = {}) {
   if (!Array.isArray(colours) || colours.length === 0) return void 0;
   const cleaned = colours.map((c) => typeof c === "string" ? c.trim() : "");
   if (!cleaned.every(isSafeColour)) return void 0;
   const size = 100 / cleaned.length;
   const bands = cleaned.map((colour, i) => ({ colour, start: i * size, end: (i + 1) * size }));
-  return formatBands(options.mirror ? mirrorBands(bands) : bands);
+  return formatBands(applyColourOptions(bands, options));
 }
 function mirrorStops(colourStops) {
   return formatBands(mirrorBands(parseBands(colourStops)));
@@ -341,8 +359,8 @@ const orientationAngles = {
   vertical: "0.5turn"
 };
 const conicStarts = {
-  horizontal: "0.75turn",
-  vertical: "0turn"
+  horizontal: 270,
+  vertical: 0
 };
 function parts(flag) {
   if (Array.isArray(flag)) return { colourStops: stripeStops(flag) };
@@ -358,57 +376,45 @@ function supportsPattern(flag) {
   return Boolean(colourStops) && !(overlay == null ? void 0 : overlay.hoist) && !(overlay == null ? void 0 : overlay.full);
 }
 function resolvePattern(flag, pattern) {
-  if (pattern !== "conic" && pattern !== "radial") return "stripes";
+  if (pattern !== "conic") return "stripes";
   return supportsPattern(flag) ? pattern : "stripes";
 }
-function flagGradient(flag, orientation = "horizontal", options = {}) {
-  const { colourStops, overlay } = parts(flag);
+function flagColours(flag, options = {}) {
+  const { colourStops } = parts(flag);
   if (!colourStops) return void 0;
+  if (!options.mirror && repeatCount(options.repeat) === 1) return colourStops;
+  return formatBands(applyColourOptions(parseBands(colourStops), options));
+}
+function conicFrom(orientation = "horizontal", start = 0) {
+  const base = conicStarts[orientation === "vertical" ? "vertical" : "horizontal"];
+  return `${+(base + startAngle(start)).toFixed(2)}deg`;
+}
+function flagGradient(flag, orientation = "horizontal", options = {}) {
+  const colours = flagColours(flag, options);
+  if (!colours) return void 0;
+  const { overlay } = parts(flag);
   const resolved = orientation === "vertical" ? "vertical" : "horizontal";
-  const colours = options.mirror ? formatBands(mirrorBands(parseBands(colourStops))) : colourStops;
-  const pattern = resolvePattern(flag, options.pattern);
-  const gradient = pattern === "conic" ? `conic-gradient(from ${conicStarts[resolved]}, ${colours})` : pattern === "radial" ? `radial-gradient(circle closest-side, ${colours})` : `linear-gradient(${orientationAngles[resolved]}, ${colours})`;
+  const gradient = resolvePattern(flag, options.pattern) === "conic" ? `conic-gradient(from ${conicFrom(resolved, options.start ?? 0)}, ${colours})` : `linear-gradient(${orientationAngles[resolved]}, ${colours})`;
   return [...overlayLayers(overlay, resolved), gradient].join(", ");
 }
-const flagRatios = [
-  { ratio: "1:1", use: "square, e.g. Switzerland" },
-  { ratio: "2:3", use: "most pride flags; e.g. France, Italy, Japan" },
-  { ratio: "3:5", use: "e.g. Germany" },
-  { ratio: "1:2", use: "e.g. United Kingdom, Canada, Australia" },
-  { ratio: "10:19", use: "United States" },
-  { ratio: "5:8", use: "e.g. Sweden" },
-  { ratio: "13:15", use: "Belgium" },
-  { ratio: "28:37", use: "Denmark" },
-  { ratio: "1:4", use: "strip" },
-  { ratio: "1:6", use: "strip" },
-  { ratio: "1:8", use: "strip" },
-  { ratio: "1:12", use: "strip" },
-  { ratio: "1:16", use: "strip" },
-  { ratio: "1:24", use: "strip" }
-];
-const RATIO = /^\s*(\d+(?:\.\d+)?)\s*:\s*(\d+(?:\.\d+)?)\s*$/;
-function aspectRatio(ratio) {
-  const match = typeof ratio === "string" ? RATIO.exec(ratio) : null;
-  if (!match) return void 0;
-  const [height, width] = [Number(match[1]), Number(match[2])];
-  if (!(height > 0 && width > 0)) return void 0;
-  return `${width} / ${height}`;
-}
-function prideflagState({ flag, orientation, label, pattern, mirror, ratio }) {
+function prideflagState({ flag, orientation, label, pattern, mirror, repeat, start }) {
   const resolved = orientation === "vertical" ? "vertical" : "horizontal";
   const drawn = resolvePattern(flag, pattern);
   const mirrored = mirror === true || mirror === "";
+  const times = repeatCount(repeat);
+  const degrees = startAngle(start);
   const name = typeof flag === "string" ? flag : flag ? "custom" : "";
   const data = { "data-flag": name, "data-orientation": resolved };
   if (drawn !== "stripes") data["data-pattern"] = drawn;
   if (mirrored) data["data-mirror"] = "";
   return {
     name,
-    background: flagGradient(flag, resolved, { pattern: drawn, mirror: mirrored }),
-    aspectRatio: aspectRatio(ratio),
+    background: flagGradient(flag, resolved, { pattern: drawn, mirror: mirrored, repeat: times, start: degrees }),
     orientation: resolved,
     pattern: drawn,
     mirror: mirrored,
+    repeat: times,
+    start: degrees,
     aria: label ? { role: "img", "aria-label": label } : { "aria-hidden": "true" },
     data
   };
@@ -441,15 +447,13 @@ ${stops2}
 }`);
     return out.join("\n\n");
   });
-  const ratios = flagRatios.map(({ ratio }) => `.prideflag[data-ratio="${ratio}"] {
-  aspect-ratio: ${aspectRatio(ratio)};
-}`);
   return [
     "/* prideflag. Generated from src/flags.ts by `pnpm build`; do not edit. */",
     [
       ".prideflag {",
       `  --prideflag-angle: ${orientationAngles.horizontal};`,
-      `  --prideflag-from: ${conicStarts.horizontal};`,
+      `  --prideflag-from: ${conicStarts.horizontal}deg;`,
+      "  --prideflag-start: 0deg;",
       "  --prideflag-overlay: none;",
       "  --prideflag-colours: var(--prideflag-stops);",
       `  background: var(--prideflag-overlay), ${linear};`,
@@ -457,34 +461,34 @@ ${stops2}
     ].join("\n"),
     `.prideflag[data-orientation="vertical"] {
   --prideflag-angle: ${orientationAngles.vertical};
-  --prideflag-from: ${conicStarts.vertical};
+  --prideflag-from: ${conicStarts.vertical}deg;
 }`,
     ".prideflag[data-mirror] {\n  --prideflag-colours: var(--prideflag-stops-mirror);\n}",
-    '.prideflag[data-pattern="conic"] {\n  background: var(--prideflag-overlay), conic-gradient(from var(--prideflag-from), var(--prideflag-colours));\n}',
-    '.prideflag[data-pattern="radial"] {\n  background: var(--prideflag-overlay), radial-gradient(circle closest-side, var(--prideflag-colours));\n}',
-    ...ratios,
+    '.prideflag[data-pattern="conic"] {\n  background: var(--prideflag-overlay), conic-gradient(from calc(var(--prideflag-from) + var(--prideflag-start)), var(--prideflag-colours));\n}',
     ...rules
   ].join("\n\n") + "\n";
 }
 export {
-  aspectRatio,
   baseFlags,
   buildCss,
+  conicFrom,
   conicStarts,
   flagAliases,
+  flagColours,
   flagGradient,
   flagNames,
   flagOverlays,
-  flagRatios,
   flagStops,
   mirrorStops,
   orientationAngles,
   overlayLayers,
   parseFlag,
   prideflagState,
+  repeatCount,
   resolveFlag,
   resolvePattern,
   shapes,
+  startAngle,
   stripeStops,
   supportsPattern
 };

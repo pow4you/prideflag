@@ -8,7 +8,8 @@
     :label="props.label"
     :pattern="props.pattern"
     :mirror="props.mirror"
-    :ratio="props.ratio"
+    :repeat="props.repeat"
+    :start="props.start"
   />
   <pride-flag
     v-else-if="props.version === 'element'"
@@ -19,7 +20,8 @@
     :label="props.label ?? null"
     :pattern="props.pattern ?? null"
     :mirror="props.mirror || null"
-    :ratio="props.ratio ?? null"
+    :repeat="props.repeat ?? null"
+    :start="props.start ?? null"
   ></pride-flag>
   <div
     v-else-if="props.version === 'css'"
@@ -29,7 +31,6 @@
     :data-orientation="props.orientation"
     :data-pattern="pattern"
     :data-mirror="props.mirror ? '' : undefined"
-    :data-ratio="props.ratio"
     :style="cssVars"
   ></div>
   <Island
@@ -41,7 +42,8 @@
     :label="props.label"
     :pattern="props.pattern"
     :mirror="props.mirror"
-    :ratio="props.ratio"
+    :repeat="props.repeat"
+    :start="props.start"
     :cls="props.cls"
   />
 </template>
@@ -50,18 +52,14 @@
 import { computed } from 'vue'
 import {
   Prideflag,
-  overlayLayers,
   resolvePattern,
-  stripeStops,
   type CustomFlag,
-  type CustomFlagSpec,
   type FlagName,
-  type FlagRatio,
   type Orientation,
   type Pattern,
 } from '@prideflag/vue'
 import Island from './Island.vue'
-import type { Version } from './snippets'
+import { cssVars as cssVarList, type Version } from './snippets'
 import type { IslandFramework } from './islands'
 
 const props = defineProps<{
@@ -71,7 +69,8 @@ const props = defineProps<{
   label?: string
   pattern?: Pattern
   mirror?: boolean
-  ratio?: FlagRatio
+  repeat?: number
+  start?: number
   cls: string
 }>()
 
@@ -81,17 +80,9 @@ const pattern = computed(() => {
   return drawn === 'stripes' ? undefined : drawn
 })
 
-// The CSS-only version of a custom flag: the stylesheet's custom properties, set inline.
+// The CSS-only version: custom flags, repeats and start as the stylesheet's custom properties, inline.
 const cssVars = computed(() => {
-  const flag = props.flag
-  if (typeof flag === 'string') return undefined
-  const stops = (colours: readonly string[]) => ({
-    '--prideflag-stops': stripeStops(colours),
-    ...(props.mirror ? { '--prideflag-stops-mirror': stripeStops(colours, { mirror: true }) } : {}),
-  })
-  if (Array.isArray(flag)) return stops(flag)
-  const spec = flag as CustomFlagSpec // Array.isArray doesn't narrow readonly arrays
-  const layers = overlayLayers(spec.overlay, props.orientation)
-  return { ...stops(spec.stripes), ...(layers.length ? { '--prideflag-overlay': layers.join(', ') } : {}) }
+  const vars = cssVarList(props)
+  return vars.length ? Object.fromEntries(vars) : undefined
 })
 </script>

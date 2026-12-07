@@ -14,29 +14,32 @@ export interface CustomFlagSpec {
  * How the colours are laid out:
  * - `stripes`: parallel stripes, as on the real flag.
  * - `conic`: around the centre, like the hands of a clock, starting at the top (vertical) or the
- *   left (horizontal) and going clockwise.
- * - `radial`: rings, first colour in the middle. The rings fit the shorter side; the last colour
- *   fills the rest.
+ *   left (horizontal) and going clockwise. `start` turns the starting point.
  */
-export type Pattern = 'stripes' | 'conic' | 'radial';
-export interface PatternOptions {
-    pattern?: Pattern;
-    /**
-     * Colours go out and back: first to last, then last to first. With `conic` they go down one
-     * half and up the other.
-     */
+export type Pattern = 'stripes' | 'conic';
+export interface ColourOptions {
+    /** The colours in reverse order, last first: the flag's mirror image. Shapes stay where they are. */
     mirror?: boolean;
+    /** How many times the colours run, 1 (default) to 100. Whole numbers; anything else counts as 1. */
+    repeat?: number;
 }
+export interface PatternOptions extends ColourOptions {
+    pattern?: Pattern;
+    /** For `conic`: degrees clockwise from the usual starting point. Default 0. */
+    start?: number;
+}
+/** A repeat count from a prop or attribute: a whole number from 1 to 100, else 1. */
+export declare function repeatCount(value: number | string | undefined): number;
+/** Degrees from a prop or attribute; 0 for anything that isn't a finite number. */
+export declare function startAngle(value: number | string | undefined): number;
 /**
  * Gradient colour stops for equal stripes, e.g. `stripeStops(['#f00', '#fff', '#00f'])` gives
  * `#f00 33.33%, #fff 33.33% 66.67%, #00f 66.67%`. Neighbouring stripes of the same colour are merged.
- * With `{ mirror: true }` the colours run there and back.
+ * `mirror` reverses the colours; `repeat` runs them several times.
  * Returns undefined when the list is empty or a colour contains `; : { } < > " ' \`.
  */
-export declare function stripeStops(colours: readonly string[], options?: {
-    mirror?: boolean;
-}): string | undefined;
-/** Stops that run there and back, from stops written as by stripeStops. */
+export declare function stripeStops(colours: readonly string[], options?: ColourOptions): string | undefined;
+/** The same stops in reverse order, from stops written as by stripeStops or in flagStops. */
 export declare function mirrorStops(colourStops: string): string;
 /**
  * Gradient colour stops for each flag, listed from the first stripe to the last
@@ -186,10 +189,10 @@ export declare function parseFlag(text: string): FlagName | CustomFlag;
  * vertical: stripes run top to bottom, first stripe on top (as on the real flag).
  */
 export declare const orientationAngles: Readonly<Record<Orientation, string>>;
-/** Where `conic` starts: at the top for vertical flags, at the left for horizontal ones. */
-export declare const conicStarts: Readonly<Record<Orientation, string>>;
+/** Where `conic` starts, in degrees: at the top for vertical flags, at the left for horizontal ones. */
+export declare const conicStarts: Readonly<Record<Orientation, number>>;
 /**
- * Whether `conic` and `radial` apply to a flag. They don't for flags whose design depends on a
+ * Whether `conic` applies to a flag. It doesn't for flags whose design depends on a
  * triangle or chevron at the hoist or across the flag (a `hoist` or `full` overlay); those are
  * always drawn as stripes. Symbols in the middle (a `center` overlay) are kept.
  */
@@ -197,8 +200,18 @@ export declare function supportsPattern(flag: FlagName | CustomFlag): boolean;
 /** The pattern a flag is drawn with: `stripes` when the one asked for doesn't apply to it. */
 export declare function resolvePattern(flag: FlagName | CustomFlag, pattern: Pattern | undefined): Pattern;
 /**
- * CSS `background` value for a flag name or custom flag: the colours as stripes, a conic or a
- * radial gradient, with any overlay layers on top. Undefined for an unknown name or invalid colours.
+ * Gradient stops for a flag name or custom flag, with `mirror` and `repeat` applied. For the
+ * CSS-only version, set it as `--prideflag-colours`. Undefined for an unknown name or invalid colours.
+ */
+export declare function flagColours(flag: FlagName | CustomFlag, options?: ColourOptions): string | undefined;
+/**
+ * The `from` angle of a conic flag: the orientation's starting point plus `start` degrees. Not
+ * reduced to 0-360, so it is the same value the stylesheet computes.
+ */
+export declare function conicFrom(orientation?: Orientation, start?: number | string): string;
+/**
+ * CSS `background` value for a flag name or custom flag: the colours as stripes or a conic
+ * gradient, with any overlay layers on top. Undefined for an unknown name or invalid colours.
  */
 export declare function flagGradient(flag: FlagName | CustomFlag, orientation?: Orientation, options?: PatternOptions): string | undefined;
 export {};

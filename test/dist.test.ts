@@ -102,7 +102,7 @@ describe('overlays', () => {
       `${core.overlayLayers(spec.overlay, 'vertical')[0]}, linear-gradient(0.5turn, #f00 50%, #00f 50%)`,
     )
     expect(core.parseFlag(JSON.stringify(spec))).toEqual(spec)
-    expect(core.prideflagState({ flag: spec, orientation: undefined, label: undefined, pattern: undefined, mirror: undefined, ratio: undefined }).name).toBe('custom')
+    expect(core.prideflagState({ flag: spec, orientation: undefined, label: undefined, pattern: undefined, mirror: undefined, repeat: undefined, start: undefined }).name).toBe('custom')
   })
 
   it('puts orientation-specific overlays in the stylesheet', () => {
@@ -113,66 +113,66 @@ describe('overlays', () => {
   })
 })
 
-describe('patterns and ratios', () => {
-  it('mirrors colours: first to last, then back', () => {
-    expect(core.stripeStops(['#f00', '#0f0', '#00f'], { mirror: true })).toBe(
-      '#f00 16.67%, #0f0 16.67% 33.33%, #00f 33.33% 66.67%, #0f0 66.67% 83.33%, #f00 83.33%',
-    )
-    expect(core.mirrorStops('#f00 50%, #00f 50%')).toBe('#f00 25%, #00f 25% 75%, #f00 75%')
+describe('patterns, mirror and repeat', () => {
+  it('mirrors colours: last first, each keeping its width', () => {
+    expect(core.stripeStops(['#f00', '#0f0', '#00f'], { mirror: true })).toBe('#00f 33.33%, #0f0 33.33% 66.67%, #f00 66.67%')
+    expect(core.mirrorStops(core.flagStops.bi)).toBe('#03a 37.5%, #959 37.5% 62.5%, #d07 62.5%')
     expect(core.mirrorStops('#123, #123')).toBe('#123, #123')
-    expect(core.mirrorStops('rgb(1, 2, 3) 50%, #fff 50%')).toBe('rgb(1, 2, 3) 25%, #fff 25% 75%, rgb(1, 2, 3) 75%')
+    expect(core.mirrorStops('rgb(1, 2, 3) 25%, #fff 25%')).toBe('#fff 75%, rgb(1, 2, 3) 75%')
+    expect(core.flagGradient('bi', 'vertical', { mirror: true })).toBe(`linear-gradient(0.5turn, ${core.mirrorStops(core.flagStops.bi)})`)
   })
 
-  it('draws conic from the hoist side and radial from the centre', () => {
-    expect(core.flagGradient('gay', 'horizontal', { pattern: 'conic' })).toBe(`conic-gradient(from 0.75turn, ${core.flagStops.gay})`)
-    expect(core.flagGradient('gay', 'vertical', { pattern: 'conic' })).toBe(`conic-gradient(from 0turn, ${core.flagStops.gay})`)
-    expect(core.flagGradient('gay', 'vertical', { pattern: 'radial' })).toBe(`radial-gradient(circle closest-side, ${core.flagStops.gay})`)
-    expect(core.flagGradient('gay', 'vertical', { pattern: 'radial', mirror: true })).toBe(
-      `radial-gradient(circle closest-side, ${core.mirrorStops(core.flagStops.gay)})`,
+  it('repeats the colours, merging where the ends meet', () => {
+    expect(core.stripeStops(['#f00', '#00f'], { repeat: 2 })).toBe('#f00 25%, #00f 25% 50%, #f00 50% 75%, #00f 75%')
+    expect(core.stripeStops(['#f00', '#00f'], { repeat: 2, mirror: true })).toBe('#00f 25%, #f00 25% 50%, #00f 50% 75%, #f00 75%')
+    expect(core.flagColours('trans', { repeat: 2 })).toBe(
+      '#6cf 10%, #fab 10% 20%, #fff 20% 30%, #fab 30% 40%, #6cf 40% 60%, #fab 60% 70%, #fff 70% 80%, #fab 80% 90%, #6cf 90%',
     )
+    expect(core.flagColours('gay')).toBe(core.flagStops.gay)
+    expect(core.flagColours('not-a-flag' as 'gay')).toBeUndefined()
+    expect(core.flagColours(['#f00', 'red;'], { repeat: 2 })).toBeUndefined()
+    expect([3, '3', 0, 2.5, 'x', 500, undefined, -1].map((v) => core.repeatCount(v))).toEqual([3, 3, 1, 1, 1, 100, 1, 1])
+  })
+
+  it('starts conic at the hoist side, turned by start', () => {
+    expect(core.flagGradient('gay', 'horizontal', { pattern: 'conic' })).toBe(`conic-gradient(from 270deg, ${core.flagStops.gay})`)
+    expect(core.flagGradient('gay', 'vertical', { pattern: 'conic' })).toBe(`conic-gradient(from 0deg, ${core.flagStops.gay})`)
+    expect(core.conicFrom('horizontal', 90)).toBe('360deg')
+    expect(core.conicFrom('vertical', -45)).toBe('-45deg')
+    expect(core.conicFrom('vertical', '22.5' as unknown as number)).toBe('22.5deg')
+    expect(core.conicFrom('vertical', 'x' as unknown as number)).toBe('0deg')
+    expect(core.flagGradient('gay', 'vertical', { start: 90 })).toBe(core.flagGradient('gay', 'vertical'))
   })
 
   it('keeps hoist and full-width shapes on stripes, and centre symbols on any pattern', () => {
-    for (const flag of ['progress', 'intersex-inclusive', 'ally', 'queer-chevron'] as const) {
-      if (!core.flagNames.includes(flag)) continue
+    for (const flag of ['progress', 'intersex-inclusive', 'ally', 'queer-chevron', 'polyamorous'] as const) {
       expect(core.supportsPattern(flag), flag).toBe(false)
       expect(core.flagGradient(flag, 'vertical', { pattern: 'conic' })).toBe(core.flagGradient(flag, 'vertical'))
-      expect(core.resolvePattern(flag, 'radial')).toBe('stripes')
+      expect(core.resolvePattern(flag, 'conic')).toBe('stripes')
     }
     expect(core.supportsPattern('intersex')).toBe(true)
-    expect(core.flagGradient('intersex', 'vertical', { pattern: 'radial' })).toMatch(/^url\(.*no-repeat, radial-gradient\(/)
+    expect(core.flagGradient('intersex', 'vertical', { pattern: 'conic' })).toMatch(/^url\(.*no-repeat, conic-gradient\(/)
     expect(core.supportsPattern('not-a-flag' as 'gay')).toBe(false)
-    expect(core.resolvePattern('gay', 'spiral' as 'conic')).toBe('stripes')
+    expect(core.resolvePattern('gay', 'radial' as 'conic')).toBe('stripes')
   })
 
-  it('turns height:width ratios into CSS aspect-ratio', () => {
-    expect(core.aspectRatio('2:3')).toBe('3 / 2')
-    expect(core.aspectRatio(' 10 : 19 ')).toBe('19 / 10')
-    expect(core.aspectRatio('1:12')).toBe('12 / 1')
-    expect(core.aspectRatio('1.5:2')).toBe('2 / 1.5')
-    for (const bad of [undefined, '', '3/2', '2:3;color:red', '0x:1']) expect(core.aspectRatio(bad)).toBeUndefined()
-    const ratios = core.flagRatios.map((r: { ratio: string }) => r.ratio)
-    expect(ratios).toEqual(expect.arrayContaining(['1:1', '2:3', '3:5', '1:2', '10:19', '1:4', '1:24']))
-    expect(new Set(ratios).size).toBe(ratios.length)
-  })
-
-  it('puts patterns, mirror and ratios in the stylesheet', () => {
+  it('puts pattern, start and mirror in the stylesheet', () => {
     const css = core.buildCss()
     expect(css).toContain('.prideflag[data-mirror] {\n  --prideflag-colours: var(--prideflag-stops-mirror);\n}')
-    expect(css).toContain('.prideflag[data-pattern="conic"] {')
-    expect(css).toContain('.prideflag[data-pattern="radial"] {')
+    expect(css).toContain('conic-gradient(from calc(var(--prideflag-from) + var(--prideflag-start)), var(--prideflag-colours))')
+    expect(css).toContain('--prideflag-start: 0deg;')
     expect(css).toContain(`--prideflag-stops-mirror: ${core.mirrorStops(core.flagStops.bi)};`)
-    for (const { ratio } of core.flagRatios) expect(css).toContain(`.prideflag[data-ratio="${ratio}"] {\n  aspect-ratio: ${core.aspectRatio(ratio)};\n}`)
     expect(css).toContain('.prideflag[data-flag="progress"][data-pattern]')
     expect(css).not.toContain('.prideflag[data-flag="intersex"][data-pattern]')
+    expect(css).not.toMatch(/radial|aspect-ratio/)
   })
 
   it('server-renders the new props', async () => {
-    const html = await render({ flag: 'trans', orientation: 'vertical', pattern: 'conic', mirror: true, ratio: '2:3' })
+    const options = { pattern: 'conic', mirror: true, repeat: 2, start: 45 } as const
+    const html = await render({ flag: 'bi', orientation: 'vertical', ...options })
     expect(html).toContain('data-pattern="conic"')
     expect(html).toMatch(/ data-mirror(="")? /)
-    expect(html).toContain(`background:${core.flagGradient('trans', 'vertical', { pattern: 'conic', mirror: true })};`)
-    expect(html).toContain('aspect-ratio:3 / 2;')
+    expect(html).toContain(`background:${core.flagGradient('bi', 'vertical', options)};`)
     const progress = await render({ flag: 'progress', pattern: 'conic' })
     expect(progress).not.toContain('data-pattern')
   })

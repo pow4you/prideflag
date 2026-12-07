@@ -54,29 +54,32 @@ interface CustomFlagSpec {
  * How the colours are laid out:
  * - `stripes`: parallel stripes, as on the real flag.
  * - `conic`: around the centre, like the hands of a clock, starting at the top (vertical) or the
- *   left (horizontal) and going clockwise.
- * - `radial`: rings, first colour in the middle. The rings fit the shorter side; the last colour
- *   fills the rest.
+ *   left (horizontal) and going clockwise. `start` turns the starting point.
  */
-type Pattern = 'stripes' | 'conic' | 'radial';
-interface PatternOptions {
-    pattern?: Pattern;
-    /**
-     * Colours go out and back: first to last, then last to first. With `conic` they go down one
-     * half and up the other.
-     */
+type Pattern = 'stripes' | 'conic';
+interface ColourOptions {
+    /** The colours in reverse order, last first: the flag's mirror image. Shapes stay where they are. */
     mirror?: boolean;
+    /** How many times the colours run, 1 (default) to 100. Whole numbers; anything else counts as 1. */
+    repeat?: number;
 }
+interface PatternOptions extends ColourOptions {
+    pattern?: Pattern;
+    /** For `conic`: degrees clockwise from the usual starting point. Default 0. */
+    start?: number;
+}
+/** A repeat count from a prop or attribute: a whole number from 1 to 100, else 1. */
+declare function repeatCount(value: number | string | undefined): number;
+/** Degrees from a prop or attribute; 0 for anything that isn't a finite number. */
+declare function startAngle(value: number | string | undefined): number;
 /**
  * Gradient colour stops for equal stripes, e.g. `stripeStops(['#f00', '#fff', '#00f'])` gives
  * `#f00 33.33%, #fff 33.33% 66.67%, #00f 66.67%`. Neighbouring stripes of the same colour are merged.
- * With `{ mirror: true }` the colours run there and back.
+ * `mirror` reverses the colours; `repeat` runs them several times.
  * Returns undefined when the list is empty or a colour contains `; : { } < > " ' \`.
  */
-declare function stripeStops(colours: readonly string[], options?: {
-    mirror?: boolean;
-}): string | undefined;
-/** Stops that run there and back, from stops written as by stripeStops. */
+declare function stripeStops(colours: readonly string[], options?: ColourOptions): string | undefined;
+/** The same stops in reverse order, from stops written as by stripeStops or in flagStops. */
 declare function mirrorStops(colourStops: string): string;
 /**
  * Gradient colour stops for each flag, listed from the first stripe to the last
@@ -226,10 +229,10 @@ declare function parseFlag(text: string): FlagName | CustomFlag;
  * vertical: stripes run top to bottom, first stripe on top (as on the real flag).
  */
 declare const orientationAngles: Readonly<Record<Orientation, string>>;
-/** Where `conic` starts: at the top for vertical flags, at the left for horizontal ones. */
-declare const conicStarts: Readonly<Record<Orientation, string>>;
+/** Where `conic` starts, in degrees: at the top for vertical flags, at the left for horizontal ones. */
+declare const conicStarts: Readonly<Record<Orientation, number>>;
 /**
- * Whether `conic` and `radial` apply to a flag. They don't for flags whose design depends on a
+ * Whether `conic` applies to a flag. It doesn't for flags whose design depends on a
  * triangle or chevron at the hoist or across the flag (a `hoist` or `full` overlay); those are
  * always drawn as stripes. Symbols in the middle (a `center` overlay) are kept.
  */
@@ -237,65 +240,20 @@ declare function supportsPattern(flag: FlagName | CustomFlag): boolean;
 /** The pattern a flag is drawn with: `stripes` when the one asked for doesn't apply to it. */
 declare function resolvePattern(flag: FlagName | CustomFlag, pattern: Pattern | undefined): Pattern;
 /**
- * CSS `background` value for a flag name or custom flag: the colours as stripes, a conic or a
- * radial gradient, with any overlay layers on top. Undefined for an unknown name or invalid colours.
+ * Gradient stops for a flag name or custom flag, with `mirror` and `repeat` applied. For the
+ * CSS-only version, set it as `--prideflag-colours`. Undefined for an unknown name or invalid colours.
+ */
+declare function flagColours(flag: FlagName | CustomFlag, options?: ColourOptions): string | undefined;
+/**
+ * The `from` angle of a conic flag: the orientation's starting point plus `start` degrees. Not
+ * reduced to 0-360, so it is the same value the stylesheet computes.
+ */
+declare function conicFrom(orientation?: Orientation, start?: number | string): string;
+/**
+ * CSS `background` value for a flag name or custom flag: the colours as stripes or a conic
+ * gradient, with any overlay layers on top. Undefined for an unknown name or invalid colours.
  */
 declare function flagGradient(flag: FlagName | CustomFlag, orientation?: Orientation, options?: PatternOptions): string | undefined;
-
-/**
- * Height to width, the way flag ratios are usually written: `2:3` is 2 high and 3 wide.
- * Any `height:width` works; these are the common ones.
- */
-type FlagRatio = (typeof flagRatios)[number]['ratio'] | `${number}:${number}`;
-/** Common flag ratios, then strips: long thin bars for headers, dividers and badges. */
-declare const flagRatios: readonly [{
-    readonly ratio: "1:1";
-    readonly use: "square, e.g. Switzerland";
-}, {
-    readonly ratio: "2:3";
-    readonly use: "most pride flags; e.g. France, Italy, Japan";
-}, {
-    readonly ratio: "3:5";
-    readonly use: "e.g. Germany";
-}, {
-    readonly ratio: "1:2";
-    readonly use: "e.g. United Kingdom, Canada, Australia";
-}, {
-    readonly ratio: "10:19";
-    readonly use: "United States";
-}, {
-    readonly ratio: "5:8";
-    readonly use: "e.g. Sweden";
-}, {
-    readonly ratio: "13:15";
-    readonly use: "Belgium";
-}, {
-    readonly ratio: "28:37";
-    readonly use: "Denmark";
-}, {
-    readonly ratio: "1:4";
-    readonly use: "strip";
-}, {
-    readonly ratio: "1:6";
-    readonly use: "strip";
-}, {
-    readonly ratio: "1:8";
-    readonly use: "strip";
-}, {
-    readonly ratio: "1:12";
-    readonly use: "strip";
-}, {
-    readonly ratio: "1:16";
-    readonly use: "strip";
-}, {
-    readonly ratio: "1:24";
-    readonly use: "strip";
-}];
-/**
- * The CSS `aspect-ratio` (width / height) for a flag ratio, e.g. `3 / 2` for `2:3`.
- * Undefined for anything that isn't two positive numbers.
- */
-declare function aspectRatio(ratio: FlagRatio | string | undefined): string | undefined;
 
 interface PrideflagInput {
     /** A flag name, or a flag of your own. */
@@ -303,12 +261,14 @@ interface PrideflagInput {
     orientation?: Orientation;
     /** Accessible name. Without it the flag is treated as decorative. */
     label?: string;
-    /** stripes (default), conic or radial. */
+    /** stripes (default) or conic. */
     pattern?: Pattern;
-    /** Colours go out and back: first to last, then last to first. */
+    /** The colours in reverse order: the flag's mirror image. */
     mirror?: boolean;
-    /** Height to width, e.g. `2:3`. Sets the CSS aspect-ratio, so only a width or a height is needed. */
-    ratio?: FlagRatio | string;
+    /** How many times the colours run, 1 (default) to 100. */
+    repeat?: number | string;
+    /** For conic: degrees clockwise from the usual starting point. */
+    start?: number | string;
 }
 interface PrideflagAria {
     role?: 'img';
@@ -319,7 +279,7 @@ interface PrideflagData {
     'data-flag': string;
     'data-orientation': Orientation;
     /** Absent for stripes. */
-    'data-pattern'?: 'conic' | 'radial';
+    'data-pattern'?: 'conic';
     /** Absent unless mirrored. */
     'data-mirror'?: '';
 }
@@ -328,27 +288,28 @@ interface PrideflagState {
     name: string;
     /** CSS `background` value, undefined for an unknown flag or invalid colours. */
     background: string | undefined;
-    /** CSS `aspect-ratio` value, undefined without a valid ratio. */
-    aspectRatio: string | undefined;
     orientation: Orientation;
     /** The pattern drawn: `stripes` when the one asked for doesn't apply to the flag. */
     pattern: Pattern;
     mirror: boolean;
+    repeat: number;
+    start: number;
     /** Attributes for the root element. A key that is absent must be removed. */
     aria: PrideflagAria;
     /** data-* attributes for the root element, the same as the CSS-only markup uses. */
     data: PrideflagData;
 }
 /** Everything a wrapper needs to render one flag. Each wrapper applies it to its root element. */
-declare function prideflagState({ flag, orientation, label, pattern, mirror, ratio }: PrideflagInput): PrideflagState;
+declare function prideflagState({ flag, orientation, label, pattern, mirror, repeat, start }: PrideflagInput): PrideflagState;
 
 /**
  * Stylesheet for using the flags without JavaScript:
- * <div class="prideflag" data-flag="trans" data-orientation="vertical" data-pattern="conic" data-mirror data-ratio="2:3"></div>
- * The markup is the same as the root element the components render. A flag of your own sets
- * `--prideflag-stops` (and `--prideflag-stops-mirror` for data-mirror), and `--prideflag-overlay`
- * for shapes, inline or in a rule for its own `data-flag`. `stripeStops()`, `mirrorStops()` and
- * `overlayLayers()` give the values. Written to dist/prideflag.css at build time.
+ * <div class="prideflag" data-flag="trans" data-orientation="vertical" data-pattern="conic" data-mirror></div>
+ * The markup is the same as the root element the components render. `--prideflag-start` turns a
+ * conic flag (e.g. `90deg`). For repeats, set `--prideflag-colours` to what `flagColours()` gives.
+ * A flag of your own sets `--prideflag-stops` (and `--prideflag-stops-mirror` for data-mirror), and
+ * `--prideflag-overlay` for shapes, inline or in a rule for its own `data-flag`. `stripeStops()`,
+ * `mirrorStops()` and `overlayLayers()` give the values. Written to dist/prideflag.css at build time.
  */
 declare function buildCss(): string;
 
@@ -358,20 +319,22 @@ declare function buildCss(): string;
  */
 declare class Prideflag {
     /** A flag name, or a flag of your own. */
-    readonly flag: _angular_core.InputSignal<CustomFlag | FlagName>;
+    readonly flag: _angular_core.InputSignal<FlagName | CustomFlag>;
     readonly orientation: _angular_core.InputSignal<Orientation>;
     /** Accessible name. Without it the flag is treated as decorative. */
     readonly label: _angular_core.InputSignal<string | undefined>;
-    /** stripes (default), conic or radial. */
+    /** stripes (default) or conic. */
     readonly pattern: _angular_core.InputSignal<Pattern>;
-    /** Colours go out and back: first to last, then last to first. A bare `mirror` attribute works. */
+    /** The colours in reverse order: the flag's mirror image. A bare `mirror` attribute works. */
     readonly mirror: _angular_core.InputSignalWithTransform<boolean, unknown>;
-    /** Height to width, e.g. `2:3`. */
-    readonly ratio: _angular_core.InputSignal<`${number}:${number}` | undefined>;
+    /** How many times the colours run, 1 (default) to 100. `repeat="3"` works. */
+    readonly repeat: _angular_core.InputSignalWithTransform<number, unknown>;
+    /** For conic: degrees clockwise from the usual starting point. `start="90"` works. */
+    readonly start: _angular_core.InputSignalWithTransform<number, unknown>;
     protected readonly state: _angular_core.Signal<_prideflag_angular.PrideflagState>;
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<Prideflag, never>;
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<Prideflag, "prideflag, [prideflag]", never, { "flag": { "alias": "flag"; "required": true; "isSignal": true; }; "orientation": { "alias": "orientation"; "required": false; "isSignal": true; }; "label": { "alias": "label"; "required": false; "isSignal": true; }; "pattern": { "alias": "pattern"; "required": false; "isSignal": true; }; "mirror": { "alias": "mirror"; "required": false; "isSignal": true; }; "ratio": { "alias": "ratio"; "required": false; "isSignal": true; }; }, {}, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<Prideflag, "prideflag, [prideflag]", never, { "flag": { "alias": "flag"; "required": true; "isSignal": true; }; "orientation": { "alias": "orientation"; "required": false; "isSignal": true; }; "label": { "alias": "label"; "required": false; "isSignal": true; }; "pattern": { "alias": "pattern"; "required": false; "isSignal": true; }; "mirror": { "alias": "mirror"; "required": false; "isSignal": true; }; "repeat": { "alias": "repeat"; "required": false; "isSignal": true; }; "start": { "alias": "start"; "required": false; "isSignal": true; }; }, {}, never, never, true, never>;
 }
 
-export { Prideflag, aspectRatio, baseFlags, buildCss, conicStarts, flagAliases, flagGradient, flagNames, flagOverlays, flagRatios, flagStops, mirrorStops, orientationAngles, overlayLayers, parseFlag, prideflagState, resolveFlag, resolvePattern, shapes, stripeStops, supportsPattern };
-export type { BaseFlagName, CustomFlag, CustomFlagSpec, FlagAlias, FlagName, FlagOverlay, FlagRatio, Orientation, Pattern, PatternOptions, PrideflagAria, PrideflagData, PrideflagInput, PrideflagState };
+export { Prideflag, baseFlags, buildCss, conicFrom, conicStarts, flagAliases, flagColours, flagGradient, flagNames, flagOverlays, flagStops, mirrorStops, orientationAngles, overlayLayers, parseFlag, prideflagState, repeatCount, resolveFlag, resolvePattern, shapes, startAngle, stripeStops, supportsPattern };
+export type { BaseFlagName, ColourOptions, CustomFlag, CustomFlagSpec, FlagAlias, FlagName, FlagOverlay, Orientation, Pattern, PatternOptions, PrideflagAria, PrideflagData, PrideflagInput, PrideflagState };

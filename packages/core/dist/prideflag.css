@@ -2,7 +2,8 @@
 
 .prideflag {
   --prideflag-angle: 0.25turn;
-  --prideflag-from: 0.75turn;
+  --prideflag-from: 270deg;
+  --prideflag-start: 0deg;
   --prideflag-overlay: none;
   --prideflag-colours: var(--prideflag-stops);
   background: var(--prideflag-overlay), linear-gradient(var(--prideflag-angle), var(--prideflag-colours));
@@ -10,7 +11,7 @@
 
 .prideflag[data-orientation="vertical"] {
   --prideflag-angle: 0.5turn;
-  --prideflag-from: 0turn;
+  --prideflag-from: 0deg;
 }
 
 .prideflag[data-mirror] {
@@ -18,501 +19,441 @@
 }
 
 .prideflag[data-pattern="conic"] {
-  background: var(--prideflag-overlay), conic-gradient(from var(--prideflag-from), var(--prideflag-colours));
-}
-
-.prideflag[data-pattern="radial"] {
-  background: var(--prideflag-overlay), radial-gradient(circle closest-side, var(--prideflag-colours));
-}
-
-.prideflag[data-ratio="1:1"] {
-  aspect-ratio: 1 / 1;
-}
-
-.prideflag[data-ratio="2:3"] {
-  aspect-ratio: 3 / 2;
-}
-
-.prideflag[data-ratio="3:5"] {
-  aspect-ratio: 5 / 3;
-}
-
-.prideflag[data-ratio="1:2"] {
-  aspect-ratio: 2 / 1;
-}
-
-.prideflag[data-ratio="10:19"] {
-  aspect-ratio: 19 / 10;
-}
-
-.prideflag[data-ratio="5:8"] {
-  aspect-ratio: 8 / 5;
-}
-
-.prideflag[data-ratio="13:15"] {
-  aspect-ratio: 15 / 13;
-}
-
-.prideflag[data-ratio="28:37"] {
-  aspect-ratio: 37 / 28;
-}
-
-.prideflag[data-ratio="1:4"] {
-  aspect-ratio: 4 / 1;
-}
-
-.prideflag[data-ratio="1:6"] {
-  aspect-ratio: 6 / 1;
-}
-
-.prideflag[data-ratio="1:8"] {
-  aspect-ratio: 8 / 1;
-}
-
-.prideflag[data-ratio="1:12"] {
-  aspect-ratio: 12 / 1;
-}
-
-.prideflag[data-ratio="1:16"] {
-  aspect-ratio: 16 / 1;
-}
-
-.prideflag[data-ratio="1:24"] {
-  aspect-ratio: 24 / 1;
+  background: var(--prideflag-overlay), conic-gradient(from calc(var(--prideflag-from) + var(--prideflag-start)), var(--prideflag-colours));
 }
 
 .prideflag[data-flag="lgbt"] {
   --prideflag-stops: #e00 16.66%, #f80 16.66% 33.33%, #fe0 33.33% 50%, #082 50% 66.66%, #05f 66.66% 83.33%, #708 83.33%;
-  --prideflag-stops-mirror: #e00 8.33%, #f80 8.33% 16.66%, #fe0 16.66% 25%, #082 25% 33.33%, #05f 33.33% 41.66%, #708 41.66% 58.34%, #05f 58.34% 66.67%, #082 66.67% 75%, #fe0 75% 83.34%, #f80 83.34% 91.67%, #e00 91.67%;
+  --prideflag-stops-mirror: #708 16.67%, #05f 16.67% 33.34%, #082 33.34% 50%, #fe0 50% 66.67%, #f80 66.67% 83.34%, #e00 83.34%;
 }
 
 .prideflag[data-flag="gay"] {
   --prideflag-stops: #097 20%, #aec 20% 40%, #fff 40% 60%, #7be 60% 80%, #427 80%;
-  --prideflag-stops-mirror: #097 10%, #aec 10% 20%, #fff 20% 30%, #7be 30% 40%, #427 40% 60%, #7be 60% 70%, #fff 70% 80%, #aec 80% 90%, #097 90%;
+  --prideflag-stops-mirror: #427 20%, #7be 20% 40%, #fff 40% 60%, #aec 60% 80%, #097 80%;
 }
 
 .prideflag[data-flag="gay-7bars"] {
   --prideflag-stops: #097 14.29%, #2da 14.29% 28.57%, #aec 28.57% 42.86%, #fff 42.86% 57.14%, #7be 57.14% 71.43%, #54c 71.43% 85.71%, #427 85.71%;
-  --prideflag-stops-mirror: #097 7.14%, #2da 7.14% 14.29%, #aec 14.29% 21.43%, #fff 21.43% 28.57%, #7be 28.57% 35.72%, #54c 35.72% 42.85%, #427 42.85% 57.15%, #54c 57.15% 64.28%, #7be 64.28% 71.43%, #fff 71.43% 78.57%, #aec 78.57% 85.72%, #2da 85.72% 92.86%, #097 92.86%;
+  --prideflag-stops-mirror: #427 14.29%, #54c 14.29% 28.57%, #7be 28.57% 42.86%, #fff 42.86% 57.14%, #aec 57.14% 71.43%, #2da 71.43% 85.71%, #097 85.71%;
 }
 
 .prideflag[data-flag="lesbian"] {
   --prideflag-stops: #d30 20%, #f95 20% 40%, #fff 40% 60%, #d6a 60% 80%, #a06 80%;
-  --prideflag-stops-mirror: #d30 10%, #f95 10% 20%, #fff 20% 30%, #d6a 30% 40%, #a06 40% 60%, #d6a 60% 70%, #fff 70% 80%, #f95 80% 90%, #d30 90%;
+  --prideflag-stops-mirror: #a06 20%, #d6a 20% 40%, #fff 40% 60%, #f95 60% 80%, #d30 80%;
 }
 
 .prideflag[data-flag="lesbian-7bars"] {
   --prideflag-stops: #d30 14.29%, #e72 14.29% 28.57%, #f95 28.57% 42.86%, #fff 42.86% 57.14%, #d6a 57.14% 71.43%, #b59 71.43% 85.71%, #a06 85.71%;
-  --prideflag-stops-mirror: #d30 7.14%, #e72 7.14% 14.29%, #f95 14.29% 21.43%, #fff 21.43% 28.57%, #d6a 28.57% 35.72%, #b59 35.72% 42.85%, #a06 42.85% 57.15%, #b59 57.15% 64.28%, #d6a 64.28% 71.43%, #fff 71.43% 78.57%, #f95 78.57% 85.72%, #e72 85.72% 92.86%, #d30 92.86%;
+  --prideflag-stops-mirror: #a06 14.29%, #b59 14.29% 28.57%, #d6a 28.57% 42.86%, #fff 42.86% 57.14%, #f95 57.14% 71.43%, #e72 71.43% 85.71%, #d30 85.71%;
 }
 
 .prideflag[data-flag="bi"],
 .prideflag[data-flag="bisexual"] {
   --prideflag-stops: #d07 37.5%, #959 37.5% 62.5%, #03a 62.5%;
-  --prideflag-stops-mirror: #d07 18.75%, #959 18.75% 31.25%, #03a 31.25% 68.75%, #959 68.75% 81.25%, #d07 81.25%;
+  --prideflag-stops-mirror: #03a 37.5%, #959 37.5% 62.5%, #d07 62.5%;
 }
 
 .prideflag[data-flag="pan"],
 .prideflag[data-flag="pansexual"] {
   --prideflag-stops: #f28 33.33%, #fd0 33.33% 66.66%, #2bf 66.66%;
-  --prideflag-stops-mirror: #f28 16.66%, #fd0 16.66% 33.33%, #2bf 33.33% 66.67%, #fd0 66.67% 83.34%, #f28 83.34%;
+  --prideflag-stops-mirror: #2bf 33.34%, #fd0 33.34% 66.67%, #f28 66.67%;
 }
 
 .prideflag[data-flag="ace"],
 .prideflag[data-flag="asexual"] {
   --prideflag-stops: #000 25%, #aaa 25% 50%, #fff 50% 75%, #808 75%;
-  --prideflag-stops-mirror: #000 12.5%, #aaa 12.5% 25%, #fff 25% 37.5%, #808 37.5% 62.5%, #fff 62.5% 75%, #aaa 75% 87.5%, #000 87.5%;
+  --prideflag-stops-mirror: #808 25%, #fff 25% 50%, #aaa 50% 75%, #000 75%;
 }
 
 .prideflag[data-flag="aro"],
 .prideflag[data-flag="aromantic"] {
   --prideflag-stops: #3a4 20%, #ad7 20% 40%, #fff 40% 60%, #bbb 60% 80%, #000 80%;
-  --prideflag-stops-mirror: #3a4 10%, #ad7 10% 20%, #fff 20% 30%, #bbb 30% 40%, #000 40% 60%, #bbb 60% 70%, #fff 70% 80%, #ad7 80% 90%, #3a4 90%;
+  --prideflag-stops-mirror: #000 20%, #bbb 20% 40%, #fff 40% 60%, #ad7 60% 80%, #3a4 80%;
 }
 
 .prideflag[data-flag="demi"] {
   --prideflag-stops: #000 20%, #fff 20% 40%, #808 40% 60%, #fff 60% 80%, #000 80%;
-  --prideflag-stops-mirror: #000 10%, #fff 10% 20%, #808 20% 30%, #fff 30% 40%, #000 40% 60%, #fff 60% 70%, #808 70% 80%, #fff 80% 90%, #000 90%;
+  --prideflag-stops-mirror: #000 20%, #fff 20% 40%, #808 40% 60%, #fff 60% 80%, #000 80%;
 }
 
 .prideflag[data-flag="trans"],
 .prideflag[data-flag="transgender"] {
   --prideflag-stops: #6cf 20%, #fab 20% 40%, #fff 40% 60%, #fab 60% 80%, #6cf 80%;
-  --prideflag-stops-mirror: #6cf 10%, #fab 10% 20%, #fff 20% 30%, #fab 30% 40%, #6cf 40% 60%, #fab 60% 70%, #fff 70% 80%, #fab 80% 90%, #6cf 90%;
+  --prideflag-stops-mirror: #6cf 20%, #fab 20% 40%, #fff 40% 60%, #fab 60% 80%, #6cf 80%;
 }
 
 .prideflag[data-flag="enby"],
 .prideflag[data-flag="non-binary"],
 .prideflag[data-flag="nonbinary"] {
   --prideflag-stops: #ff3 25%, #fff 25% 50%, #95d 50% 75%, #222 75%;
-  --prideflag-stops-mirror: #ff3 12.5%, #fff 12.5% 25%, #95d 25% 37.5%, #222 37.5% 62.5%, #95d 62.5% 75%, #fff 75% 87.5%, #ff3 87.5%;
+  --prideflag-stops-mirror: #222 25%, #95d 25% 50%, #fff 50% 75%, #ff3 75%;
 }
 
 .prideflag[data-flag="lgbt-1978"] {
   --prideflag-stops: #ff69b4 12.5%, #ff0000 12.5% 25%, #ff8e00 25% 37.5%, #ffff00 37.5% 50%, #008e00 50% 62.5%, #00c0c0 62.5% 75%, #400098 75% 87.5%, #8e008e 87.5%;
-  --prideflag-stops-mirror: #ff69b4 6.25%, #ff0000 6.25% 12.5%, #ff8e00 12.5% 18.75%, #ffff00 18.75% 25%, #008e00 25% 31.25%, #00c0c0 31.25% 37.5%, #400098 37.5% 43.75%, #8e008e 43.75% 56.25%, #400098 56.25% 62.5%, #00c0c0 62.5% 68.75%, #008e00 68.75% 75%, #ffff00 75% 81.25%, #ff8e00 81.25% 87.5%, #ff0000 87.5% 93.75%, #ff69b4 93.75%;
+  --prideflag-stops-mirror: #8e008e 12.5%, #400098 12.5% 25%, #00c0c0 25% 37.5%, #008e00 37.5% 50%, #ffff00 50% 62.5%, #ff8e00 62.5% 75%, #ff0000 75% 87.5%, #ff69b4 87.5%;
 }
 
 .prideflag[data-flag="philadelphia"] {
   --prideflag-stops: #000000 12.5%, #784f17 12.5% 25%, #e40303 25% 37.5%, #ff8c00 37.5% 50%, #ffed00 50% 62.5%, #008026 62.5% 75%, #004dff 75% 87.5%, #750787 87.5%;
-  --prideflag-stops-mirror: #000000 6.25%, #784f17 6.25% 12.5%, #e40303 12.5% 18.75%, #ff8c00 18.75% 25%, #ffed00 25% 31.25%, #008026 31.25% 37.5%, #004dff 37.5% 43.75%, #750787 43.75% 56.25%, #004dff 56.25% 62.5%, #008026 62.5% 68.75%, #ffed00 68.75% 75%, #ff8c00 75% 81.25%, #e40303 81.25% 87.5%, #784f17 87.5% 93.75%, #000000 93.75%;
+  --prideflag-stops-mirror: #750787 12.5%, #004dff 12.5% 25%, #008026 25% 37.5%, #ffed00 37.5% 50%, #ff8c00 50% 62.5%, #e40303 62.5% 75%, #784f17 75% 87.5%, #000000 87.5%;
 }
 
 .prideflag[data-flag="aroace"] {
   --prideflag-stops: #e28c00 20%, #eccd00 20% 40%, #ffffff 40% 60%, #62aedc 60% 80%, #203856 80%;
-  --prideflag-stops-mirror: #e28c00 10%, #eccd00 10% 20%, #ffffff 20% 30%, #62aedc 30% 40%, #203856 40% 60%, #62aedc 60% 70%, #ffffff 70% 80%, #eccd00 80% 90%, #e28c00 90%;
+  --prideflag-stops-mirror: #203856 20%, #62aedc 20% 40%, #ffffff 40% 60%, #eccd00 60% 80%, #e28c00 80%;
 }
 
 .prideflag[data-flag="abrosexual"] {
   --prideflag-stops: #75ca91 20%, #b3e4c7 20% 40%, #ffffff 40% 60%, #e695b5 60% 80%, #d9446a 80%;
-  --prideflag-stops-mirror: #75ca91 10%, #b3e4c7 10% 20%, #ffffff 20% 30%, #e695b5 30% 40%, #d9446a 40% 60%, #e695b5 60% 70%, #ffffff 70% 80%, #b3e4c7 80% 90%, #75ca91 90%;
+  --prideflag-stops-mirror: #d9446a 20%, #e695b5 20% 40%, #ffffff 40% 60%, #b3e4c7 60% 80%, #75ca91 80%;
 }
 
 .prideflag[data-flag="graysexual"],
 .prideflag[data-flag="greysexual"] {
   --prideflag-stops: #740194 20%, #aeb1aa 20% 40%, #ffffff 40% 60%, #aeb1aa 60% 80%, #740194 80%;
-  --prideflag-stops-mirror: #740194 10%, #aeb1aa 10% 20%, #ffffff 20% 30%, #aeb1aa 30% 40%, #740194 40% 60%, #aeb1aa 60% 70%, #ffffff 70% 80%, #aeb1aa 80% 90%, #740194 90%;
+  --prideflag-stops-mirror: #740194 20%, #aeb1aa 20% 40%, #ffffff 40% 60%, #aeb1aa 60% 80%, #740194 80%;
 }
 
 .prideflag[data-flag="omnisexual"] {
   --prideflag-stops: #fe9ace 20%, #ff53bf 20% 40%, #200044 40% 60%, #6760fe 60% 80%, #8ea6ff 80%;
-  --prideflag-stops-mirror: #fe9ace 10%, #ff53bf 10% 20%, #200044 20% 30%, #6760fe 30% 40%, #8ea6ff 40% 60%, #6760fe 60% 70%, #200044 70% 80%, #ff53bf 80% 90%, #fe9ace 90%;
+  --prideflag-stops-mirror: #8ea6ff 20%, #6760fe 20% 40%, #200044 40% 60%, #ff53bf 60% 80%, #fe9ace 80%;
 }
 
 .prideflag[data-flag="polysexual"] {
   --prideflag-stops: #f714ba 33.33%, #01d66a 33.33% 66.67%, #1594f6 66.67%;
-  --prideflag-stops-mirror: #f714ba 16.66%, #01d66a 16.66% 33.34%, #1594f6 33.34% 66.66%, #01d66a 66.66% 83.34%, #f714ba 83.34%;
+  --prideflag-stops-mirror: #1594f6 33.33%, #01d66a 33.33% 66.67%, #f714ba 66.67%;
 }
 
 .prideflag[data-flag="agender"] {
   --prideflag-stops: #000000 14.29%, #bcc4c7 14.29% 28.57%, #ffffff 28.57% 42.86%, #b7f684 42.86% 57.14%, #ffffff 57.14% 71.43%, #bcc4c7 71.43% 85.71%, #000000 85.71%;
-  --prideflag-stops-mirror: #000000 7.14%, #bcc4c7 7.14% 14.29%, #ffffff 14.29% 21.43%, #b7f684 21.43% 28.57%, #ffffff 28.57% 35.72%, #bcc4c7 35.72% 42.85%, #000000 42.85% 57.15%, #bcc4c7 57.15% 64.28%, #ffffff 64.28% 71.43%, #b7f684 71.43% 78.57%, #ffffff 78.57% 85.72%, #bcc4c7 85.72% 92.86%, #000000 92.86%;
+  --prideflag-stops-mirror: #000000 14.29%, #bcc4c7 14.29% 28.57%, #ffffff 28.57% 42.86%, #b7f684 42.86% 57.14%, #ffffff 57.14% 71.43%, #bcc4c7 71.43% 85.71%, #000000 85.71%;
 }
 
 .prideflag[data-flag="bigender"] {
   --prideflag-stops: #c479a2 14.29%, #eda5cd 14.29% 28.57%, #d6c7e8 28.57% 42.86%, #ffffff 42.86% 57.14%, #d6c7e8 57.14% 71.43%, #9ac7e8 71.43% 85.71%, #6d82d1 85.71%;
-  --prideflag-stops-mirror: #c479a2 7.14%, #eda5cd 7.14% 14.29%, #d6c7e8 14.29% 21.43%, #ffffff 21.43% 28.57%, #d6c7e8 28.57% 35.72%, #9ac7e8 35.72% 42.85%, #6d82d1 42.85% 57.15%, #9ac7e8 57.15% 64.28%, #d6c7e8 64.28% 71.43%, #ffffff 71.43% 78.57%, #d6c7e8 78.57% 85.72%, #eda5cd 85.72% 92.86%, #c479a2 92.86%;
+  --prideflag-stops-mirror: #6d82d1 14.29%, #9ac7e8 14.29% 28.57%, #d6c7e8 28.57% 42.86%, #ffffff 42.86% 57.14%, #d6c7e8 57.14% 71.43%, #eda5cd 71.43% 85.71%, #c479a2 85.71%;
 }
 
 .prideflag[data-flag="demiboy"] {
   --prideflag-stops: #7f7f7f 14.29%, #c4c4c4 14.29% 28.57%, #9ad9eb 28.57% 42.86%, #ffffff 42.86% 57.14%, #9ad9eb 57.14% 71.43%, #c4c4c4 71.43% 85.71%, #7f7f7f 85.71%;
-  --prideflag-stops-mirror: #7f7f7f 7.14%, #c4c4c4 7.14% 14.29%, #9ad9eb 14.29% 21.43%, #ffffff 21.43% 28.57%, #9ad9eb 28.57% 35.72%, #c4c4c4 35.72% 42.85%, #7f7f7f 42.85% 57.15%, #c4c4c4 57.15% 64.28%, #9ad9eb 64.28% 71.43%, #ffffff 71.43% 78.57%, #9ad9eb 78.57% 85.72%, #c4c4c4 85.72% 92.86%, #7f7f7f 92.86%;
+  --prideflag-stops-mirror: #7f7f7f 14.29%, #c4c4c4 14.29% 28.57%, #9ad9eb 28.57% 42.86%, #ffffff 42.86% 57.14%, #9ad9eb 57.14% 71.43%, #c4c4c4 71.43% 85.71%, #7f7f7f 85.71%;
 }
 
 .prideflag[data-flag="demigirl"] {
   --prideflag-stops: #7f7f7f 14.29%, #c4c4c4 14.29% 28.57%, #fdadc8 28.57% 42.86%, #ffffff 42.86% 57.14%, #fdadc8 57.14% 71.43%, #c4c4c4 71.43% 85.71%, #7f7f7f 85.71%;
-  --prideflag-stops-mirror: #7f7f7f 7.14%, #c4c4c4 7.14% 14.29%, #fdadc8 14.29% 21.43%, #ffffff 21.43% 28.57%, #fdadc8 28.57% 35.72%, #c4c4c4 35.72% 42.85%, #7f7f7f 42.85% 57.15%, #c4c4c4 57.15% 64.28%, #fdadc8 64.28% 71.43%, #ffffff 71.43% 78.57%, #fdadc8 78.57% 85.72%, #c4c4c4 85.72% 92.86%, #7f7f7f 92.86%;
+  --prideflag-stops-mirror: #7f7f7f 14.29%, #c4c4c4 14.29% 28.57%, #fdadc8 28.57% 42.86%, #ffffff 42.86% 57.14%, #fdadc8 57.14% 71.43%, #c4c4c4 71.43% 85.71%, #7f7f7f 85.71%;
 }
 
 .prideflag[data-flag="genderfluid"] {
   --prideflag-stops: #ff75a2 20%, #ffffff 20% 40%, #be18d6 40% 60%, #000000 60% 80%, #333ebd 80%;
-  --prideflag-stops-mirror: #ff75a2 10%, #ffffff 10% 20%, #be18d6 20% 30%, #000000 30% 40%, #333ebd 40% 60%, #000000 60% 70%, #be18d6 70% 80%, #ffffff 80% 90%, #ff75a2 90%;
+  --prideflag-stops-mirror: #333ebd 20%, #000000 20% 40%, #be18d6 40% 60%, #ffffff 60% 80%, #ff75a2 80%;
 }
 
 .prideflag[data-flag="genderqueer"] {
   --prideflag-stops: #b57edc 33.33%, #ffffff 33.33% 66.67%, #4a8123 66.67%;
-  --prideflag-stops-mirror: #b57edc 16.66%, #ffffff 16.66% 33.34%, #4a8123 33.34% 66.66%, #ffffff 66.66% 83.34%, #b57edc 83.34%;
+  --prideflag-stops-mirror: #4a8123 33.33%, #ffffff 33.33% 66.67%, #b57edc 66.67%;
 }
 
 .prideflag[data-flag="lesbian-sappho"] {
   --prideflag-stops: #663399 25%, #ff6699 25% 50%, #ffcc33 50% 75%, #66cc33 75%;
-  --prideflag-stops-mirror: #663399 12.5%, #ff6699 12.5% 25%, #ffcc33 25% 37.5%, #66cc33 37.5% 62.5%, #ffcc33 62.5% 75%, #ff6699 75% 87.5%, #663399 87.5%;
+  --prideflag-stops-mirror: #66cc33 25%, #ffcc33 25% 50%, #ff6699 50% 75%, #663399 75%;
 }
 
 .prideflag[data-flag="butch"] {
   --prideflag-stops: #d62c00 14.29%, #f07528 14.29% 28.57%, #ff9b57 28.57% 42.86%, #fffcee 42.86% 57.14%, #ffcd88 57.14% 71.43%, #ffad09 71.43% 85.71%, #a16f00 85.71%;
-  --prideflag-stops-mirror: #d62c00 7.14%, #f07528 7.14% 14.29%, #ff9b57 14.29% 21.43%, #fffcee 21.43% 28.57%, #ffcd88 28.57% 35.72%, #ffad09 35.72% 42.85%, #a16f00 42.85% 57.15%, #ffad09 57.15% 64.28%, #ffcd88 64.28% 71.43%, #fffcee 71.43% 78.57%, #ff9b57 78.57% 85.72%, #f07528 85.72% 92.86%, #d62c00 92.86%;
+  --prideflag-stops-mirror: #a16f00 14.29%, #ffad09 14.29% 28.57%, #ffcd88 28.57% 42.86%, #fffcee 42.86% 57.14%, #ff9b57 57.14% 71.43%, #f07528 71.43% 85.71%, #d62c00 85.71%;
 }
 
 .prideflag[data-flag="femme"] {
   --prideflag-stops: #8c25ac 14.29%, #a359bc 14.29% 28.57%, #c383d7 28.57% 42.86%, #ffffff 42.86% 57.14%, #e8bfe9 57.14% 71.43%, #cf72c2 71.43% 85.71%, #a02b96 85.71%;
-  --prideflag-stops-mirror: #8c25ac 7.14%, #a359bc 7.14% 14.29%, #c383d7 14.29% 21.43%, #ffffff 21.43% 28.57%, #e8bfe9 28.57% 35.72%, #cf72c2 35.72% 42.85%, #a02b96 42.85% 57.15%, #cf72c2 57.15% 64.28%, #e8bfe9 64.28% 71.43%, #ffffff 71.43% 78.57%, #c383d7 78.57% 85.72%, #a359bc 85.72% 92.86%, #8c25ac 92.86%;
+  --prideflag-stops-mirror: #a02b96 14.29%, #cf72c2 14.29% 28.57%, #e8bfe9 28.57% 42.86%, #ffffff 42.86% 57.14%, #c383d7 57.14% 71.43%, #a359bc 71.43% 85.71%, #8c25ac 85.71%;
 }
 
 .prideflag[data-flag="ace-spectrum"],
 .prideflag[data-flag="asexual-spectrum"] {
   --prideflag-stops: #151847 25%, #7657ae 25% 50%, #da92b4 50% 75%, #ffeced 75%;
-  --prideflag-stops-mirror: #151847 12.5%, #7657ae 12.5% 25%, #da92b4 25% 37.5%, #ffeced 37.5% 62.5%, #da92b4 62.5% 75%, #7657ae 75% 87.5%, #151847 87.5%;
+  --prideflag-stops-mirror: #ffeced 25%, #da92b4 25% 50%, #7657ae 50% 75%, #151847 75%;
 }
 
 .prideflag[data-flag="alloace"] {
   --prideflag-stops: #d50000 25%, #f85858 25% 50%, #ffffff 50% 75%, #800080 75%;
-  --prideflag-stops-mirror: #d50000 12.5%, #f85858 12.5% 25%, #ffffff 25% 37.5%, #800080 37.5% 62.5%, #ffffff 62.5% 75%, #f85858 75% 87.5%, #d50000 87.5%;
+  --prideflag-stops-mirror: #800080 25%, #ffffff 25% 50%, #f85858 50% 75%, #d50000 75%;
 }
 
 .prideflag[data-flag="oriented-aroace"] {
   --prideflag-stops: #161639 25%, #7ea2b6 25% 50%, #ffffff 50% 75%, #36aea0 75%;
-  --prideflag-stops-mirror: #161639 12.5%, #7ea2b6 12.5% 25%, #ffffff 25% 37.5%, #36aea0 37.5% 62.5%, #ffffff 62.5% 75%, #7ea2b6 75% 87.5%, #161639 87.5%;
+  --prideflag-stops-mirror: #36aea0 25%, #ffffff 25% 50%, #7ea2b6 50% 75%, #161639 75%;
 }
 
 .prideflag[data-flag="androsexual"] {
   --prideflag-stops: #00ccff 33.33%, #603524 33.33% 66.67%, #b99ae0 66.67%;
-  --prideflag-stops-mirror: #00ccff 16.66%, #603524 16.66% 33.34%, #b99ae0 33.34% 66.66%, #603524 66.66% 83.34%, #00ccff 83.34%;
+  --prideflag-stops-mirror: #b99ae0 33.33%, #603524 33.33% 66.67%, #00ccff 66.67%;
 }
 
 .prideflag[data-flag="gynesexual"] {
   --prideflag-stops: #f5a9b8 33.33%, #8f3f2b 33.33% 66.67%, #5b943a 66.67%;
-  --prideflag-stops-mirror: #f5a9b8 16.66%, #8f3f2b 16.66% 33.34%, #5b943a 33.34% 66.66%, #8f3f2b 66.66% 83.34%, #f5a9b8 83.34%;
+  --prideflag-stops-mirror: #5b943a 33.33%, #8f3f2b 33.33% 66.67%, #f5a9b8 66.67%;
 }
 
 .prideflag[data-flag="bicurious"] {
   --prideflag-stops: #f124f7 20%, #faa3fc 20% 30%, #fdc6fd 30% 40%, #ffffff 40% 60%, #c6e0fd 60% 70%, #76b5fa 70% 80%, #2d8cf7 80%;
-  --prideflag-stops-mirror: #f124f7 10%, #faa3fc 10% 15%, #fdc6fd 15% 20%, #ffffff 20% 30%, #c6e0fd 30% 35%, #76b5fa 35% 40%, #2d8cf7 40% 60%, #76b5fa 60% 65%, #c6e0fd 65% 70%, #ffffff 70% 80%, #fdc6fd 80% 85%, #faa3fc 85% 90%, #f124f7 90%;
+  --prideflag-stops-mirror: #2d8cf7 20%, #76b5fa 20% 30%, #c6e0fd 30% 40%, #ffffff 40% 60%, #fdc6fd 60% 70%, #faa3fc 70% 80%, #f124f7 80%;
 }
 
 .prideflag[data-flag="ceterosexual"] {
   --prideflag-stops: #fcf980 25%, #169c47 25% 50%, #ffffff 50% 75%, #000000 75%;
-  --prideflag-stops-mirror: #fcf980 12.5%, #169c47 12.5% 25%, #ffffff 25% 37.5%, #000000 37.5% 62.5%, #ffffff 62.5% 75%, #169c47 75% 87.5%, #fcf980 87.5%;
+  --prideflag-stops-mirror: #000000 25%, #ffffff 25% 50%, #169c47 50% 75%, #fcf980 75%;
 }
 
 .prideflag[data-flag="cupiosexual"] {
   --prideflag-stops: #9e9e9e 25%, #c8bce7 25% 50%, #ffffff 50% 75%, #fdb0da 75%;
-  --prideflag-stops-mirror: #9e9e9e 12.5%, #c8bce7 12.5% 25%, #ffffff 25% 37.5%, #fdb0da 37.5% 62.5%, #ffffff 62.5% 75%, #c8bce7 75% 87.5%, #9e9e9e 87.5%;
+  --prideflag-stops-mirror: #fdb0da 25%, #ffffff 25% 50%, #c8bce7 50% 75%, #9e9e9e 75%;
 }
 
 .prideflag[data-flag="fraysexual"] {
   --prideflag-stops: #3d69b3 25%, #9ae6dc 25% 50%, #ffffff 50% 75%, #636363 75%;
-  --prideflag-stops-mirror: #3d69b3 12.5%, #9ae6dc 12.5% 25%, #ffffff 25% 37.5%, #636363 37.5% 62.5%, #ffffff 62.5% 75%, #9ae6dc 75% 87.5%, #3d69b3 87.5%;
+  --prideflag-stops-mirror: #636363 25%, #ffffff 25% 50%, #9ae6dc 50% 75%, #3d69b3 75%;
 }
 
 .prideflag[data-flag="monosexual"] {
   --prideflag-stops: #b65ab6 14.29%, #ca88ca 14.29% 28.57%, #d6a3d6 28.57% 42.86%, #ffffff 42.86% 50%, #ffd509 50% 57.14%, #646464 57.14% 71.43%, #444444 71.43% 85.71%, #000000 85.71%;
-  --prideflag-stops-mirror: #b65ab6 7.14%, #ca88ca 7.14% 14.29%, #d6a3d6 14.29% 21.43%, #ffffff 21.43% 25%, #ffd509 25% 28.57%, #646464 28.57% 35.72%, #444444 35.72% 42.85%, #000000 42.85% 57.15%, #444444 57.15% 64.28%, #646464 64.28% 71.43%, #ffd509 71.43% 75%, #ffffff 75% 78.57%, #d6a3d6 78.57% 85.72%, #ca88ca 85.72% 92.86%, #b65ab6 92.86%;
+  --prideflag-stops-mirror: #000000 14.29%, #444444 14.29% 28.57%, #646464 28.57% 42.86%, #ffd509 42.86% 50%, #ffffff 50% 57.14%, #d6a3d6 57.14% 71.43%, #ca88ca 71.43% 85.71%, #b65ab6 85.71%;
 }
 
 .prideflag[data-flag="multisexual"] {
   --prideflag-stops: #724dc9 25%, #ffffff 25% 50%, #9eefff 50% 75%, #ff3d9b 75%;
-  --prideflag-stops-mirror: #724dc9 12.5%, #ffffff 12.5% 25%, #9eefff 25% 37.5%, #ff3d9b 37.5% 62.5%, #9eefff 62.5% 75%, #ffffff 75% 87.5%, #724dc9 87.5%;
+  --prideflag-stops-mirror: #ff3d9b 25%, #9eefff 25% 50%, #ffffff 50% 75%, #724dc9 75%;
 }
 
 .prideflag[data-flag="pomosexual"] {
   --prideflag-stops: #ffaec9 14.29%, #ffc6de 14.29% 28.57%, #ffffff 28.57% 42.86%, #e8cdff 42.86% 57.14%, #ffffff 57.14% 71.43%, #ffc6de 71.43% 85.71%, #ffaec9 85.71%;
-  --prideflag-stops-mirror: #ffaec9 7.14%, #ffc6de 7.14% 14.29%, #ffffff 14.29% 21.43%, #e8cdff 21.43% 28.57%, #ffffff 28.57% 35.72%, #ffc6de 35.72% 42.85%, #ffaec9 42.85% 57.15%, #ffc6de 57.15% 64.28%, #ffffff 64.28% 71.43%, #e8cdff 71.43% 78.57%, #ffffff 78.57% 85.72%, #ffc6de 85.72% 92.86%, #ffaec9 92.86%;
+  --prideflag-stops-mirror: #ffaec9 14.29%, #ffc6de 14.29% 28.57%, #ffffff 28.57% 42.86%, #e8cdff 42.86% 57.14%, #ffffff 57.14% 71.43%, #ffc6de 71.43% 85.71%, #ffaec9 85.71%;
 }
 
 .prideflag[data-flag="queer"] {
   --prideflag-stops: #000000 11.11%, #99d9ea 11.11% 22.22%, #00a2e8 22.22% 33.33%, #b5e61d 33.33% 44.44%, #ffffff 44.44% 55.56%, #ffc90e 55.56% 66.67%, #fd6666 66.67% 77.78%, #ffaec9 77.78% 88.89%, #000000 88.89%;
-  --prideflag-stops-mirror: #000000 5.55%, #99d9ea 5.55% 11.11%, #00a2e8 11.11% 16.66%, #b5e61d 16.66% 22.22%, #ffffff 22.22% 27.78%, #ffc90e 27.78% 33.34%, #fd6666 33.34% 38.89%, #ffaec9 38.89% 44.45%, #000000 44.45% 55.55%, #ffaec9 55.55% 61.11%, #fd6666 61.11% 66.66%, #ffc90e 66.66% 72.22%, #ffffff 72.22% 77.78%, #b5e61d 77.78% 83.34%, #00a2e8 83.34% 88.89%, #99d9ea 88.89% 94.44%, #000000 94.44%;
+  --prideflag-stops-mirror: #000000 11.11%, #ffaec9 11.11% 22.22%, #fd6666 22.22% 33.33%, #ffc90e 33.33% 44.44%, #ffffff 44.44% 55.56%, #b5e61d 55.56% 66.67%, #00a2e8 66.67% 77.78%, #99d9ea 77.78% 88.89%, #000000 88.89%;
 }
 
 .prideflag[data-flag="queerhet"] {
   --prideflag-stops: #4d8592 20%, #6dcb99 20% 40%, #717e6d 40% 60%, #d8c686 60% 80%, #b86962 80%;
-  --prideflag-stops-mirror: #4d8592 10%, #6dcb99 10% 20%, #717e6d 20% 30%, #d8c686 30% 40%, #b86962 40% 60%, #d8c686 60% 70%, #717e6d 70% 80%, #6dcb99 80% 90%, #4d8592 90%;
+  --prideflag-stops-mirror: #b86962 20%, #d8c686 20% 40%, #717e6d 40% 60%, #6dcb99 60% 80%, #4d8592 80%;
 }
 
 .prideflag[data-flag="straight-queer"] {
   --prideflag-stops: #90488c 14.29%, #f978e6 14.29% 28.57%, #fbc4fd 28.57% 42.86%, #ffffff 42.86% 57.14%, #cfcfcf 57.14% 71.43%, #6c6c6c 71.43% 85.71%, #010101 85.71%;
-  --prideflag-stops-mirror: #90488c 7.14%, #f978e6 7.14% 14.29%, #fbc4fd 14.29% 21.43%, #ffffff 21.43% 28.57%, #cfcfcf 28.57% 35.72%, #6c6c6c 35.72% 42.85%, #010101 42.85% 57.15%, #6c6c6c 57.15% 64.28%, #cfcfcf 64.28% 71.43%, #ffffff 71.43% 78.57%, #fbc4fd 78.57% 85.72%, #f978e6 85.72% 92.86%, #90488c 92.86%;
+  --prideflag-stops-mirror: #010101 14.29%, #6c6c6c 14.29% 28.57%, #cfcfcf 28.57% 42.86%, #ffffff 42.86% 57.14%, #fbc4fd 57.14% 71.43%, #f978e6 71.43% 85.71%, #90488c 85.71%;
 }
 
 .prideflag[data-flag="unlabeled"] {
   --prideflag-stops: #e6f9e3 25%, #fdfdfb 25% 50%, #deeff9 50% 75%, #fae1c2 75%;
-  --prideflag-stops-mirror: #e6f9e3 12.5%, #fdfdfb 12.5% 25%, #deeff9 25% 37.5%, #fae1c2 37.5% 62.5%, #deeff9 62.5% 75%, #fdfdfb 75% 87.5%, #e6f9e3 87.5%;
+  --prideflag-stops-mirror: #fae1c2 25%, #deeff9 25% 50%, #fdfdfb 50% 75%, #e6f9e3 75%;
 }
 
 .prideflag[data-flag="aro-spectrum"],
 .prideflag[data-flag="aromantic-spectrum"] {
   --prideflag-stops: #3f9f52 20%, #97cf7c 20% 40%, #f2fccf 40% 60%, #186264 60% 80%, #052127 80%;
-  --prideflag-stops-mirror: #3f9f52 10%, #97cf7c 10% 20%, #f2fccf 20% 30%, #186264 30% 40%, #052127 40% 60%, #186264 60% 70%, #f2fccf 70% 80%, #97cf7c 80% 90%, #3f9f52 90%;
+  --prideflag-stops-mirror: #052127 20%, #186264 20% 40%, #f2fccf 40% 60%, #97cf7c 60% 80%, #3f9f52 80%;
 }
 
 .prideflag[data-flag="aroflux"] {
   --prideflag-stops: #d5205c 20%, #eb736f 20% 40%, #efe6b0 40% 60%, #a9d275 60% 80%, #3ca648 80%;
-  --prideflag-stops-mirror: #d5205c 10%, #eb736f 10% 20%, #efe6b0 20% 30%, #a9d275 30% 40%, #3ca648 40% 60%, #a9d275 60% 70%, #efe6b0 70% 80%, #eb736f 80% 90%, #d5205c 90%;
+  --prideflag-stops-mirror: #3ca648 20%, #a9d275 20% 40%, #efe6b0 40% 60%, #eb736f 60% 80%, #d5205c 80%;
 }
 
 .prideflag[data-flag="aroaceflux"] {
   --prideflag-stops: #f8575d 20%, #fe7c85 20% 40%, #ffcde5 40% 60%, #6b8fd5 60% 80%, #3b3f94 80%;
-  --prideflag-stops-mirror: #f8575d 10%, #fe7c85 10% 20%, #ffcde5 20% 30%, #6b8fd5 30% 40%, #3b3f94 40% 60%, #6b8fd5 60% 70%, #ffcde5 70% 80%, #fe7c85 80% 90%, #f8575d 90%;
+  --prideflag-stops-mirror: #3b3f94 20%, #6b8fd5 20% 40%, #ffcde5 40% 60%, #fe7c85 60% 80%, #f8575d 80%;
 }
 
 .prideflag[data-flag="angled-aroace"] {
   --prideflag-stops: #ffdb4d 20%, #fef297 20% 40%, #faffb8 40% 60%, #eae2cc 60% 80%, #2d1700 80%;
-  --prideflag-stops-mirror: #ffdb4d 10%, #fef297 10% 20%, #faffb8 20% 30%, #eae2cc 30% 40%, #2d1700 40% 60%, #eae2cc 60% 70%, #faffb8 70% 80%, #fef297 80% 90%, #ffdb4d 90%;
+  --prideflag-stops-mirror: #2d1700 20%, #eae2cc 20% 40%, #faffb8 40% 60%, #fef297 60% 80%, #ffdb4d 80%;
 }
 
 .prideflag[data-flag="alloaro"] {
   --prideflag-stops: #3da542 20%, #a7d379 20% 40%, #ffffff 40% 60%, #fae34b 60% 80%, #e8b901 80%;
-  --prideflag-stops-mirror: #3da542 10%, #a7d379 10% 20%, #ffffff 20% 30%, #fae34b 30% 40%, #e8b901 40% 60%, #fae34b 60% 70%, #ffffff 70% 80%, #a7d379 80% 90%, #3da542 90%;
+  --prideflag-stops-mirror: #e8b901 20%, #fae34b 20% 40%, #ffffff 40% 60%, #a7d379 60% 80%, #3da542 80%;
 }
 
 .prideflag[data-flag="autoromantic"] {
   --prideflag-stops: #93d2e4 37.5%, #3fa342 37.5% 62.5%, #7b7b7b 62.5%;
-  --prideflag-stops-mirror: #93d2e4 18.75%, #3fa342 18.75% 31.25%, #7b7b7b 31.25% 68.75%, #3fa342 68.75% 81.25%, #93d2e4 81.25%;
+  --prideflag-stops-mirror: #7b7b7b 37.5%, #3fa342 37.5% 62.5%, #93d2e4 62.5%;
 }
 
 .prideflag[data-flag="cupioromantic"] {
   --prideflag-stops: #fca9a3 20%, #fdc5c0 20% 40%, #ffffff 40% 60%, #c8bfe6 60% 80%, #a0a0a0 80%;
-  --prideflag-stops-mirror: #fca9a3 10%, #fdc5c0 10% 20%, #ffffff 20% 30%, #c8bfe6 30% 40%, #a0a0a0 40% 60%, #c8bfe6 60% 70%, #ffffff 70% 80%, #fdc5c0 80% 90%, #fca9a3 90%;
+  --prideflag-stops-mirror: #a0a0a0 20%, #c8bfe6 20% 40%, #ffffff 40% 60%, #fdc5c0 60% 80%, #fca9a3 80%;
 }
 
 .prideflag[data-flag="desinoromantic"] {
   --prideflag-stops: #ff93ff 33.33%, #4b4b4b 33.33% 66.67%, #94fea1 66.67%;
-  --prideflag-stops-mirror: #ff93ff 16.66%, #4b4b4b 16.66% 33.34%, #94fea1 33.34% 66.66%, #4b4b4b 66.66% 83.34%, #ff93ff 83.34%;
+  --prideflag-stops-mirror: #94fea1 33.33%, #4b4b4b 33.33% 66.67%, #ff93ff 66.67%;
 }
 
 .prideflag[data-flag="frayromantic"] {
   --prideflag-stops: #636363 20%, #bababa 20% 40%, #ffffff 40% 60%, #94e7d2 60% 80%, #226c90 80%;
-  --prideflag-stops-mirror: #636363 10%, #bababa 10% 20%, #ffffff 20% 30%, #94e7d2 30% 40%, #226c90 40% 60%, #94e7d2 60% 70%, #ffffff 70% 80%, #bababa 80% 90%, #636363 90%;
+  --prideflag-stops-mirror: #226c90 20%, #94e7d2 20% 40%, #ffffff 40% 60%, #bababa 60% 80%, #636363 80%;
 }
 
 .prideflag[data-flag="grayromantic"],
 .prideflag[data-flag="greyromantic"] {
   --prideflag-stops: #2da038 20%, #b0b2af 20% 40%, #ffffff 40% 60%, #b0b2af 60% 80%, #2da038 80%;
-  --prideflag-stops-mirror: #2da038 10%, #b0b2af 10% 20%, #ffffff 20% 30%, #b0b2af 30% 40%, #2da038 40% 60%, #b0b2af 60% 70%, #ffffff 70% 80%, #b0b2af 80% 90%, #2da038 90%;
+  --prideflag-stops-mirror: #2da038 20%, #b0b2af 20% 40%, #ffffff 40% 60%, #b0b2af 60% 80%, #2da038 80%;
 }
 
 .prideflag[data-flag="lithromantic"] {
   --prideflag-stops: #e94a53 20%, #f79f5f 20% 40%, #f9f746 40% 60%, #ffffff 60% 80%, #2a2a2a 80%;
-  --prideflag-stops-mirror: #e94a53 10%, #f79f5f 10% 20%, #f9f746 20% 30%, #ffffff 30% 40%, #2a2a2a 40% 60%, #ffffff 60% 70%, #f9f746 70% 80%, #f79f5f 80% 90%, #e94a53 90%;
+  --prideflag-stops-mirror: #2a2a2a 20%, #ffffff 20% 40%, #f9f746 40% 60%, #f79f5f 60% 80%, #e94a53 80%;
 }
 
 .prideflag[data-flag="quoiromantic"] {
   --prideflag-stops: #000000 25%, #ffffff 25% 50%, #97de30 50% 75%, #4dcfe4 75%;
-  --prideflag-stops-mirror: #000000 12.5%, #ffffff 12.5% 25%, #97de30 25% 37.5%, #4dcfe4 37.5% 62.5%, #97de30 62.5% 75%, #ffffff 75% 87.5%, #000000 87.5%;
+  --prideflag-stops-mirror: #4dcfe4 25%, #97de30 25% 50%, #ffffff 50% 75%, #000000 75%;
 }
 
 .prideflag[data-flag="androgyne"] {
   --prideflag-stops: #000000 14.29%, #bbe5f5 14.29% 28.57%, #ffffff 28.57% 42.86%, #a793e7 42.86% 57.14%, #ffffff 57.14% 71.43%, #f8bbe5 71.43% 85.71%, #000000 85.71%;
-  --prideflag-stops-mirror: #000000 7.14%, #bbe5f5 7.14% 14.29%, #ffffff 14.29% 21.43%, #a793e7 21.43% 28.57%, #ffffff 28.57% 35.72%, #f8bbe5 35.72% 42.85%, #000000 42.85% 57.15%, #f8bbe5 57.15% 64.28%, #ffffff 64.28% 71.43%, #a793e7 71.43% 78.57%, #ffffff 78.57% 85.72%, #bbe5f5 85.72% 92.86%, #000000 92.86%;
+  --prideflag-stops-mirror: #000000 14.29%, #f8bbe5 14.29% 28.57%, #ffffff 28.57% 42.86%, #a793e7 42.86% 57.14%, #ffffff 57.14% 71.43%, #bbe5f5 71.43% 85.71%, #000000 85.71%;
 }
 
 .prideflag[data-flag="aporagender"] {
   --prideflag-stops: #f37cca 20%, #e1bdf0 20% 40%, #fff982 40% 60%, #e1bdf0 60% 80%, #7bbbdd 80%;
-  --prideflag-stops-mirror: #f37cca 10%, #e1bdf0 10% 20%, #fff982 20% 30%, #e1bdf0 30% 40%, #7bbbdd 40% 60%, #e1bdf0 60% 70%, #fff982 70% 80%, #e1bdf0 80% 90%, #f37cca 90%;
+  --prideflag-stops-mirror: #7bbbdd 20%, #e1bdf0 20% 40%, #fff982 40% 60%, #e1bdf0 60% 80%, #f37cca 80%;
 }
 
 .prideflag[data-flag="bigender-5bars"] {
   --prideflag-stops: #ed78aa 20%, #fdf44d 20% 40%, #ffffff 40% 60%, #ae6dbe 60% 80%, #719ee3 80%;
-  --prideflag-stops-mirror: #ed78aa 10%, #fdf44d 10% 20%, #ffffff 20% 30%, #ae6dbe 30% 40%, #719ee3 40% 60%, #ae6dbe 60% 70%, #ffffff 70% 80%, #fdf44d 80% 90%, #ed78aa 90%;
+  --prideflag-stops-mirror: #719ee3 20%, #ae6dbe 20% 40%, #ffffff 40% 60%, #fdf44d 60% 80%, #ed78aa 80%;
 }
 
 .prideflag[data-flag="boyflux"] {
   --prideflag-stops: #d6e9f9 14.29%, #6fabf5 14.29% 28.57%, #02366f 28.57% 42.86%, #9fedaa 42.86% 57.14%, #02366f 57.14% 71.43%, #6fabf5 71.43% 85.71%, #d6e9f9 85.71%;
-  --prideflag-stops-mirror: #d6e9f9 7.14%, #6fabf5 7.14% 14.29%, #02366f 14.29% 21.43%, #9fedaa 21.43% 28.57%, #02366f 28.57% 35.72%, #6fabf5 35.72% 42.85%, #d6e9f9 42.85% 57.15%, #6fabf5 57.15% 64.28%, #02366f 64.28% 71.43%, #9fedaa 71.43% 78.57%, #02366f 78.57% 85.72%, #6fabf5 85.72% 92.86%, #d6e9f9 92.86%;
+  --prideflag-stops-mirror: #d6e9f9 14.29%, #6fabf5 14.29% 28.57%, #02366f 28.57% 42.86%, #9fedaa 42.86% 57.14%, #02366f 57.14% 71.43%, #6fabf5 71.43% 85.71%, #d6e9f9 85.71%;
 }
 
 .prideflag[data-flag="girlflux"] {
   --prideflag-stops: #f8e7d6 14.29%, #f3526b 14.29% 28.57%, #bf0310 28.57% 42.86%, #e8c586 42.86% 57.14%, #bf0310 57.14% 71.43%, #f3526b 71.43% 85.71%, #f8e7d6 85.71%;
-  --prideflag-stops-mirror: #f8e7d6 7.14%, #f3526b 7.14% 14.29%, #bf0310 14.29% 21.43%, #e8c586 21.43% 28.57%, #bf0310 28.57% 35.72%, #f3526b 35.72% 42.85%, #f8e7d6 42.85% 57.15%, #f3526b 57.15% 64.28%, #bf0310 64.28% 71.43%, #e8c586 71.43% 78.57%, #bf0310 78.57% 85.72%, #f3526b 85.72% 92.86%, #f8e7d6 92.86%;
+  --prideflag-stops-mirror: #f8e7d6 14.29%, #f3526b 14.29% 28.57%, #bf0310 28.57% 42.86%, #e8c586 42.86% 57.14%, #bf0310 57.14% 71.43%, #f3526b 71.43% 85.71%, #f8e7d6 85.71%;
 }
 
 .prideflag[data-flag="demigender"] {
   --prideflag-stops: #7f7f7f 14.29%, #c3c3c3 14.29% 28.57%, #fbff74 28.57% 42.86%, #ffffff 42.86% 57.14%, #fbff74 57.14% 71.43%, #c3c3c3 71.43% 85.71%, #7f7f7f 85.71%;
-  --prideflag-stops-mirror: #7f7f7f 7.14%, #c3c3c3 7.14% 14.29%, #fbff74 14.29% 21.43%, #ffffff 21.43% 28.57%, #fbff74 28.57% 35.72%, #c3c3c3 35.72% 42.85%, #7f7f7f 42.85% 57.15%, #c3c3c3 57.15% 64.28%, #fbff74 64.28% 71.43%, #ffffff 71.43% 78.57%, #fbff74 78.57% 85.72%, #c3c3c3 85.72% 92.86%, #7f7f7f 92.86%;
+  --prideflag-stops-mirror: #7f7f7f 14.29%, #c3c3c3 14.29% 28.57%, #fbff74 28.57% 42.86%, #ffffff 42.86% 57.14%, #fbff74 57.14% 71.43%, #c3c3c3 71.43% 85.71%, #7f7f7f 85.71%;
 }
 
 .prideflag[data-flag="demiflux"] {
   --prideflag-stops: #7f7f7f 14.29%, #dadada 14.29% 28.57%, #ffb3b8 28.57% 42.86%, #f5f691 42.86% 57.14%, #9ddaec 57.14% 71.43%, #dadada 71.43% 85.71%, #7f7f7f 85.71%;
-  --prideflag-stops-mirror: #7f7f7f 7.14%, #dadada 7.14% 14.29%, #ffb3b8 14.29% 21.43%, #f5f691 21.43% 28.57%, #9ddaec 28.57% 35.72%, #dadada 35.72% 42.85%, #7f7f7f 42.85% 57.15%, #dadada 57.15% 64.28%, #9ddaec 64.28% 71.43%, #f5f691 71.43% 78.57%, #ffb3b8 78.57% 85.72%, #dadada 85.72% 92.86%, #7f7f7f 92.86%;
+  --prideflag-stops-mirror: #7f7f7f 14.29%, #dadada 14.29% 28.57%, #9ddaec 28.57% 42.86%, #f5f691 42.86% 57.14%, #ffb3b8 57.14% 71.43%, #dadada 71.43% 85.71%, #7f7f7f 85.71%;
 }
 
 .prideflag[data-flag="gender-neutral"] {
   --prideflag-stops: #fff433 25%, #ffffff 25% 50%, #c0f78e 50% 75%, #23b14e 75%;
-  --prideflag-stops-mirror: #fff433 12.5%, #ffffff 12.5% 25%, #c0f78e 25% 37.5%, #23b14e 37.5% 62.5%, #c0f78e 62.5% 75%, #ffffff 75% 87.5%, #fff433 87.5%;
+  --prideflag-stops-mirror: #23b14e 25%, #c0f78e 25% 50%, #ffffff 50% 75%, #fff433 75%;
 }
 
 .prideflag[data-flag="gender-nonconforming"],
 .prideflag[data-flag="gender-creative"] {
   --prideflag-stops: #8b17b3 40%, #ffffff 40% 60%, #8b17b3 60%;
-  --prideflag-stops-mirror: #8b17b3 20%, #ffffff 20% 30%, #8b17b3 30% 70%, #ffffff 70% 80%, #8b17b3 80%;
+  --prideflag-stops-mirror: #8b17b3 40%, #ffffff 40% 60%, #8b17b3 60%;
 }
 
 .prideflag[data-flag="genderfae"] {
   --prideflag-stops: #97c3a5 14.29%, #c3deae 14.29% 28.57%, #f9facd 28.57% 42.86%, #ffffff 42.86% 57.14%, #fca2c4 57.14% 71.43%, #db8ae4 71.43% 85.71%, #a97edd 85.71%;
-  --prideflag-stops-mirror: #97c3a5 7.14%, #c3deae 7.14% 14.29%, #f9facd 14.29% 21.43%, #ffffff 21.43% 28.57%, #fca2c4 28.57% 35.72%, #db8ae4 35.72% 42.85%, #a97edd 42.85% 57.15%, #db8ae4 57.15% 64.28%, #fca2c4 64.28% 71.43%, #ffffff 71.43% 78.57%, #f9facd 78.57% 85.72%, #c3deae 85.72% 92.86%, #97c3a5 92.86%;
+  --prideflag-stops-mirror: #a97edd 14.29%, #db8ae4 14.29% 28.57%, #fca2c4 28.57% 42.86%, #ffffff 42.86% 57.14%, #f9facd 57.14% 71.43%, #c3deae 71.43% 85.71%, #97c3a5 85.71%;
 }
 
 .prideflag[data-flag="genderfaun"] {
   --prideflag-stops: #fcc689 14.29%, #fff09d 14.29% 28.57%, #fbf9cc 28.57% 42.86%, #ffffff 42.86% 57.14%, #8ededa 57.14% 71.43%, #8bacde 71.43% 85.71%, #9781eb 85.71%;
-  --prideflag-stops-mirror: #fcc689 7.14%, #fff09d 7.14% 14.29%, #fbf9cc 14.29% 21.43%, #ffffff 21.43% 28.57%, #8ededa 28.57% 35.72%, #8bacde 35.72% 42.85%, #9781eb 42.85% 57.15%, #8bacde 57.15% 64.28%, #8ededa 64.28% 71.43%, #ffffff 71.43% 78.57%, #fbf9cc 78.57% 85.72%, #fff09d 85.72% 92.86%, #fcc689 92.86%;
+  --prideflag-stops-mirror: #9781eb 14.29%, #8bacde 14.29% 28.57%, #8ededa 28.57% 42.86%, #ffffff 42.86% 57.14%, #fbf9cc 57.14% 71.43%, #fff09d 71.43% 85.71%, #fcc689 85.71%;
 }
 
 .prideflag[data-flag="genderflor"] {
   --prideflag-stops: #96c3a4 14.29%, #c2deae 14.29% 28.57%, #f9face 28.57% 42.86%, #ffffff 42.86% 57.14%, #faf9cd 57.14% 71.43%, #fff09b 71.43% 85.71%, #fcc688 85.71%;
-  --prideflag-stops-mirror: #96c3a4 7.14%, #c2deae 7.14% 14.29%, #f9face 14.29% 21.43%, #ffffff 21.43% 28.57%, #faf9cd 28.57% 35.72%, #fff09b 35.72% 42.85%, #fcc688 42.85% 57.15%, #fff09b 57.15% 64.28%, #faf9cd 64.28% 71.43%, #ffffff 71.43% 78.57%, #f9face 78.57% 85.72%, #c2deae 85.72% 92.86%, #96c3a4 92.86%;
+  --prideflag-stops-mirror: #fcc688 14.29%, #fff09b 14.29% 28.57%, #faf9cd 28.57% 42.86%, #ffffff 42.86% 57.14%, #f9face 57.14% 71.43%, #c2deae 71.43% 85.71%, #96c3a4 85.71%;
 }
 
 .prideflag[data-flag="genderflux"] {
   --prideflag-stops: #f47695 16.67%, #f1a3b9 16.67% 33.33%, #cecece 33.33% 50%, #7be0f7 50% 66.67%, #3ecdfa 66.67% 83.33%, #fef48c 83.33%;
-  --prideflag-stops-mirror: #f47695 8.34%, #f1a3b9 8.34% 16.66%, #cecece 16.66% 25%, #7be0f7 25% 33.34%, #3ecdfa 33.34% 41.66%, #fef48c 41.66% 58.34%, #3ecdfa 58.34% 66.66%, #7be0f7 66.66% 75%, #cecece 75% 83.34%, #f1a3b9 83.34% 91.66%, #f47695 91.66%;
+  --prideflag-stops-mirror: #fef48c 16.67%, #3ecdfa 16.67% 33.33%, #7be0f7 33.33% 50%, #cecece 50% 66.67%, #f1a3b9 66.67% 83.33%, #f47695 83.33%;
 }
 
 .prideflag[data-flag="graygender"],
 .prideflag[data-flag="greygender"] {
   --prideflag-stops: #bfbebe 28.57%, #ffffff 28.57% 35.71%, #082384 35.71% 64.29%, #ffffff 64.29% 71.43%, #515151 71.43%;
-  --prideflag-stops-mirror: #bfbebe 14.29%, #ffffff 14.29% 17.86%, #082384 17.86% 32.15%, #ffffff 32.15% 35.72%, #515151 35.72% 64.28%, #ffffff 64.28% 67.85%, #082384 67.85% 82.14%, #ffffff 82.14% 85.72%, #bfbebe 85.72%;
+  --prideflag-stops-mirror: #515151 28.57%, #ffffff 28.57% 35.71%, #082384 35.71% 64.29%, #ffffff 64.29% 71.43%, #bfbebe 71.43%;
 }
 
 .prideflag[data-flag="maverique"] {
   --prideflag-stops: #fff344 33.33%, #ffffff 33.33% 66.67%, #f49622 66.67%;
-  --prideflag-stops-mirror: #fff344 16.66%, #ffffff 16.66% 33.34%, #f49622 33.34% 66.66%, #ffffff 66.66% 83.34%, #fff344 83.34%;
+  --prideflag-stops-mirror: #f49622 33.33%, #ffffff 33.33% 66.67%, #fff344 66.67%;
 }
 
 .prideflag[data-flag="multigender"] {
   --prideflag-stops: #3f47cd 20%, #00a3e8 20% 40%, #fa7f27 40% 60%, #00a3e8 60% 80%, #3f47cd 80%;
-  --prideflag-stops-mirror: #3f47cd 10%, #00a3e8 10% 20%, #fa7f27 20% 30%, #00a3e8 30% 40%, #3f47cd 40% 60%, #00a3e8 60% 70%, #fa7f27 70% 80%, #00a3e8 80% 90%, #3f47cd 90%;
+  --prideflag-stops-mirror: #3f47cd 20%, #00a3e8 20% 40%, #fa7f27 40% 60%, #00a3e8 60% 80%, #3f47cd 80%;
 }
 
 .prideflag[data-flag="neutrois"] {
   --prideflag-stops: #ffffff 33.33%, #2f9c1d 33.33% 66.67%, #000000 66.67%;
-  --prideflag-stops-mirror: #ffffff 16.66%, #2f9c1d 16.66% 33.34%, #000000 33.34% 66.66%, #2f9c1d 66.66% 83.34%, #ffffff 83.34%;
+  --prideflag-stops-mirror: #000000 33.33%, #2f9c1d 33.33% 66.67%, #ffffff 66.67%;
 }
 
 .prideflag[data-flag="nonbinary-boy"] {
   --prideflag-stops: #0076a3 14.29%, #00a97f 14.29% 28.57%, #f9e068 28.57% 42.86%, #ffffff 42.86% 57.14%, #f9e068 57.14% 71.43%, #00a97f 71.43% 85.71%, #0076a3 85.71%;
-  --prideflag-stops-mirror: #0076a3 7.14%, #00a97f 7.14% 14.29%, #f9e068 14.29% 21.43%, #ffffff 21.43% 28.57%, #f9e068 28.57% 35.72%, #00a97f 35.72% 42.85%, #0076a3 42.85% 57.15%, #00a97f 57.15% 64.28%, #f9e068 64.28% 71.43%, #ffffff 71.43% 78.57%, #f9e068 78.57% 85.72%, #00a97f 85.72% 92.86%, #0076a3 92.86%;
+  --prideflag-stops-mirror: #0076a3 14.29%, #00a97f 14.29% 28.57%, #f9e068 28.57% 42.86%, #ffffff 42.86% 57.14%, #f9e068 57.14% 71.43%, #00a97f 71.43% 85.71%, #0076a3 85.71%;
 }
 
 .prideflag[data-flag="nonbinary-girl"] {
   --prideflag-stops: #e64967 14.29%, #f57d58 14.29% 28.57%, #f3d95c 28.57% 42.86%, #ffffff 42.86% 57.14%, #f3d95c 57.14% 71.43%, #f57d58 71.43% 85.71%, #e64967 85.71%;
-  --prideflag-stops-mirror: #e64967 7.14%, #f57d58 7.14% 14.29%, #f3d95c 14.29% 21.43%, #ffffff 21.43% 28.57%, #f3d95c 28.57% 35.72%, #f57d58 35.72% 42.85%, #e64967 42.85% 57.15%, #f57d58 57.15% 64.28%, #f3d95c 64.28% 71.43%, #ffffff 71.43% 78.57%, #f3d95c 78.57% 85.72%, #f57d58 85.72% 92.86%, #e64967 92.86%;
+  --prideflag-stops-mirror: #e64967 14.29%, #f57d58 14.29% 28.57%, #f3d95c 28.57% 42.86%, #ffffff 42.86% 57.14%, #f3d95c 57.14% 71.43%, #f57d58 71.43% 85.71%, #e64967 85.71%;
 }
 
 .prideflag[data-flag="pangender"] {
   --prideflag-stops: #fff798 14.29%, #feddcc 14.29% 28.57%, #ffebfc 28.57% 42.86%, #ffffff 42.86% 57.14%, #ffebfc 57.14% 71.43%, #feddcc 71.43% 85.71%, #fff798 85.71%;
-  --prideflag-stops-mirror: #fff798 7.14%, #feddcc 7.14% 14.29%, #ffebfc 14.29% 21.43%, #ffffff 21.43% 28.57%, #ffebfc 28.57% 35.72%, #feddcc 35.72% 42.85%, #fff798 42.85% 57.15%, #feddcc 57.15% 64.28%, #ffebfc 64.28% 71.43%, #ffffff 71.43% 78.57%, #ffebfc 78.57% 85.72%, #feddcc 85.72% 92.86%, #fff798 92.86%;
+  --prideflag-stops-mirror: #fff798 14.29%, #feddcc 14.29% 28.57%, #ffebfc 28.57% 42.86%, #ffffff 42.86% 57.14%, #ffebfc 57.14% 71.43%, #feddcc 71.43% 85.71%, #fff798 85.71%;
 }
 
 .prideflag[data-flag="polygender"] {
   --prideflag-stops: #000000 20%, #939393 20% 40%, #ed94c5 40% 60%, #f5ed81 60% 80%, #64bbe6 80%;
-  --prideflag-stops-mirror: #000000 10%, #939393 10% 20%, #ed94c5 20% 30%, #f5ed81 30% 40%, #64bbe6 40% 60%, #f5ed81 60% 70%, #ed94c5 70% 80%, #939393 80% 90%, #000000 90%;
+  --prideflag-stops-mirror: #64bbe6 20%, #f5ed81 20% 40%, #ed94c5 40% 60%, #939393 60% 80%, #000000 80%;
 }
 
 .prideflag[data-flag="trigender"] {
   --prideflag-stops: #ff95c5 20%, #9580ff 20% 40%, #67d967 40% 60%, #9580ff 60% 80%, #ff95c5 80%;
-  --prideflag-stops-mirror: #ff95c5 10%, #9580ff 10% 20%, #67d967 20% 30%, #9580ff 30% 40%, #ff95c5 40% 60%, #9580ff 60% 70%, #67d967 70% 80%, #9580ff 80% 90%, #ff95c5 90%;
+  --prideflag-stops-mirror: #ff95c5 20%, #9580ff 20% 40%, #67d967 40% 60%, #9580ff 60% 80%, #ff95c5 80%;
 }
 
 .prideflag[data-flag="transfeminine"] {
   --prideflag-stops: #73deff 14.29%, #ffe0ed 14.29% 28.57%, #ffb5d5 28.57% 42.86%, #ff8cbe 42.86% 57.14%, #ffb5d5 57.14% 71.43%, #ffe0ed 71.43% 85.71%, #73deff 85.71%;
-  --prideflag-stops-mirror: #73deff 7.14%, #ffe0ed 7.14% 14.29%, #ffb5d5 14.29% 21.43%, #ff8cbe 21.43% 28.57%, #ffb5d5 28.57% 35.72%, #ffe0ed 35.72% 42.85%, #73deff 42.85% 57.15%, #ffe0ed 57.15% 64.28%, #ffb5d5 64.28% 71.43%, #ff8cbe 71.43% 78.57%, #ffb5d5 78.57% 85.72%, #ffe0ed 85.72% 92.86%, #73deff 92.86%;
+  --prideflag-stops-mirror: #73deff 14.29%, #ffe0ed 14.29% 28.57%, #ffb5d5 28.57% 42.86%, #ff8cbe 42.86% 57.14%, #ffb5d5 57.14% 71.43%, #ffe0ed 71.43% 85.71%, #73deff 85.71%;
 }
 
 .prideflag[data-flag="transfeminine-5bars"] {
   --prideflag-stops: #fc81c8 20%, #bd0d61 20% 40%, #fbc6ff 40% 60%, #bd0d61 60% 80%, #fc81c8 80%;
-  --prideflag-stops-mirror: #fc81c8 10%, #bd0d61 10% 20%, #fbc6ff 20% 30%, #bd0d61 30% 40%, #fc81c8 40% 60%, #bd0d61 60% 70%, #fbc6ff 70% 80%, #bd0d61 80% 90%, #fc81c8 90%;
+  --prideflag-stops-mirror: #fc81c8 20%, #bd0d61 20% 40%, #fbc6ff 40% 60%, #bd0d61 60% 80%, #fc81c8 80%;
 }
 
 .prideflag[data-flag="transmasculine"] {
   --prideflag-stops: #ff8abe 14.29%, #cdf5ff 14.29% 28.57%, #99ebff 28.57% 42.86%, #74dfff 42.86% 57.14%, #99ebff 57.14% 71.43%, #cdf5ff 71.43% 85.71%, #ff8abe 85.71%;
-  --prideflag-stops-mirror: #ff8abe 7.14%, #cdf5ff 7.14% 14.29%, #99ebff 14.29% 21.43%, #74dfff 21.43% 28.57%, #99ebff 28.57% 35.72%, #cdf5ff 35.72% 42.85%, #ff8abe 42.85% 57.15%, #cdf5ff 57.15% 64.28%, #99ebff 64.28% 71.43%, #74dfff 71.43% 78.57%, #99ebff 78.57% 85.72%, #cdf5ff 85.72% 92.86%, #ff8abe 92.86%;
+  --prideflag-stops-mirror: #ff8abe 14.29%, #cdf5ff 14.29% 28.57%, #99ebff 28.57% 42.86%, #74dfff 42.86% 57.14%, #99ebff 57.14% 71.43%, #cdf5ff 71.43% 85.71%, #ff8abe 85.71%;
 }
 
 .prideflag[data-flag="transmasculine-5bars"] {
   --prideflag-stops: #00a2e8 20%, #1c0697 20% 40%, #c0f4fe 40% 60%, #1c0697 60% 80%, #00a2e8 80%;
-  --prideflag-stops-mirror: #00a2e8 10%, #1c0697 10% 20%, #c0f4fe 20% 30%, #1c0697 30% 40%, #00a2e8 40% 60%, #1c0697 60% 70%, #c0f4fe 70% 80%, #1c0697 80% 90%, #00a2e8 90%;
+  --prideflag-stops-mirror: #00a2e8 20%, #1c0697 20% 40%, #c0f4fe 40% 60%, #1c0697 60% 80%, #00a2e8 80%;
 }
 
 .prideflag[data-flag="waria"] {
   --prideflag-stops: #cf0822 16.67%, #000000 16.67% 33.33%, #fdb1c6 33.33% 50%, #fbc129 50% 66.67%, #61350b 66.67% 83.33%, #ffffff 83.33%;
-  --prideflag-stops-mirror: #cf0822 8.34%, #000000 8.34% 16.66%, #fdb1c6 16.66% 25%, #fbc129 25% 33.34%, #61350b 33.34% 41.66%, #ffffff 41.66% 58.34%, #61350b 58.34% 66.66%, #fbc129 66.66% 75%, #fdb1c6 75% 83.34%, #000000 83.34% 91.66%, #cf0822 91.66%;
+  --prideflag-stops-mirror: #ffffff 16.67%, #61350b 16.67% 33.33%, #fbc129 33.33% 50%, #fdb1c6 50% 66.67%, #000000 66.67% 83.33%, #cf0822 83.33%;
 }
 
 .prideflag[data-flag="progress"],
 .prideflag[data-flag="progress-pride"] {
   --prideflag-stops: #e40303 16.67%, #ff8c00 16.67% 33.33%, #ffed00 33.33% 50%, #008026 50% 66.67%, #004dff 66.67% 83.33%, #750787 83.33%;
-  --prideflag-stops-mirror: #e40303 8.34%, #ff8c00 8.34% 16.66%, #ffed00 16.66% 25%, #008026 25% 33.34%, #004dff 33.34% 41.66%, #750787 41.66% 58.34%, #004dff 58.34% 66.66%, #008026 66.66% 75%, #ffed00 75% 83.34%, #ff8c00 83.34% 91.66%, #e40303 91.66%;
+  --prideflag-stops-mirror: #750787 16.67%, #004dff 16.67% 33.33%, #008026 33.33% 50%, #ffed00 50% 66.67%, #ff8c00 66.67% 83.33%, #e40303 83.33%;
   --prideflag-overlay: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201%202%22%20width%3D%22100%22%20height%3D%22200%22%3E%3Cg%20transform%3D%22matrix%280%20-1%201%200%200%202%29%22%3E%3Cpolygon%20fill%3D%22%23000000%22%20points%3D%22-1%2C0%200.252%2C0%200.7517%2C0.5%200.252%2C1%20-1%2C1%22%2F%3E%3Cpolygon%20fill%3D%22%23613915%22%20points%3D%22-1%2C0%200.126%2C0%200.6257%2C0.5%200.126%2C1%20-1%2C1%22%2F%3E%3Cpolygon%20fill%3D%22%2374d7ee%22%20points%3D%22-1%2C0%200%2C0%200.5018%2C0.5%200%2C1%20-1%2C1%22%2F%3E%3Cpolygon%20fill%3D%22%23ffafc8%22%20points%3D%22-1%2C0%20-0.126%2C0%200.3727%2C0.5%20-0.126%2C1%20-1%2C1%22%2F%3E%3Cpolygon%20fill%3D%22%23ffffff%22%20points%3D%22-1%2C0%20-0.252%2C0%200.2493%2C0.5%20-0.252%2C1%20-1%2C1%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E') center bottom / 100% auto no-repeat;
 }
 
@@ -529,7 +470,7 @@
 .prideflag[data-flag="progress-intersex"],
 .prideflag[data-flag="intersex-inclusive"] {
   --prideflag-stops: #e22016 16.67%, #f28917 16.67% 33.33%, #efe524 33.33% 50%, #78b82a 50% 66.67%, #2c58a4 66.67% 83.33%, #6d2380 83.33%;
-  --prideflag-stops-mirror: #e22016 8.34%, #f28917 8.34% 16.66%, #efe524 16.66% 25%, #78b82a 25% 33.34%, #2c58a4 33.34% 41.66%, #6d2380 41.66% 58.34%, #2c58a4 58.34% 66.66%, #78b82a 66.66% 75%, #efe524 75% 83.34%, #f28917 83.34% 91.66%, #e22016 91.66%;
+  --prideflag-stops-mirror: #6d2380 16.67%, #2c58a4 16.67% 33.33%, #78b82a 33.33% 50%, #efe524 50% 66.67%, #f28917 66.67% 83.33%, #e22016 83.33%;
   --prideflag-overlay: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201%202%22%20width%3D%22100%22%20height%3D%22200%22%3E%3Cg%20transform%3D%22matrix%280%20-1%201%200%200%202%29%22%3E%3Cpolygon%20fill%3D%22%23000000%22%20points%3D%22-1%2C0%200.4134%2C0%200.8766%2C0.5%200.4134%2C1%20-1%2C1%22%2F%3E%3Cpolygon%20fill%3D%22%23945516%22%20points%3D%22-1%2C0%200.3163%2C0%200.7795%2C0.5%200.3163%2C1%20-1%2C1%22%2F%3E%3Cpolygon%20fill%3D%22%237bcce5%22%20points%3D%22-1%2C0%200.2205%2C0%200.6837%2C0.5%200.2205%2C1%20-1%2C1%22%2F%3E%3Cpolygon%20fill%3D%22%23f4aec8%22%20points%3D%22-1%2C0%200.1247%2C0%200.5879%2C0.5%200.1247%2C1%20-1%2C1%22%2F%3E%3Cpolygon%20fill%3D%22%23ffffff%22%20points%3D%22-1%2C0%200.0289%2C0%200.4908%2C0.5%200.0289%2C1%20-1%2C1%22%2F%3E%3Cpolygon%20fill%3D%22%23fdd817%22%20points%3D%22-1%2C0%20-0.0666%2C0%200.395%2C0.5%20-0.0666%2C1%20-1%2C1%22%2F%3E%3Ccircle%20fill%3D%22none%22%20stroke%3D%22%2366338b%22%20stroke-width%3D%220.0249%22%20cx%3D%220.1457%22%20cy%3D%220.5%22%20r%3D%220.105%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E') center bottom / 100% auto no-repeat;
 }
 
@@ -555,7 +496,7 @@
 
 .prideflag[data-flag="intergender"] {
   --prideflag-stops: #910dc1 37.5%, #ffe550 37.5% 62.5%, #910dc1 62.5%;
-  --prideflag-stops-mirror: #910dc1 18.75%, #ffe550 18.75% 31.25%, #910dc1 31.25% 68.75%, #ffe550 68.75% 81.25%, #910dc1 81.25%;
+  --prideflag-stops-mirror: #910dc1 37.5%, #ffe550 37.5% 62.5%, #910dc1 62.5%;
   --prideflag-overlay: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-0.5%20-0.5%201%201%22%20width%3D%22100%22%20height%3D%22100%22%3E%3Cg%20transform%3D%22matrix%280%20-1%201%200%200%200%29%22%3E%3Ccircle%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%220.1%22%20cx%3D%220%22%20cy%3D%220%22%20r%3D%220.325%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E') center / 100% auto no-repeat;
 }
 
@@ -565,7 +506,7 @@
 
 .prideflag[data-flag="demisexual"] {
   --prideflag-stops: #ffffff 41.67%, #6e0070 41.67% 58.33%, #d2d2d2 58.33%;
-  --prideflag-stops-mirror: #ffffff 20.84%, #6e0070 20.84% 29.16%, #d2d2d2 29.16% 70.84%, #6e0070 70.84% 79.16%, #ffffff 79.16%;
+  --prideflag-stops-mirror: #d2d2d2 41.67%, #6e0070 41.67% 58.33%, #ffffff 58.33%;
   --prideflag-overlay: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201%202%22%20width%3D%22100%22%20height%3D%22200%22%3E%3Cg%20transform%3D%22matrix%280%20-1%201%200%200%202%29%22%3E%3Cpolygon%20fill%3D%22%23000000%22%20points%3D%22-1%2C0%200%2C0%200.6375%2C0.5%200%2C1%20-1%2C1%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E') center bottom / 100% auto no-repeat;
 }
 
@@ -579,7 +520,7 @@
 
 .prideflag[data-flag="demiromantic"] {
   --prideflag-stops: #ffffff 41.67%, #338a37 41.67% 58.33%, #d2d2d2 58.33%;
-  --prideflag-stops-mirror: #ffffff 20.84%, #338a37 20.84% 29.16%, #d2d2d2 29.16% 70.84%, #338a37 70.84% 79.16%, #ffffff 79.16%;
+  --prideflag-stops-mirror: #d2d2d2 41.67%, #338a37 41.67% 58.33%, #ffffff 58.33%;
   --prideflag-overlay: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201%202%22%20width%3D%22100%22%20height%3D%22200%22%3E%3Cg%20transform%3D%22matrix%280%20-1%201%200%200%202%29%22%3E%3Cpolygon%20fill%3D%22%23000000%22%20points%3D%22-1%2C0%200%2C0%200.6375%2C0.5%200%2C1%20-1%2C1%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E') center bottom / 100% auto no-repeat;
 }
 
@@ -622,7 +563,7 @@
 .prideflag[data-flag="polyamorous"],
 .prideflag[data-flag="polyamory"] {
   --prideflag-stops: #009fe3 33.33%, #e50051 33.33% 66.67%, #340c46 66.67%;
-  --prideflag-stops-mirror: #009fe3 16.66%, #e50051 16.66% 33.34%, #340c46 33.34% 66.66%, #e50051 66.66% 83.34%, #009fe3 83.34%;
+  --prideflag-stops-mirror: #340c46 33.33%, #e50051 33.33% 66.67%, #009fe3 66.67%;
   --prideflag-overlay: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201%202%22%20width%3D%22100%22%20height%3D%22200%22%3E%3Cg%20transform%3D%22matrix%280%20-1%201%200%200%202%29%22%3E%3Cpolygon%20fill%3D%22%23ffffff%22%20points%3D%220%2C1%200%2C0%200.3333%2C0%200.6667%2C0.3333%22%2F%3E%3Ccircle%20fill%3D%22%23fcbf00%22%20cx%3D%220.2405%22%20cy%3D%220.25%22%20r%3D%220.1111%22%2F%3E%3Ccircle%20fill%3D%22%23fcbf00%22%20cx%3D%220.2405%22%20cy%3D%220.4167%22%20r%3D%220.1111%22%2F%3E%3Cpolygon%20fill%3D%22%23fcbf00%22%20points%3D%220.319%2C0.1714%200.4809%2C0.3333%200.319%2C0.4952%200.2778%2C0.3333%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E') center bottom / 100% auto no-repeat;
 }
 
@@ -638,7 +579,7 @@
 
 .prideflag[data-flag="ally"] {
   --prideflag-stops: #000000 16.67%, #ffffff 16.67% 33.33%, #000000 33.33% 50%, #ffffff 50% 66.67%, #000000 66.67% 83.33%, #ffffff 83.33%;
-  --prideflag-stops-mirror: #000000 8.34%, #ffffff 8.34% 16.66%, #000000 16.66% 25%, #ffffff 25% 33.34%, #000000 33.34% 41.66%, #ffffff 41.66% 58.34%, #000000 58.34% 66.66%, #ffffff 66.66% 75%, #000000 75% 83.34%, #ffffff 83.34% 91.66%, #000000 91.66%;
+  --prideflag-stops-mirror: #ffffff 16.67%, #000000 16.67% 33.33%, #ffffff 33.33% 50%, #000000 50% 66.67%, #ffffff 66.67% 83.33%, #000000 83.33%;
   --prideflag-overlay: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201%201%22%20preserveAspectRatio%3D%22none%22%3E%3Cg%20transform%3D%22matrix%280%20-1%201%200%200%201%29%22%3E%3Cpolygon%20fill%3D%22%23750787%22%20points%3D%220%2C1%200.5%2C0%201%2C1%22%2F%3E%3Cpolygon%20fill%3D%22%23004dff%22%20points%3D%220.0833%2C0.8333%200.5%2C0%200.9167%2C0.8333%22%2F%3E%3Cpolygon%20fill%3D%22%23008026%22%20points%3D%220.1667%2C0.6667%200.5%2C0%200.8333%2C0.6667%22%2F%3E%3Cpolygon%20fill%3D%22%23ffed00%22%20points%3D%220.25%2C0.5%200.5%2C0%200.75%2C0.5%22%2F%3E%3Cpolygon%20fill%3D%22%23ff8c00%22%20points%3D%220.3333%2C0.3333%200.5%2C0%200.6667%2C0.3333%22%2F%3E%3Cpolygon%20fill%3D%22%23e40303%22%20points%3D%220.4167%2C0.1667%200.5%2C0%200.5833%2C0.1667%22%2F%3E%3Cpolygon%20fill%3D%22%23ffffff%22%20points%3D%220.3333%2C1%200.5%2C0.6667%200.6667%2C1%22%2F%3E%3Cpolygon%20fill%3D%22%23000000%22%20points%3D%220.4167%2C0.8333%200.5%2C0.6667%200.5833%2C0.8333%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E') 0 0 / 100% 100% no-repeat;
 }
 

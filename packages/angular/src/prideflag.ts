@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, ViewEncapsulation, booleanAttribute, computed, input } from '@angular/core'
-import { prideflagState, type CustomFlag, type FlagName, type FlagRatio, type Orientation, type Pattern } from './core'
+import { ChangeDetectionStrategy, Component, ViewEncapsulation, booleanAttribute, computed, input, numberAttribute } from '@angular/core'
+import { prideflagState, type CustomFlag, type FlagName, type Orientation, type Pattern } from './core'
 
 /**
  * <prideflag flag="trans" class="h-5" />, or as an attribute: <div prideflag flag="trans"></div>.
@@ -22,7 +22,6 @@ import { prideflagState, type CustomFlag, type FlagName, type FlagRatio, type Or
     '[attr.aria-label]': "state().aria['aria-label'] ?? null",
     '[attr.aria-hidden]': "state().aria['aria-hidden'] ?? null",
     '[style.background]': 'state().background ?? null',
-    '[style.aspect-ratio]': 'state().aspectRatio ?? null',
   },
 })
 export class Prideflag {
@@ -31,12 +30,14 @@ export class Prideflag {
   readonly orientation = input<Orientation>('horizontal')
   /** Accessible name. Without it the flag is treated as decorative. */
   readonly label = input<string | undefined>(undefined)
-  /** stripes (default), conic or radial. */
+  /** stripes (default) or conic. */
   readonly pattern = input<Pattern>('stripes')
-  /** Colours go out and back: first to last, then last to first. A bare `mirror` attribute works. */
+  /** The colours in reverse order: the flag's mirror image. A bare `mirror` attribute works. */
   readonly mirror = input(false, { transform: booleanAttribute })
-  /** Height to width, e.g. `2:3`. */
-  readonly ratio = input<FlagRatio | undefined>(undefined)
+  /** How many times the colours run, 1 (default) to 100. `repeat="3"` works. */
+  readonly repeat = input(1, { transform: (value: unknown) => numberAttribute(value, 1) })
+  /** For conic: degrees clockwise from the usual starting point. `start="90"` works. */
+  readonly start = input(0, { transform: (value: unknown) => numberAttribute(value, 0) })
 
   protected readonly state = computed(() =>
     prideflagState({
@@ -45,7 +46,8 @@ export class Prideflag {
       label: this.label(),
       pattern: this.pattern(),
       mirror: this.mirror(),
-      ratio: this.ratio(),
+      repeat: this.repeat(),
+      start: this.start(),
     }),
   )
 }

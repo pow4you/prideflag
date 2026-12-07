@@ -1,15 +1,15 @@
 // Code snippets for every version. Used by click-to-copy on the flags and by the quickstart,
 // so both always show the flag, orientation and label currently selected.
 import {
-  aspectRatio,
-  flagRatios,
+  flagColours,
   overlayLayers,
+  repeatCount,
   resolvePattern,
+  startAngle,
   stripeStops,
   type CustomFlag,
   type CustomFlagSpec,
   type FlagName,
-  type FlagRatio,
   type Orientation,
   type Pattern,
 } from '@prideflag/core'
@@ -22,7 +22,8 @@ export interface SnippetInput {
   label?: string
   pattern?: Pattern
   mirror?: boolean
-  ratio?: FlagRatio
+  repeat?: number
+  start?: number
   /** For a custom flag with an overlay: the source of the overlay object, shown in copied code. */
   overlaySource?: string
 }
@@ -82,23 +83,50 @@ function flagAttr(version: Version, flag: FlagName | CustomFlag) {
   }
 }
 
+/** A number prop in each framework's syntax. */
+function numberAttr(version: Version, name: string, value: number) {
+  if (version === 'vue') return ` :${name}="${value}"`
+  if (version === 'angular' || version === 'element') return ` ${name}="${value}"`
+  return ` ${name}={${value}}`
+}
+
 /** The attributes every component version takes, without defaults. */
-function props(version: Version, { flag, orientation, label, pattern, mirror, ratio }: SnippetInput) {
+function props(version: Version, { flag, orientation, label, pattern, mirror, repeat, start }: SnippetInput) {
   const drawn = resolvePattern(flag, pattern)
+  const times = repeatCount(repeat)
+  const degrees = startAngle(start)
   return (
     flagAttr(version, flag) +
     (orientation === 'vertical' ? attr('orientation', 'vertical') : '') +
     (drawn === 'stripes' ? '' : attr('pattern', drawn)) +
+    (drawn === 'conic' && degrees ? numberAttr(version, 'start', degrees) : '') +
     (mirror ? ' mirror' : '') +
-    attr('ratio', ratio) +
+    (times > 1 ? numberAttr(version, 'repeat', times) : '') +
     attr('label', label)
   )
 }
 
-/** The stylesheet's stops for a custom flag, and the mirrored ones when they are used. */
-function cssStops(colours: readonly string[], mirror?: boolean) {
-  const stops = `--prideflag-stops: ${stripeStops(colours) ?? ''}`
-  return mirror ? `${stops}; --prideflag-stops-mirror: ${stripeStops(colours, { mirror: true }) ?? ''}` : stops
+/**
+ * The custom properties the CSS-only version sets inline: a custom flag's stops and overlay, the
+ * colours when they repeat, and where a conic flag starts.
+ */
+export function cssVars(input: Omit<SnippetInput, 'label'>): [string, string][] {
+  const { flag, orientation, mirror } = input
+  const vars: [string, string][] = []
+  const times = repeatCount(input.repeat)
+  const stripes = isSpec(flag) ? flag.stripes : Array.isArray(flag) ? flag : undefined
+  if (times > 1) vars.push(['--prideflag-colours', flagColours(flag, { mirror, repeat: times }) ?? ''])
+  else if (stripes) {
+    vars.push(['--prideflag-stops', stripeStops(stripes) ?? ''])
+    if (mirror) vars.push(['--prideflag-stops-mirror', stripeStops(stripes, { mirror: true }) ?? ''])
+  }
+  if (isSpec(flag)) {
+    const layers = overlayLayers(flag.overlay, orientation).join(', ')
+    if (layers) vars.push(['--prideflag-overlay', layers])
+  }
+  const degrees = startAngle(input.start)
+  if (resolvePattern(flag, input.pattern) === 'conic' && degrees) vars.push(['--prideflag-start', `${degrees}deg`])
+  return vars
 }
 
 /** One element, as copied when a flag is clicked. A flag with an overlay also gets its definition. */
@@ -127,24 +155,15 @@ flag = ${spec}
       return `<pride-flag class="${cls}"${p}></pride-flag>`
     case 'css': {
       const drawn = resolvePattern(input.flag, input.pattern)
-      const preset = flagRatios.some((r: { ratio: string }) => r.ratio === input.ratio)
       const look =
         (input.orientation === 'vertical' ? attr('data-orientation', 'vertical') : '') +
         (drawn === 'stripes' ? '' : attr('data-pattern', drawn)) +
-        (input.mirror ? ' data-mirror' : '') +
-        (preset ? attr('data-ratio', input.ratio) : '')
-      const style = (vars?: string) => {
-        const parts = [vars, !preset && aspectRatio(input.ratio) ? `aspect-ratio: ${aspectRatio(input.ratio)}` : ''].filter(Boolean)
-        return parts.length ? ` style="${parts.join('; ')}"` : ''
-      }
+        (input.mirror ? ' data-mirror' : '')
+      const vars = cssVars(input)
+      const style = vars.length ? ` style="${vars.map(([name, value]) => `${name}: ${value}`).join('; ')}"` : ''
       const aria = input.label ? ` role="img"${attr('aria-label', input.label)}` : ' aria-hidden="true"'
-      let flag = attr('data-flag', input.flag as string) + style()
-      if (Array.isArray(input.flag)) flag = ` data-flag="custom"${style(cssStops(input.flag, input.mirror))}`
-      if (isSpec(input.flag)) {
-        const layers = overlayLayers(input.flag.overlay, input.orientation).join(', ')
-        flag = ` data-flag="custom"${style(`${cssStops(input.flag.stripes, input.mirror)}${layers ? `; --prideflag-overlay: ${layers}` : ''}`)}`
-      }
-      return `<div class="prideflag ${cls}"${flag}${look}${aria}></div>`
+      const flag = attr('data-flag', typeof input.flag === 'string' ? input.flag : 'custom')
+      return `<div class="prideflag ${cls}"${flag}${look}${style}${aria}></div>`
     }
   }
 }

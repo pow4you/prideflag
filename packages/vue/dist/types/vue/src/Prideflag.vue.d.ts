@@ -1,35 +1,40 @@
-import { type CustomFlag, type FlagName, type FlagRatio, type Orientation, type Pattern } from '../../core/src';
+import { type CustomFlag, type FlagName, type Orientation, type Pattern } from '../../core/src';
 type __VLS_Props = {
     /** A flag name, or a flag of your own. */
     flag: FlagName | CustomFlag;
     orientation?: Orientation;
     /** Accessible name. Without it the flag is treated as decorative. */
     label?: string;
-    /** stripes (default), conic or radial. */
+    /** stripes (default) or conic. */
     pattern?: Pattern;
-    /** Colours go out and back: first to last, then last to first. */
+    /** The colours in reverse order: the flag's mirror image. */
     mirror?: boolean;
-    /** Height to width, e.g. `2:3`. */
-    ratio?: FlagRatio;
+    /** How many times the colours run, 1 (default) to 100. */
+    repeat?: number;
+    /** For conic: degrees clockwise from the usual starting point. */
+    start?: number;
 };
 declare const _default: import("vue").DefineComponent<__VLS_WithDefaults<__VLS_TypePropsToOption<__VLS_Props>, {
     orientation: string;
     label: undefined;
     pattern: string;
     mirror: boolean;
-    ratio: undefined;
+    repeat: number;
+    start: number;
 }>, {}, unknown, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {}, string, import("vue").PublicProps, Readonly<import("vue").ExtractPropTypes<__VLS_WithDefaults<__VLS_TypePropsToOption<__VLS_Props>, {
     orientation: string;
     label: undefined;
     pattern: string;
     mirror: boolean;
-    ratio: undefined;
+    repeat: number;
+    start: number;
 }>>>, {
-    ratio: FlagRatio;
-    orientation: Orientation;
-    label: string;
+    start: number;
     pattern: Pattern;
     mirror: boolean;
+    repeat: number;
+    orientation: Orientation;
+    label: string;
 }, {}>;
 export default _default;
 type __VLS_WithDefaults<P, D> = {

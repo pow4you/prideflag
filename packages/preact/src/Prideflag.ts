@@ -3,7 +3,6 @@ import {
   prideflagState,
   type CustomFlag,
   type FlagName,
-  type FlagRatio,
   type Orientation,
   type Pattern,
 } from '../../core/src'
@@ -14,12 +13,14 @@ export interface PrideflagProps extends Omit<JSX.HTMLAttributes<HTMLDivElement>,
   orientation?: Orientation
   /** Accessible name. Without it the flag is treated as decorative. */
   label?: string
-  /** stripes (default), conic or radial. */
+  /** stripes (default) or conic. */
   pattern?: Pattern
-  /** Colours go out and back: first to last, then last to first. */
+  /** The colours in reverse order: the flag's mirror image. */
   mirror?: boolean
-  /** Height to width, e.g. `2:3`. */
-  ratio?: FlagRatio
+  /** How many times the colours run, 1 (default) to 100. */
+  repeat?: number
+  /** For conic: degrees clockwise from the usual starting point. */
+  start?: number
 }
 
 /** <Prideflag flag="trans" class="h-5" /> */
@@ -29,16 +30,16 @@ export function Prideflag({
   label,
   pattern,
   mirror,
-  ratio,
+  repeat,
+  start,
   class: cls,
   className,
   style,
   ...rest
 }: PrideflagProps): VNode<any> { // eslint-disable-line @typescript-eslint/no-explicit-any
-  const state = prideflagState({ flag, orientation, label, pattern, mirror, ratio })
+  const state = prideflagState({ flag, orientation, label, pattern, mirror, repeat, start })
   const extra = [cls, className].filter((c) => typeof c === 'string' && c).join(' ')
   const background = state.background ?? ''
-  const aspect = state.aspectRatio
   return h('div', {
     ...state.aria,
     ...rest,
@@ -46,7 +47,7 @@ export function Prideflag({
     class: extra ? `prideflag ${extra}` : 'prideflag',
     style:
       typeof style === 'string'
-        ? `${style};background:${background}${aspect ? `;aspect-ratio:${aspect}` : ''}`
-        : { ...(style as JSX.CSSProperties | undefined), background, ...(aspect ? { aspectRatio: aspect } : {}) },
+        ? `${style};background:${background}`
+        : { ...(style as JSX.CSSProperties | undefined), background },
   })
 }

@@ -1,4 +1,4 @@
-import { parseFlag, prideflagState, type CustomFlag, type FlagName, type FlagRatio, type Orientation, type Pattern } from '../../core/src'
+import { parseFlag, prideflagState, repeatCount, startAngle, type CustomFlag, type FlagName, type Orientation, type Pattern } from '../../core/src'
 
 // Lets the module be imported during server rendering, where HTMLElement doesn't exist.
 const Base = (typeof HTMLElement === 'undefined' ? class {} : HTMLElement) as typeof HTMLElement
@@ -6,11 +6,11 @@ const Base = (typeof HTMLElement === 'undefined' ? class {} : HTMLElement) as ty
 const ARIA_KEYS = ['role', 'aria-label', 'aria-hidden'] as const
 
 /**
- * <pride-flag flag="trans" orientation="vertical" label="Trans flag" pattern="conic" mirror ratio="2:3">
+ * <pride-flag flag="trans" orientation="vertical" label="Trans flag" pattern="conic" start="90" repeat="2" mirror>
  * Block element with no size of its own; size it with a class or style.
  */
 export class PrideflagElement extends Base {
-  static observedAttributes = ['flag', 'orientation', 'label', 'pattern', 'mirror', 'ratio']
+  static observedAttributes = ['flag', 'orientation', 'label', 'pattern', 'mirror', 'repeat', 'start']
 
   constructor() {
     super()
@@ -46,17 +46,16 @@ export class PrideflagElement extends Base {
     else this.removeAttribute('label')
   }
 
-  /** stripes (default), conic or radial. */
+  /** stripes (default) or conic. */
   get pattern(): Pattern {
-    const value = this.getAttribute('pattern')
-    return value === 'conic' || value === 'radial' ? value : 'stripes'
+    return this.getAttribute('pattern') === 'conic' ? 'conic' : 'stripes'
   }
   set pattern(value: Pattern | undefined) {
     if (value) this.setAttribute('pattern', value)
     else this.removeAttribute('pattern')
   }
 
-  /** Colours go out and back. A boolean attribute: present means mirrored. */
+  /** The colours in reverse order. A boolean attribute: present means mirrored. */
   get mirror(): boolean {
     return this.hasAttribute('mirror')
   }
@@ -64,13 +63,22 @@ export class PrideflagElement extends Base {
     this.toggleAttribute('mirror', Boolean(value))
   }
 
-  /** Height to width, e.g. `2:3`. */
-  get ratio(): FlagRatio | undefined {
-    return (this.getAttribute('ratio') ?? undefined) as FlagRatio | undefined
+  /** How many times the colours run, 1 (default) to 100. */
+  get repeat(): number {
+    return repeatCount(this.getAttribute('repeat') ?? undefined)
   }
-  set ratio(value: FlagRatio | undefined) {
-    if (value) this.setAttribute('ratio', value)
-    else this.removeAttribute('ratio')
+  set repeat(value: number | undefined) {
+    if (value === undefined || value === null) this.removeAttribute('repeat')
+    else this.setAttribute('repeat', String(value))
+  }
+
+  /** For conic: degrees clockwise from the usual starting point. */
+  get start(): number {
+    return startAngle(this.getAttribute('start') ?? undefined)
+  }
+  set start(value: number | undefined) {
+    if (value === undefined || value === null) this.removeAttribute('start')
+    else this.setAttribute('start', String(value))
   }
 
   connectedCallback() {
@@ -82,10 +90,9 @@ export class PrideflagElement extends Base {
   }
 
   private render() {
-    const { flag, orientation, label, pattern, mirror, ratio } = this
-    const state = prideflagState({ flag, orientation, label, pattern, mirror, ratio })
+    const { flag, orientation, label, pattern, mirror, repeat, start } = this
+    const state = prideflagState({ flag, orientation, label, pattern, mirror, repeat, start })
     this.style.background = state.background ?? ''
-    this.style.aspectRatio = state.aspectRatio ?? ''
     for (const key of ARIA_KEYS) {
       const value = state.aria[key]
       if (value === undefined) this.removeAttribute(key)

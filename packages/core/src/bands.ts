@@ -39,9 +39,16 @@ export function formatBands(bands: readonly Band[]): string {
     .join(', ')
 }
 
-/** The bands twice in half the length: first to last, then back from last to first. */
+/** The bands in reverse order, last first, each keeping its width: the mirror image. */
 export function mirrorBands(bands: readonly Band[]): Band[] {
-  const there = bands.map(({ colour, start, end }) => ({ colour, start: start / 2, end: end / 2 }))
-  const back = [...bands].reverse().map(({ colour, start, end }) => ({ colour, start: 100 - end / 2, end: 100 - start / 2 }))
-  return [...there, ...back]
+  return [...bands].reverse().map(({ colour, start, end }) => ({ colour, start: 100 - end, end: 100 - start }))
+}
+
+/** The bands `times` times over the same length, each copy 1/times as long. */
+export function repeatBands(bands: readonly Band[], times: number): Band[] {
+  const out: Band[] = []
+  for (let k = 0; k < times; k++) {
+    for (const { colour, start, end } of bands) out.push({ colour, start: (k * 100 + start) / times, end: (k * 100 + end) / times })
+  }
+  return out
 }

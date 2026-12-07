@@ -1,14 +1,14 @@
 import { mirrorStops, baseFlags, conicStarts, flagAliases, flagOverlays, flagStops, orientationAngles, type BaseFlagName } from './flags'
 import { overlayLayers } from './overlay'
-import { aspectRatio, flagRatios } from './ratio'
 
 /**
  * Stylesheet for using the flags without JavaScript:
- * <div class="prideflag" data-flag="trans" data-orientation="vertical" data-pattern="conic" data-mirror data-ratio="2:3"></div>
- * The markup is the same as the root element the components render. A flag of your own sets
- * `--prideflag-stops` (and `--prideflag-stops-mirror` for data-mirror), and `--prideflag-overlay`
- * for shapes, inline or in a rule for its own `data-flag`. `stripeStops()`, `mirrorStops()` and
- * `overlayLayers()` give the values. Written to dist/prideflag.css at build time.
+ * <div class="prideflag" data-flag="trans" data-orientation="vertical" data-pattern="conic" data-mirror></div>
+ * The markup is the same as the root element the components render. `--prideflag-start` turns a
+ * conic flag (e.g. `90deg`). For repeats, set `--prideflag-colours` to what `flagColours()` gives.
+ * A flag of your own sets `--prideflag-stops` (and `--prideflag-stops-mirror` for data-mirror), and
+ * `--prideflag-overlay` for shapes, inline or in a rule for its own `data-flag`. `stripeStops()`,
+ * `mirrorStops()` and `overlayLayers()` give the values. Written to dist/prideflag.css at build time.
  */
 export function buildCss(): string {
   const names = (flag: BaseFlagName) => [
@@ -34,24 +34,21 @@ export function buildCss(): string {
     return out.join('\n\n')
   })
 
-  const ratios = flagRatios.map(({ ratio }) => `.prideflag[data-ratio="${ratio}"] {\n  aspect-ratio: ${aspectRatio(ratio)};\n}`)
-
   return [
     '/* prideflag. Generated from src/flags.ts by `pnpm build`; do not edit. */',
     [
       '.prideflag {',
       `  --prideflag-angle: ${orientationAngles.horizontal};`,
-      `  --prideflag-from: ${conicStarts.horizontal};`,
+      `  --prideflag-from: ${conicStarts.horizontal}deg;`,
+      '  --prideflag-start: 0deg;',
       '  --prideflag-overlay: none;',
       '  --prideflag-colours: var(--prideflag-stops);',
       `  background: var(--prideflag-overlay), ${linear};`,
       '}',
     ].join('\n'),
-    `.prideflag[data-orientation="vertical"] {\n  --prideflag-angle: ${orientationAngles.vertical};\n  --prideflag-from: ${conicStarts.vertical};\n}`,
+    `.prideflag[data-orientation="vertical"] {\n  --prideflag-angle: ${orientationAngles.vertical};\n  --prideflag-from: ${conicStarts.vertical}deg;\n}`,
     '.prideflag[data-mirror] {\n  --prideflag-colours: var(--prideflag-stops-mirror);\n}',
-    '.prideflag[data-pattern="conic"] {\n  background: var(--prideflag-overlay), conic-gradient(from var(--prideflag-from), var(--prideflag-colours));\n}',
-    '.prideflag[data-pattern="radial"] {\n  background: var(--prideflag-overlay), radial-gradient(circle closest-side, var(--prideflag-colours));\n}',
-    ...ratios,
+    '.prideflag[data-pattern="conic"] {\n  background: var(--prideflag-overlay), conic-gradient(from calc(var(--prideflag-from) + var(--prideflag-start)), var(--prideflag-colours));\n}',
     ...rules,
   ].join('\n\n') + '\n'
 }

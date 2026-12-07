@@ -1,4 +1,4 @@
-import { formatBands, mirrorBands, parseBands } from './bands'
+import { formatBands, mirrorBands, parseBands, repeatBands, type Band } from './bands'
 import { isSafeColour } from './colour'
 import { overlayLayers, shapes, type FlagOverlay } from './overlay'
 
@@ -19,37 +19,57 @@ export interface CustomFlagSpec {
  * How the colours are laid out:
  * - `stripes`: parallel stripes, as on the real flag.
  * - `conic`: around the centre, like the hands of a clock, starting at the top (vertical) or the
- *   left (horizontal) and going clockwise.
- * - `radial`: rings, first colour in the middle. The rings fit the shorter side; the last colour
- *   fills the rest.
+ *   left (horizontal) and going clockwise. `start` turns the starting point.
  */
-export type Pattern = 'stripes' | 'conic' | 'radial'
+export type Pattern = 'stripes' | 'conic'
 
-export interface PatternOptions {
-  pattern?: Pattern
-  /**
-   * Colours go out and back: first to last, then last to first. With `conic` they go down one
-   * half and up the other.
-   */
+export interface ColourOptions {
+  /** The colours in reverse order, last first: the flag's mirror image. Shapes stay where they are. */
   mirror?: boolean
+  /** How many times the colours run, 1 (default) to 100. Whole numbers; anything else counts as 1. */
+  repeat?: number
+}
+
+export interface PatternOptions extends ColourOptions {
+  pattern?: Pattern
+  /** For `conic`: degrees clockwise from the usual starting point. Default 0. */
+  start?: number
+}
+
+/** A repeat count from a prop or attribute: a whole number from 1 to 100, else 1. */
+export function repeatCount(value: number | string | undefined): number {
+  const n = typeof value === 'string' ? Number(value) : value
+  return typeof n === 'number' && Number.isInteger(n) && n >= 1 ? Math.min(n, 100) : 1
+}
+
+/** Degrees from a prop or attribute; 0 for anything that isn't a finite number. */
+export function startAngle(value: number | string | undefined): number {
+  const n = typeof value === 'string' && value.trim() !== '' ? Number(value) : value
+  return typeof n === 'number' && Number.isFinite(n) ? n : 0
+}
+
+function applyColourOptions(bands: Band[], { mirror, repeat }: ColourOptions): Band[] {
+  const mirrored = mirror ? mirrorBands(bands) : bands
+  const times = repeatCount(repeat)
+  return times > 1 ? repeatBands(mirrored, times) : mirrored
 }
 
 /**
  * Gradient colour stops for equal stripes, e.g. `stripeStops(['#f00', '#fff', '#00f'])` gives
  * `#f00 33.33%, #fff 33.33% 66.67%, #00f 66.67%`. Neighbouring stripes of the same colour are merged.
- * With `{ mirror: true }` the colours run there and back.
+ * `mirror` reverses the colours; `repeat` runs them several times.
  * Returns undefined when the list is empty or a colour contains `; : { } < > " ' \`.
  */
-export function stripeStops(colours: readonly string[], options: { mirror?: boolean } = {}): string | undefined {
+export function stripeStops(colours: readonly string[], options: ColourOptions = {}): string | undefined {
   if (!Array.isArray(colours) || colours.length === 0) return undefined
   const cleaned = colours.map((c) => (typeof c === 'string' ? c.trim() : ''))
   if (!cleaned.every(isSafeColour)) return undefined
   const size = 100 / cleaned.length
   const bands = cleaned.map((colour, i) => ({ colour, start: i * size, end: (i + 1) * size }))
-  return formatBands(options.mirror ? mirrorBands(bands) : bands)
+  return formatBands(applyColourOptions(bands, options))
 }
 
-/** Stops that run there and back, from stops written as by stripeStops. */
+/** The same stops in reverse order, from stops written as by stripeStops or in flagStops. */
 export function mirrorStops(colourStops: string): string {
   return formatBands(mirrorBands(parseBands(colourStops)))
 }
@@ -349,10 +369,10 @@ export const orientationAngles: Readonly<Record<Orientation, string>> = {
   vertical: '0.5turn',
 }
 
-/** Where `conic` starts: at the top for vertical flags, at the left for horizontal ones. */
-export const conicStarts: Readonly<Record<Orientation, string>> = {
-  horizontal: '0.75turn',
-  vertical: '0turn',
+/** Where `conic` starts, in degrees: at the top for vertical flags, at the left for horizontal ones. */
+export const conicStarts: Readonly<Record<Orientation, number>> = {
+  horizontal: 270,
+  vertical: 0,
 }
 
 function parts(flag: FlagName | CustomFlag): { colourStops?: string; overlay?: FlagOverlay } {
@@ -366,7 +386,7 @@ function parts(flag: FlagName | CustomFlag): { colourStops?: string; overlay?: F
 }
 
 /**
- * Whether `conic` and `radial` apply to a flag. They don't for flags whose design depends on a
+ * Whether `conic` applies to a flag. It doesn't for flags whose design depends on a
  * triangle or chevron at the hoist or across the flag (a `hoist` or `full` overlay); those are
  * always drawn as stripes. Symbols in the middle (a `center` overlay) are kept.
  */
@@ -377,29 +397,46 @@ export function supportsPattern(flag: FlagName | CustomFlag): boolean {
 
 /** The pattern a flag is drawn with: `stripes` when the one asked for doesn't apply to it. */
 export function resolvePattern(flag: FlagName | CustomFlag, pattern: Pattern | undefined): Pattern {
-  if (pattern !== 'conic' && pattern !== 'radial') return 'stripes'
+  if (pattern !== 'conic') return 'stripes'
   return supportsPattern(flag) ? pattern : 'stripes'
 }
 
 /**
- * CSS `background` value for a flag name or custom flag: the colours as stripes, a conic or a
- * radial gradient, with any overlay layers on top. Undefined for an unknown name or invalid colours.
+ * Gradient stops for a flag name or custom flag, with `mirror` and `repeat` applied. For the
+ * CSS-only version, set it as `--prideflag-colours`. Undefined for an unknown name or invalid colours.
+ */
+export function flagColours(flag: FlagName | CustomFlag, options: ColourOptions = {}): string | undefined {
+  const { colourStops } = parts(flag)
+  if (!colourStops) return undefined
+  if (!options.mirror && repeatCount(options.repeat) === 1) return colourStops
+  return formatBands(applyColourOptions(parseBands(colourStops), options))
+}
+
+/**
+ * The `from` angle of a conic flag: the orientation's starting point plus `start` degrees. Not
+ * reduced to 0-360, so it is the same value the stylesheet computes.
+ */
+export function conicFrom(orientation: Orientation = 'horizontal', start: number | string = 0): string {
+  const base = conicStarts[orientation === 'vertical' ? 'vertical' : 'horizontal']
+  return `${+(base + startAngle(start)).toFixed(2)}deg`
+}
+
+/**
+ * CSS `background` value for a flag name or custom flag: the colours as stripes or a conic
+ * gradient, with any overlay layers on top. Undefined for an unknown name or invalid colours.
  */
 export function flagGradient(
   flag: FlagName | CustomFlag,
   orientation: Orientation = 'horizontal',
   options: PatternOptions = {},
 ): string | undefined {
-  const { colourStops, overlay } = parts(flag)
-  if (!colourStops) return undefined
+  const colours = flagColours(flag, options)
+  if (!colours) return undefined
+  const { overlay } = parts(flag)
   const resolved: Orientation = orientation === 'vertical' ? 'vertical' : 'horizontal'
-  const colours = options.mirror ? formatBands(mirrorBands(parseBands(colourStops))) : colourStops
-  const pattern = resolvePattern(flag, options.pattern)
   const gradient =
-    pattern === 'conic'
-      ? `conic-gradient(from ${conicStarts[resolved]}, ${colours})`
-      : pattern === 'radial'
-        ? `radial-gradient(circle closest-side, ${colours})`
-        : `linear-gradient(${orientationAngles[resolved]}, ${colours})`
+    resolvePattern(flag, options.pattern) === 'conic'
+      ? `conic-gradient(from ${conicFrom(resolved, options.start ?? 0)}, ${colours})`
+      : `linear-gradient(${orientationAngles[resolved]}, ${colours})`
   return [...overlayLayers(overlay, resolved), gradient].join(', ')
 }

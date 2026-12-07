@@ -8,5 +8,7 @@ export interface Band {
 export declare function parseBands(stops: string): Band[];
 /** Gradient stops with hard edges. Neighbouring bands of the same colour are merged. */
 export declare function formatBands(bands: readonly Band[]): string;
-/** The bands twice in half the length: first to last, then back from last to first. */
+/** The bands in reverse order, last first, each keeping its width: the mirror image. */
 export declare function mirrorBands(bands: readonly Band[]): Band[];
+/** The bands `times` times over the same length, each copy 1/times as long. */
+export declare function repeatBands(bands: readonly Band[], times: number): Band[];

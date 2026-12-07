@@ -4,7 +4,7 @@
 
 <script lang="ts" setup>
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import type { CustomFlag, FlagName, FlagRatio, Orientation, Pattern } from '@prideflag/vue'
+import type { CustomFlag, FlagName, Orientation, Pattern } from '@prideflag/vue'
 import { mountIsland, type Island, type IslandFramework } from './islands'
 
 const props = defineProps<{
@@ -14,7 +14,8 @@ const props = defineProps<{
   label?: string
   pattern?: Pattern
   mirror?: boolean
-  ratio?: FlagRatio
+  repeat?: number
+  start?: number
   cls: string
 }>()
 
@@ -26,7 +27,8 @@ const current = () => ({
   label: props.label,
   pattern: props.pattern,
   mirror: props.mirror,
-  ratio: props.ratio,
+  repeat: props.repeat,
+  start: props.start,
 })
 
 onMounted(() => {

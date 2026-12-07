@@ -3,7 +3,6 @@ import {
   prideflagState,
   type CustomFlag,
   type FlagName,
-  type FlagRatio,
   type Orientation,
   type Pattern,
 } from '../../core/src'
@@ -14,12 +13,14 @@ export interface PrideflagProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
   orientation?: Orientation
   /** Accessible name. Without it the flag is treated as decorative. */
   label?: string
-  /** stripes (default), conic or radial. */
+  /** stripes (default) or conic. */
   pattern?: Pattern
-  /** Colours go out and back: first to last, then last to first. */
+  /** The colours in reverse order: the flag's mirror image. */
   mirror?: boolean
-  /** Height to width, e.g. `2:3`. */
-  ratio?: FlagRatio
+  /** How many times the colours run, 1 (default) to 100. */
+  repeat?: number
+  /** For conic: degrees clockwise from the usual starting point. */
+  start?: number
 }
 
 /** <Prideflag flag="trans" className="h-5" />. No hooks, so it also works as a React Server Component. */
@@ -29,17 +30,18 @@ export function Prideflag({
   label,
   pattern,
   mirror,
-  ratio,
+  repeat,
+  start,
   className,
   style,
   ...rest
 }: PrideflagProps): ReactElement {
-  const state = prideflagState({ flag, orientation, label, pattern, mirror, ratio })
+  const state = prideflagState({ flag, orientation, label, pattern, mirror, repeat, start })
   return createElement('div', {
     ...state.aria,
     ...rest,
     ...state.data,
     className: className ? `prideflag ${className}` : 'prideflag',
-    style: { ...style, background: state.background, aspectRatio: state.aspectRatio ?? style?.aspectRatio },
+    style: { ...style, background: state.background },
   })
 }

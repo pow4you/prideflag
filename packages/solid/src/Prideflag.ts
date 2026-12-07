@@ -4,7 +4,6 @@ import {
   prideflagState,
   type CustomFlag,
   type FlagName,
-  type FlagRatio,
   type Orientation,
   type Pattern,
 } from '../../core/src'
@@ -15,12 +14,14 @@ export interface PrideflagProps extends Omit<JSX.HTMLAttributes<HTMLDivElement>,
   orientation?: Orientation
   /** Accessible name. Without it the flag is treated as decorative. */
   label?: string
-  /** stripes (default), conic or radial. */
+  /** stripes (default) or conic. */
   pattern?: Pattern
-  /** Colours go out and back: first to last, then last to first. */
+  /** The colours in reverse order: the flag's mirror image. */
   mirror?: boolean
-  /** Height to width, e.g. `2:3`. */
-  ratio?: FlagRatio
+  /** How many times the colours run, 1 (default) to 100. */
+  repeat?: number
+  /** For conic: degrees clockwise from the usual starting point. */
+  start?: number
 }
 
 /**
@@ -28,7 +29,7 @@ export interface PrideflagProps extends Omit<JSX.HTMLAttributes<HTMLDivElement>,
  * Written without JSX, so the published code needs no Solid compiler and runs on the server too.
  */
 export function Prideflag(props: PrideflagProps): JSX.Element {
-  const [own, rest] = splitProps(props, ['flag', 'orientation', 'label', 'pattern', 'mirror', 'ratio', 'class', 'style'])
+  const [own, rest] = splitProps(props, ['flag', 'orientation', 'label', 'pattern', 'mirror', 'repeat', 'start', 'class', 'style'])
   const state = createMemo(() =>
     prideflagState({
       flag: own.flag,
@@ -36,7 +37,8 @@ export function Prideflag(props: PrideflagProps): JSX.Element {
       label: own.label,
       pattern: own.pattern,
       mirror: own.mirror,
-      ratio: own.ratio,
+      repeat: own.repeat,
+      start: own.start,
     }),
   )
 
@@ -56,11 +58,9 @@ export function Prideflag(props: PrideflagProps): JSX.Element {
       return own.class ? `prideflag ${own.class}` : 'prideflag'
     },
     get style() {
-      const { background, aspectRatio } = state()
-      if (typeof own.style === 'string') {
-        return `${own.style};background:${background ?? ''}${aspectRatio ? `;aspect-ratio:${aspectRatio}` : ''}`
-      }
-      return { ...own.style, background, ...(aspectRatio ? { 'aspect-ratio': aspectRatio } : {}) }
+      const { background } = state()
+      if (typeof own.style === 'string') return `${own.style};background:${background ?? ''}`
+      return { ...own.style, background }
     },
   }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

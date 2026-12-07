@@ -6,6 +6,10 @@ export {
   parseFlag,
   stripeStops,
   mirrorStops,
+  flagColours,
+  conicFrom,
+  repeatCount,
+  startAngle,
   supportsPattern,
   resolvePattern,
   flagStops,
@@ -23,9 +27,8 @@ export type {
   Orientation,
   Pattern,
   PatternOptions,
+  ColourOptions,
 } from './flags'
-export { aspectRatio, flagRatios } from './ratio'
-export type { FlagRatio } from './ratio'
 export { shapes, overlayLayers } from './overlay'
 export type { FlagOverlay } from './overlay'
 export { prideflagState } from './state'

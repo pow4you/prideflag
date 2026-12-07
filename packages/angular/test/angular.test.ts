@@ -21,10 +21,11 @@ async function mountFlag(props: FlagProps, className?: string, form: 'element' |
     label: signal(props.label),
     pattern: signal(props.pattern),
     mirror: signal(props.mirror),
-    ratio: signal(props.ratio),
+    repeat: signal(props.repeat),
+    start: signal(props.start),
   }
   const cls = className ? ` class="${className}"` : ''
-  const bindings = '[flag]="i.flag()" [orientation]="i.orientation()" [label]="i.label()" [pattern]="i.pattern()" [mirror]="i.mirror()" [ratio]="i.ratio()"'
+  const bindings = '[flag]="i.flag()" [orientation]="i.orientation()" [label]="i.label()" [pattern]="i.pattern()" [mirror]="i.mirror()" [repeat]="i.repeat()" [start]="i.start()"'
   const template =
     form === 'element' ? `<prideflag${cls} ${bindings}></prideflag>` : `<div prideflag${cls} ${bindings}></div>`
   // Decorator called as a function, so the test needs no decorator compilation.

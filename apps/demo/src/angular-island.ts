@@ -17,13 +17,14 @@ export async function mountAngular(host: HTMLElement, props: IslandProps, cls: s
     label: signal(props.label),
     pattern: signal(props.pattern),
     mirror: signal(props.mirror),
-    ratio: signal(props.ratio),
+    repeat: signal(props.repeat),
+    start: signal(props.start),
   }
   // Decorator called as a function, so the demo needs no decorator compilation.
   const Parent = Component({
     selector: `pf-demo-${++parents}`,
     imports: [Prideflag],
-    template: `<prideflag class="${cls}" [flag]="i.flag()" [orientation]="i.orientation()" [label]="i.label()" [pattern]="i.pattern()" [mirror]="i.mirror()" [ratio]="i.ratio()"></prideflag>`,
+    template: `<prideflag class="${cls}" [flag]="i.flag()" [orientation]="i.orientation()" [label]="i.label()" [pattern]="i.pattern()" [mirror]="i.mirror()" [repeat]="i.repeat()" [start]="i.start()"></prideflag>`,
   })(
     class {
       i = inputs
@@ -38,7 +39,8 @@ export async function mountAngular(host: HTMLElement, props: IslandProps, cls: s
       inputs.label.set(next.label)
       inputs.pattern.set(next.pattern)
       inputs.mirror.set(next.mirror)
-      inputs.ratio.set(next.ratio)
+      inputs.repeat.set(next.repeat)
+      inputs.start.set(next.start)
       ref.changeDetectorRef.detectChanges()
     },
     unmount: () => ref.destroy(),

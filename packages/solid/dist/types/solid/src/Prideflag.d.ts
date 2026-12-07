@@ -1,17 +1,19 @@
 import { type JSX } from 'solid-js';
-import { type CustomFlag, type FlagName, type FlagRatio, type Orientation, type Pattern } from '../../core/src';
+import { type CustomFlag, type FlagName, type Orientation, type Pattern } from '../../core/src';
 export interface PrideflagProps extends Omit<JSX.HTMLAttributes<HTMLDivElement>, 'children'> {
     /** A flag name, or a flag of your own. */
     flag: FlagName | CustomFlag;
     orientation?: Orientation;
     /** Accessible name. Without it the flag is treated as decorative. */
     label?: string;
-    /** stripes (default), conic or radial. */
+    /** stripes (default) or conic. */
     pattern?: Pattern;
-    /** Colours go out and back: first to last, then last to first. */
+    /** The colours in reverse order: the flag's mirror image. */
     mirror?: boolean;
-    /** Height to width, e.g. `2:3`. */
-    ratio?: FlagRatio;
+    /** How many times the colours run, 1 (default) to 100. */
+    repeat?: number;
+    /** For conic: degrees clockwise from the usual starting point. */
+    start?: number;
 }
 /**
  * <Prideflag flag="trans" class="h-5" />
