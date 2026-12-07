@@ -56,3 +56,53 @@ describe('@prideflag/element dist', () => {
     expect(element.flagGradient('trans')).toBe(core.flagGradient('trans'))
   })
 })
+
+// Server-rendered markup every framework must produce for the same input.
+const expected = (flag: string, orientation: 'horizontal' | 'vertical') =>
+  core.flagGradient(flag as 'trans', orientation)!.replace(/, /g, ',').replace(/\s+/g, ' ')
+const squash = (html: string) => html.replace(/, /g, ',').replace(/\s+/g, ' ')
+
+describe('@prideflag/react dist', () => {
+  it('server-renders', async () => {
+    const { createElement } = await import('react')
+    const { renderToString } = await import('react-dom/server')
+    const react = (await import('../packages/react/dist/index.mjs')) as typeof import('../packages/react/src')
+    const html = renderToString(createElement(react.Prideflag, { flag: 'bi', orientation: 'vertical', className: 'h-5' }))
+    expect(html).toContain('class="prideflag h-5"')
+    expect(html).toContain('aria-hidden="true"')
+    expect(squash(html)).toContain(expected('bi', 'vertical'))
+  })
+})
+
+describe('@prideflag/preact dist', () => {
+  it('builds the same element', async () => {
+    const preact = (await import('../packages/preact/dist/index.mjs')) as typeof import('../packages/preact/src')
+    const vnode = preact.Prideflag({ flag: 'bi', label: 'Bi flag', class: 'h-5' })
+    expect(vnode.type).toBe('div')
+    expect(vnode.props).toMatchObject({ class: 'prideflag h-5', role: 'img', 'aria-label': 'Bi flag', 'data-flag': 'bi' })
+    expect(vnode.props.style.background).toBe(core.flagGradient('bi'))
+  })
+})
+
+describe('@prideflag/solid dist', () => {
+  it('server-renders', async () => {
+    const { renderToString } = await import('solid-js/web')
+    const solid = (await import('../packages/solid/dist/index.mjs')) as typeof import('../packages/solid/src')
+    const html = renderToString(() => solid.Prideflag({ flag: 'bi', orientation: 'vertical', class: 'h-5' }))
+    // Solid's server renderer leaves a trailing space in class.
+    expect(html).toMatch(/class="prideflag h-5 ?"/)
+    expect(html).toContain('aria-hidden="true"')
+    expect(squash(html)).toContain(expected('bi', 'vertical'))
+  })
+})
+
+describe('@prideflag/svelte dist', () => {
+  it('server-renders the shipped .svelte source', async () => {
+    const { render } = await import('svelte/server')
+    const svelte = await import('../packages/svelte/dist/index.js')
+    const { body } = render(svelte.Prideflag, { props: { flag: 'bi', orientation: 'vertical', class: 'h-5' } })
+    expect(body).toContain('class="prideflag h-5"')
+    expect(body).toContain('aria-hidden="true"')
+    expect(squash(body)).toContain(expected('bi', 'vertical'))
+  })
+})

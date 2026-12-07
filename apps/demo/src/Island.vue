@@ -1,0 +1,33 @@
+<template>
+  <div ref="host" class="island" :data-island="props.framework"></div>
+</template>
+
+<script lang="ts" setup>
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import type { FlagName, Orientation } from '@prideflag/vue'
+import { mountIsland, type Island, type IslandFramework } from './islands'
+
+const props = defineProps<{
+  framework: IslandFramework
+  flag: FlagName
+  orientation?: Orientation
+  label?: string
+  cls: string
+}>()
+
+const host = ref<HTMLElement>()
+let island: Island | undefined
+const current = () => ({ flag: props.flag, orientation: props.orientation, label: props.label })
+
+onMounted(() => {
+  island = mountIsland(props.framework, host.value!, current(), props.cls)
+})
+watch(current, (next) => island?.update(next))
+onBeforeUnmount(() => island?.unmount())
+</script>
+
+<style>
+.island {
+  display: contents;
+}
+</style>

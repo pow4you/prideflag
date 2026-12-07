@@ -5,13 +5,22 @@
   "scripts": {
     "build": "pnpm -r --filter \"./packages/*\" build",
     "dev": "pnpm build && pnpm --filter demo dev",
-    "test": "vitest run",
-    "typecheck": "vue-tsc --noEmit -p tsconfig.json"
+    "test": "vitest run --workspace vitest.workspace.mts",
+    "typecheck": "vue-tsc --noEmit -p tsconfig.json && pnpm --filter @prideflag/svelte check"
   },
   "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^4",
     "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
     "@vitejs/plugin-vue": "^5.2.1",
     "happy-dom": "^15.11.7",
+    "preact": "^10",
+    "react": "^19",
+    "react-dom": "^19",
+    "solid-js": "^1.9",
+    "svelte": "^5",
+    "svelte-check": "^4",
     "typescript": "~5.6.3",
     "vite": "^5.4.11",
     "vitest": "^2.1.8",

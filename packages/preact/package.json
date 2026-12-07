@@ -1,0 +1,24 @@
+{
+  "name": "@prideflag/preact",
+  "version": "0.2.0",
+  "description": "Preact component that renders pride flags as CSS gradient stripes",
+  "private": true,
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "module": "./dist/index.mjs",
+  "types": "./dist/types/preact/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/preact/src/index.d.ts",
+      "import": "./dist/index.mjs"
+    }
+  },
+  "scripts": {
+    "build": "vite build && tsc -p tsconfig.build.json"
+  },
+  "peerDependencies": {
+    "preact": "^10.0.0"
+  }
+}
