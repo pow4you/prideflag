@@ -1,4 +1,4 @@
-// Mounts the React, Preact, Solid and Svelte versions inside the Vue demo page.
+// Mounts the React, Preact, Solid, Svelte and Angular versions inside the Vue demo page.
 import { createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { h, render as renderPreact } from 'preact'
@@ -12,7 +12,7 @@ import { Prideflag as SolidFlag } from '@prideflag/solid'
 import type { FlagName, Orientation } from '@prideflag/core'
 import SvelteIsland from './SvelteIsland.svelte'
 
-export type IslandFramework = 'react' | 'preact' | 'solid' | 'svelte'
+export type IslandFramework = 'react' | 'preact' | 'solid' | 'svelte' | 'angular'
 export interface IslandProps {
   flag: FlagName
   orientation?: Orientation
@@ -46,6 +46,29 @@ export function mountIsland(framework: IslandFramework, host: HTMLElement, props
         update(p: IslandProps): void
       }
       return { update: (p) => instance.update(p), unmount: () => unmount(instance) }
+    }
+    case 'angular': {
+      // Angular starts asynchronously and is loaded on demand; updates before it is ready are kept.
+      let latest = props
+      let live: Island | undefined
+      let gone = false
+      import('./angular-island')
+        .then(({ mountAngular }) => mountAngular(host, latest, cls))
+        .then((island) => {
+          if (gone) return island.unmount()
+          live = island
+          island.update(latest)
+        })
+      return {
+        update: (p) => {
+          latest = p
+          live?.update(p)
+        },
+        unmount: () => {
+          gone = true
+          live?.unmount()
+        },
+      }
     }
   }
 }

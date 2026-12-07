@@ -25,7 +25,7 @@
   <Island
     v-else
     :data-version="props.version"
-    :framework="props.version"
+    :framework="props.version as IslandFramework"
     :flag="props.flag"
     :orientation="props.orientation"
     :label="props.label"
@@ -33,13 +33,11 @@
   />
 </template>
 
-<script lang="ts">
-export type Version = 'vue' | 'react' | 'preact' | 'solid' | 'svelte' | 'element' | 'css'
-</script>
-
 <script lang="ts" setup>
 import { Prideflag, type FlagName, type Orientation } from '@prideflag/vue'
 import Island from './Island.vue'
+import type { Version } from './snippets'
+import type { IslandFramework } from './islands'
 
 const props = defineProps<{
   version: Version

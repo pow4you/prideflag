@@ -1,7 +1,13 @@
 <template>
   <main>
     <h1>prideflag</h1>
-    <p>Every version side by side, all built from <code>@prideflag/core</code>. Each column is a different package.</p>
+    <p>
+      Pride flags as CSS gradient stripes, for every major framework. Each column below is a different package, all
+      built from <code>@prideflag/core</code>. Click any flag to copy its code.
+    </p>
+    <p class="status" :class="{ failed: copyStatus && !copyStatus.ok }" role="status" aria-live="polite">{{ copyStatus?.text }}</p>
+
+    <Quickstart :input="{ flag, orientation, label: label || undefined }" />
 
     <section>
       <h2>Prop changes</h2>
@@ -27,7 +33,9 @@
       </div>
       <div class="live-row">
         <figure v-for="v in versions" :key="v.id">
-          <Flag :version="v.id" :flag="flag" :orientation="orientation" :label="label || undefined" cls="live" />
+          <Copyable :text="tag(v.id, current)" :what="`${v.name} code for ${flag}`">
+            <Flag :version="v.id" :flag="flag" :orientation="orientation" :label="label || undefined" cls="live" />
+          </Copyable>
           <figcaption>{{ v.name }}</figcaption>
         </figure>
       </div>
@@ -58,7 +66,9 @@
               <small v-if="!isBase(name)">alias of {{ resolveFlag(name) }}</small>
             </td>
             <td v-for="v in versions" :key="v.id">
-              <Flag :version="v.id" :flag="name" :orientation="tableOrientation" cls="cell" />
+              <Copyable :text="tag(v.id, { flag: name, orientation: tableOrientation })" :what="`${v.name} code for ${name}`">
+                <Flag :version="v.id" :flag="name" :orientation="tableOrientation" cls="cell" />
+              </Copyable>
             </td>
           </tr>
         </tbody>
@@ -68,31 +78,27 @@
     <section>
       <h2>Sizing from the parent</h2>
       <p>Full-width bars with only a height set, as used on the card site.</p>
-      <Flag v-for="v in versions" :key="v.id" :version="v.id" flag="lesbian" cls="bar" />
+      <Copyable v-for="v in versions" :key="v.id" class="block" :text="tag(v.id, { flag: 'lesbian' })" :what="`${v.name} code for lesbian`">
+        <Flag :version="v.id" flag="lesbian" cls="bar" />
+      </Copyable>
     </section>
   </main>
 </template>
 
 <script lang="ts" setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { baseFlags, flagNames, resolveFlag, type FlagName, type Orientation } from '@prideflag/vue'
+import Copyable from './Copyable.vue'
 import Flag from './Flag.vue'
-import type { Version } from './Flag.vue'
-
-const versions: { id: Version; name: string }[] = [
-  { id: 'vue', name: 'Vue' },
-  { id: 'react', name: 'React' },
-  { id: 'preact', name: 'Preact' },
-  { id: 'solid', name: 'Solid' },
-  { id: 'svelte', name: 'Svelte' },
-  { id: 'element', name: 'element' },
-  { id: 'css', name: 'CSS only' },
-]
+import Quickstart from './Quickstart.vue'
+import { copyStatus } from './copy'
+import { tag, versions } from './snippets'
 
 const flag = ref<FlagName>('lesbian')
 const orientation = ref<Orientation>('vertical')
 const label = ref('')
 const tableOrientation = ref<Orientation>('horizontal')
+const current = computed(() => ({ flag: flag.value, orientation: orientation.value, label: label.value || undefined }))
 const isBase = (name: FlagName) => (baseFlags as string[]).includes(name)
 </script>
 
@@ -151,6 +157,23 @@ td small {
 }
 .bar {
   height: 1rem;
-  margin-bottom: 0.25rem;
+}
+.copyable.block {
+  display: block;
+  margin-bottom: 0.3rem;
+}
+.status {
+  position: sticky;
+  top: 0;
+  min-height: 1.4em;
+  margin: 0;
+  padding: 0.2rem 0;
+  background: #fff;
+  color: #1a7a3c;
+  font-size: 0.9rem;
+  z-index: 1;
+}
+.status.failed {
+  color: #b3261e;
 }
 </style>

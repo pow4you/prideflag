@@ -1,0 +1,37 @@
+{
+  "name": "@prideflag/angular",
+  "version": "0.2.0",
+  "description": "Angular standalone component that renders pride flags as CSS gradient stripes",
+  "private": true,
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "module": "./dist/fesm2022/prideflag-angular.mjs",
+  "types": "./dist/types/prideflag-angular.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/prideflag-angular.d.ts",
+      "default": "./dist/fesm2022/prideflag-angular.mjs"
+    }
+  },
+  "scripts": {
+    "build": "node copy-core.mjs && ng-packagr -p ng-package.json -c tsconfig.lib.json && node finish-dist.mjs"
+  },
+  "peerDependencies": {
+    "@angular/core": ">=21.0.0"
+  },
+  "dependencies": {
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/common": "~21.2.0",
+    "@angular/compiler": "~21.2.0",
+    "@angular/compiler-cli": "~21.2.0",
+    "@angular/core": "~21.2.0",
+    "@angular/platform-browser": "~21.2.0",
+    "ng-packagr": "~21.2.0",
+    "rxjs": "^7.8.0",
+    "typescript": "~5.9.3"
+  }
+}

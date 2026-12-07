@@ -6,6 +6,11 @@
     "build": "vite build"
   },
   "dependencies": {
+    "@angular/common": "~21.2.0",
+    "@angular/compiler": "~21.2.0",
+    "@angular/core": "~21.2.0",
+    "@angular/platform-browser": "~21.2.0",
+    "@prideflag/angular": "workspace:*",
     "@prideflag/core": "workspace:*",
     "@prideflag/element": "workspace:*",
     "@prideflag/preact": "workspace:*",
@@ -16,6 +21,7 @@
     "preact": "^10.29.8",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "rxjs": "^7.8.0",
     "solid-js": "^1.9.20",
     "svelte": "^5.60.2",
     "vue": "3.4.19"

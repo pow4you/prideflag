@@ -19,6 +19,14 @@ export default defineWorkspace([
     },
   },
   {
+    // Angular, against its built dist/, with the Angular toolchain from packages/angular.
+    test: {
+      name: 'angular',
+      environment: 'happy-dom',
+      include: ['packages/angular/test/**/*.test.ts'],
+    },
+  },
+  {
     // The built dist/ of each package, loaded on the server as an app would.
     plugins: plugins(),
     test: { name: 'ssr', environment: 'node', include: ['test/dist.test.ts'] },
